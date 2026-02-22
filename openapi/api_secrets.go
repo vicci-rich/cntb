@@ -13,25 +13,21 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// SecretsApiService SecretsApi service
-type SecretsApiService service
+// SecretsAPIService SecretsAPI service
+type SecretsAPIService service
 
 type ApiCreateSecretRequest struct {
-	ctx _context.Context
-	ApiService *SecretsApiService
+	ctx context.Context
+	ApiService *SecretsAPIService
 	xRequestId *string
 	createSecretRequest *CreateSecretRequest
 	xTraceId *string
@@ -42,17 +38,19 @@ func (r ApiCreateSecretRequest) XRequestId(xRequestId string) ApiCreateSecretReq
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCreateSecretRequest) CreateSecretRequest(createSecretRequest CreateSecretRequest) ApiCreateSecretRequest {
 	r.createSecretRequest = &createSecretRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCreateSecretRequest) XTraceId(xTraceId string) ApiCreateSecretRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCreateSecretRequest) Execute() (CreateSecretResponse, *_nethttp.Response, error) {
+func (r ApiCreateSecretRequest) Execute() (*CreateSecretResponse, *http.Response, error) {
 	return r.ApiService.CreateSecretExecute(r)
 }
 
@@ -61,10 +59,10 @@ CreateSecret Create a new secret
 
 Create a new secret in your account with attributes name, type and value. Attribute type can be password or ssh.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiCreateSecretRequest
 */
-func (a *SecretsApiService) CreateSecret(ctx _context.Context) ApiCreateSecretRequest {
+func (a *SecretsAPIService) CreateSecret(ctx context.Context) ApiCreateSecretRequest {
 	return ApiCreateSecretRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -73,26 +71,24 @@ func (a *SecretsApiService) CreateSecret(ctx _context.Context) ApiCreateSecretRe
 
 // Execute executes the request
 //  @return CreateSecretResponse
-func (a *SecretsApiService) CreateSecretExecute(r ApiCreateSecretRequest) (CreateSecretResponse, *_nethttp.Response, error) {
+func (a *SecretsAPIService) CreateSecretExecute(r ApiCreateSecretRequest) (*CreateSecretResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  CreateSecretResponse
+		formFiles            []formFile
+		localVarReturnValue  *CreateSecretResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SecretsApiService.CreateSecret")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SecretsAPIService.CreateSecret")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/secrets"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -117,13 +113,13 @@ func (a *SecretsApiService) CreateSecretExecute(r ApiCreateSecretRequest) (Creat
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.createSecretRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -133,15 +129,15 @@ func (a *SecretsApiService) CreateSecretExecute(r ApiCreateSecretRequest) (Creat
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -150,7 +146,7 @@ func (a *SecretsApiService) CreateSecretExecute(r ApiCreateSecretRequest) (Creat
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -161,8 +157,8 @@ func (a *SecretsApiService) CreateSecretExecute(r ApiCreateSecretRequest) (Creat
 }
 
 type ApiDeleteSecretRequest struct {
-	ctx _context.Context
-	ApiService *SecretsApiService
+	ctx context.Context
+	ApiService *SecretsAPIService
 	xRequestId *string
 	secretId int64
 	xTraceId *string
@@ -173,13 +169,14 @@ func (r ApiDeleteSecretRequest) XRequestId(xRequestId string) ApiDeleteSecretReq
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiDeleteSecretRequest) XTraceId(xTraceId string) ApiDeleteSecretRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiDeleteSecretRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiDeleteSecretRequest) Execute() (*http.Response, error) {
 	return r.ApiService.DeleteSecretExecute(r)
 }
 
@@ -188,11 +185,11 @@ DeleteSecret Delete existing secret by id
 
 You can remove a specific secret from your account.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param secretId The id of the secret
  @return ApiDeleteSecretRequest
 */
-func (a *SecretsApiService) DeleteSecret(ctx _context.Context, secretId int64) ApiDeleteSecretRequest {
+func (a *SecretsAPIService) DeleteSecret(ctx context.Context, secretId int64) ApiDeleteSecretRequest {
 	return ApiDeleteSecretRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -201,26 +198,24 @@ func (a *SecretsApiService) DeleteSecret(ctx _context.Context, secretId int64) A
 }
 
 // Execute executes the request
-func (a *SecretsApiService) DeleteSecretExecute(r ApiDeleteSecretRequest) (*_nethttp.Response, error) {
+func (a *SecretsAPIService) DeleteSecretExecute(r ApiDeleteSecretRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SecretsApiService.DeleteSecret")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SecretsAPIService.DeleteSecret")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/secrets/{secretId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"secretId"+"}", _neturl.PathEscape(parameterToString(r.secretId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"secretId"+"}", url.PathEscape(parameterValueToString(r.secretId, "secretId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -242,11 +237,11 @@ func (a *SecretsApiService) DeleteSecretExecute(r ApiDeleteSecretRequest) (*_net
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -256,15 +251,15 @@ func (a *SecretsApiService) DeleteSecretExecute(r ApiDeleteSecretRequest) (*_net
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -275,8 +270,8 @@ func (a *SecretsApiService) DeleteSecretExecute(r ApiDeleteSecretRequest) (*_net
 }
 
 type ApiRetrieveSecretRequest struct {
-	ctx _context.Context
-	ApiService *SecretsApiService
+	ctx context.Context
+	ApiService *SecretsAPIService
 	xRequestId *string
 	secretId int64
 	xTraceId *string
@@ -287,13 +282,14 @@ func (r ApiRetrieveSecretRequest) XRequestId(xRequestId string) ApiRetrieveSecre
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveSecretRequest) XTraceId(xTraceId string) ApiRetrieveSecretRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveSecretRequest) Execute() (FindSecretResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveSecretRequest) Execute() (*FindSecretResponse, *http.Response, error) {
 	return r.ApiService.RetrieveSecretExecute(r)
 }
 
@@ -302,11 +298,11 @@ RetrieveSecret Get specific secret by id
 
 Get attributes values for a specific secret on your account.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param secretId The id of the secret
  @return ApiRetrieveSecretRequest
 */
-func (a *SecretsApiService) RetrieveSecret(ctx _context.Context, secretId int64) ApiRetrieveSecretRequest {
+func (a *SecretsAPIService) RetrieveSecret(ctx context.Context, secretId int64) ApiRetrieveSecretRequest {
 	return ApiRetrieveSecretRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -316,27 +312,25 @@ func (a *SecretsApiService) RetrieveSecret(ctx _context.Context, secretId int64)
 
 // Execute executes the request
 //  @return FindSecretResponse
-func (a *SecretsApiService) RetrieveSecretExecute(r ApiRetrieveSecretRequest) (FindSecretResponse, *_nethttp.Response, error) {
+func (a *SecretsAPIService) RetrieveSecretExecute(r ApiRetrieveSecretRequest) (*FindSecretResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  FindSecretResponse
+		formFiles            []formFile
+		localVarReturnValue  *FindSecretResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SecretsApiService.RetrieveSecret")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SecretsAPIService.RetrieveSecret")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/secrets/{secretId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"secretId"+"}", _neturl.PathEscape(parameterToString(r.secretId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"secretId"+"}", url.PathEscape(parameterValueToString(r.secretId, "secretId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -358,11 +352,11 @@ func (a *SecretsApiService) RetrieveSecretExecute(r ApiRetrieveSecretRequest) (F
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -372,15 +366,15 @@ func (a *SecretsApiService) RetrieveSecretExecute(r ApiRetrieveSecretRequest) (F
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -389,7 +383,7 @@ func (a *SecretsApiService) RetrieveSecretExecute(r ApiRetrieveSecretRequest) (F
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -400,8 +394,8 @@ func (a *SecretsApiService) RetrieveSecretExecute(r ApiRetrieveSecretRequest) (F
 }
 
 type ApiRetrieveSecretListRequest struct {
-	ctx _context.Context
-	ApiService *SecretsApiService
+	ctx context.Context
+	ApiService *SecretsAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -416,38 +410,44 @@ func (r ApiRetrieveSecretListRequest) XRequestId(xRequestId string) ApiRetrieveS
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveSecretListRequest) XTraceId(xTraceId string) ApiRetrieveSecretListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveSecretListRequest) Page(page int64) ApiRetrieveSecretListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveSecretListRequest) Size(size int64) ApiRetrieveSecretListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveSecretListRequest) OrderBy(orderBy []string) ApiRetrieveSecretListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // Filter secrets by name
 func (r ApiRetrieveSecretListRequest) Name(name string) ApiRetrieveSecretListRequest {
 	r.name = &name
 	return r
 }
+
 // Filter secrets by type
 func (r ApiRetrieveSecretListRequest) Type_(type_ string) ApiRetrieveSecretListRequest {
 	r.type_ = &type_
 	return r
 }
 
-func (r ApiRetrieveSecretListRequest) Execute() (ListSecretResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveSecretListRequest) Execute() (*ListSecretResponse, *http.Response, error) {
 	return r.ApiService.RetrieveSecretListExecute(r)
 }
 
@@ -456,10 +456,10 @@ RetrieveSecretList List secrets
 
 List and filter all secrets in your account.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveSecretListRequest
 */
-func (a *SecretsApiService) RetrieveSecretList(ctx _context.Context) ApiRetrieveSecretListRequest {
+func (a *SecretsAPIService) RetrieveSecretList(ctx context.Context) ApiRetrieveSecretListRequest {
 	return ApiRetrieveSecretListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -468,52 +468,50 @@ func (a *SecretsApiService) RetrieveSecretList(ctx _context.Context) ApiRetrieve
 
 // Execute executes the request
 //  @return ListSecretResponse
-func (a *SecretsApiService) RetrieveSecretListExecute(r ApiRetrieveSecretListRequest) (ListSecretResponse, *_nethttp.Response, error) {
+func (a *SecretsAPIService) RetrieveSecretListExecute(r ApiRetrieveSecretListRequest) (*ListSecretResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListSecretResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListSecretResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SecretsApiService.RetrieveSecretList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SecretsAPIService.RetrieveSecretList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/secrets"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.name != nil {
-		localVarQueryParams.Add("name", parameterToString(*r.name, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "name", r.name, "form", "")
 	}
 	if r.type_ != nil {
-		localVarQueryParams.Add("type", parameterToString(*r.type_, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "type", r.type_, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -532,11 +530,11 @@ func (a *SecretsApiService) RetrieveSecretListExecute(r ApiRetrieveSecretListReq
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -546,15 +544,15 @@ func (a *SecretsApiService) RetrieveSecretListExecute(r ApiRetrieveSecretListReq
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -563,7 +561,7 @@ func (a *SecretsApiService) RetrieveSecretListExecute(r ApiRetrieveSecretListReq
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -574,8 +572,8 @@ func (a *SecretsApiService) RetrieveSecretListExecute(r ApiRetrieveSecretListReq
 }
 
 type ApiUpdateSecretRequest struct {
-	ctx _context.Context
-	ApiService *SecretsApiService
+	ctx context.Context
+	ApiService *SecretsAPIService
 	xRequestId *string
 	secretId int64
 	updateSecretRequest *UpdateSecretRequest
@@ -587,17 +585,19 @@ func (r ApiUpdateSecretRequest) XRequestId(xRequestId string) ApiUpdateSecretReq
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiUpdateSecretRequest) UpdateSecretRequest(updateSecretRequest UpdateSecretRequest) ApiUpdateSecretRequest {
 	r.updateSecretRequest = &updateSecretRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiUpdateSecretRequest) XTraceId(xTraceId string) ApiUpdateSecretRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiUpdateSecretRequest) Execute() (UpdateSecretResponse, *_nethttp.Response, error) {
+func (r ApiUpdateSecretRequest) Execute() (*UpdateSecretResponse, *http.Response, error) {
 	return r.ApiService.UpdateSecretExecute(r)
 }
 
@@ -606,11 +606,11 @@ UpdateSecret Update specific secret by id
 
 Update attributes to your secret. Attributes are optional. If not set, the attributes will retain their original values. Only name and value can be updated.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param secretId The id of the secret
  @return ApiUpdateSecretRequest
 */
-func (a *SecretsApiService) UpdateSecret(ctx _context.Context, secretId int64) ApiUpdateSecretRequest {
+func (a *SecretsAPIService) UpdateSecret(ctx context.Context, secretId int64) ApiUpdateSecretRequest {
 	return ApiUpdateSecretRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -620,27 +620,25 @@ func (a *SecretsApiService) UpdateSecret(ctx _context.Context, secretId int64) A
 
 // Execute executes the request
 //  @return UpdateSecretResponse
-func (a *SecretsApiService) UpdateSecretExecute(r ApiUpdateSecretRequest) (UpdateSecretResponse, *_nethttp.Response, error) {
+func (a *SecretsAPIService) UpdateSecretExecute(r ApiUpdateSecretRequest) (*UpdateSecretResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPatch
+		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  UpdateSecretResponse
+		formFiles            []formFile
+		localVarReturnValue  *UpdateSecretResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SecretsApiService.UpdateSecret")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SecretsAPIService.UpdateSecret")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/secrets/{secretId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"secretId"+"}", _neturl.PathEscape(parameterToString(r.secretId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"secretId"+"}", url.PathEscape(parameterValueToString(r.secretId, "secretId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -665,13 +663,13 @@ func (a *SecretsApiService) UpdateSecretExecute(r ApiUpdateSecretRequest) (Updat
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.updateSecretRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -681,15 +679,15 @@ func (a *SecretsApiService) UpdateSecretExecute(r ApiUpdateSecretRequest) (Updat
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -698,7 +696,7 @@ func (a *SecretsApiService) UpdateSecretExecute(r ApiUpdateSecretRequest) (Updat
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

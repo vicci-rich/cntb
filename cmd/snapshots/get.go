@@ -22,7 +22,7 @@ var snapshotGetCmd = &cobra.Command{
 	Example: `cntb get snapshot 101 5d011d21-41f2-4994-9c05-dbf6bb82221e`,
 	Run: func(cmd *cobra.Command, args []string) {
 		ApiRetrieveSnapshotRequest := client.ApiClient().
-			SnapshotsApi.RetrieveSnapshot(context.Background(), getInstanceId, getSnapshotId).
+			SnapshotsAPI.RetrieveSnapshot(context.Background(), getInstanceId, getSnapshotId).
 			XRequestId(uuid.NewV4().String())
 
 		resp, httpResp, err := ApiRetrieveSnapshotRequest.Execute()

@@ -42,7 +42,7 @@ var ObjectStorageUpdateCmd = &cobra.Command{
 			json.NewDecoder(strings.NewReader(string(content))).Decode(&updateObjectStorageDisplayNameRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().ObjectStoragesApi.UpdateObjectStorage(context.Background(), updateObjectStorageId).
+		resp, httpResp, err := client.ApiClient().ObjectStoragesAPI.UpdateObjectStorage(context.Background(), updateObjectStorageId).
 			PatchObjectStorageRequest(updateObjectStorageDisplayNameRequest).XRequestId(uuid.NewV4().String()).Execute()
 
 		util.HandleErrors(err, httpResp, "while updating objectStorage")

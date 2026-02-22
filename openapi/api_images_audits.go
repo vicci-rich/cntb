@@ -13,24 +13,20 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// ImagesAuditsApiService ImagesAuditsApi service
-type ImagesAuditsApiService service
+// ImagesAuditsAPIService ImagesAuditsAPI service
+type ImagesAuditsAPIService service
 
 type ApiRetrieveImageAuditsListRequest struct {
-	ctx _context.Context
-	ApiService *ImagesAuditsApiService
+	ctx context.Context
+	ApiService *ImagesAuditsAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -48,53 +44,62 @@ func (r ApiRetrieveImageAuditsListRequest) XRequestId(xRequestId string) ApiRetr
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveImageAuditsListRequest) XTraceId(xTraceId string) ApiRetrieveImageAuditsListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveImageAuditsListRequest) Page(page int64) ApiRetrieveImageAuditsListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveImageAuditsListRequest) Size(size int64) ApiRetrieveImageAuditsListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveImageAuditsListRequest) OrderBy(orderBy []string) ApiRetrieveImageAuditsListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // The identifier of the image.
 func (r ApiRetrieveImageAuditsListRequest) ImageId(imageId string) ApiRetrieveImageAuditsListRequest {
 	r.imageId = &imageId
 	return r
 }
+
 // The requestId of the API call which led to the change.
 func (r ApiRetrieveImageAuditsListRequest) RequestId(requestId string) ApiRetrieveImageAuditsListRequest {
 	r.requestId = &requestId
 	return r
 }
+
 // UserId of the user which led to the change.
 func (r ApiRetrieveImageAuditsListRequest) ChangedBy(changedBy string) ApiRetrieveImageAuditsListRequest {
 	r.changedBy = &changedBy
 	return r
 }
+
 // Start of search time range.
 func (r ApiRetrieveImageAuditsListRequest) StartDate(startDate string) ApiRetrieveImageAuditsListRequest {
 	r.startDate = &startDate
 	return r
 }
+
 // End of search time range.
 func (r ApiRetrieveImageAuditsListRequest) EndDate(endDate string) ApiRetrieveImageAuditsListRequest {
 	r.endDate = &endDate
 	return r
 }
 
-func (r ApiRetrieveImageAuditsListRequest) Execute() (ImageAuditResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveImageAuditsListRequest) Execute() (*ImageAuditResponse, *http.Response, error) {
 	return r.ApiService.RetrieveImageAuditsListExecute(r)
 }
 
@@ -103,10 +108,10 @@ RetrieveImageAuditsList List history about your custom images (audit)
 
 List and filters the history about your custom images.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveImageAuditsListRequest
 */
-func (a *ImagesAuditsApiService) RetrieveImageAuditsList(ctx _context.Context) ApiRetrieveImageAuditsListRequest {
+func (a *ImagesAuditsAPIService) RetrieveImageAuditsList(ctx context.Context) ApiRetrieveImageAuditsListRequest {
 	return ApiRetrieveImageAuditsListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -115,61 +120,59 @@ func (a *ImagesAuditsApiService) RetrieveImageAuditsList(ctx _context.Context) A
 
 // Execute executes the request
 //  @return ImageAuditResponse
-func (a *ImagesAuditsApiService) RetrieveImageAuditsListExecute(r ApiRetrieveImageAuditsListRequest) (ImageAuditResponse, *_nethttp.Response, error) {
+func (a *ImagesAuditsAPIService) RetrieveImageAuditsListExecute(r ApiRetrieveImageAuditsListRequest) (*ImageAuditResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ImageAuditResponse
+		formFiles            []formFile
+		localVarReturnValue  *ImageAuditResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ImagesAuditsApiService.RetrieveImageAuditsList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ImagesAuditsAPIService.RetrieveImageAuditsList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/images/audits"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.imageId != nil {
-		localVarQueryParams.Add("imageId", parameterToString(*r.imageId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "imageId", r.imageId, "form", "")
 	}
 	if r.requestId != nil {
-		localVarQueryParams.Add("requestId", parameterToString(*r.requestId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "requestId", r.requestId, "form", "")
 	}
 	if r.changedBy != nil {
-		localVarQueryParams.Add("changedBy", parameterToString(*r.changedBy, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "changedBy", r.changedBy, "form", "")
 	}
 	if r.startDate != nil {
-		localVarQueryParams.Add("startDate", parameterToString(*r.startDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "startDate", r.startDate, "form", "")
 	}
 	if r.endDate != nil {
-		localVarQueryParams.Add("endDate", parameterToString(*r.endDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "endDate", r.endDate, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -188,11 +191,11 @@ func (a *ImagesAuditsApiService) RetrieveImageAuditsListExecute(r ApiRetrieveIma
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -202,15 +205,15 @@ func (a *ImagesAuditsApiService) RetrieveImageAuditsListExecute(r ApiRetrieveIma
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -219,7 +222,7 @@ func (a *ImagesAuditsApiService) RetrieveImageAuditsListExecute(r ApiRetrieveIma
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

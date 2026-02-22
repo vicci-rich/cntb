@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CreateInstanceRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CreateInstanceRequest{}
 
 // CreateInstanceRequest struct for CreateInstanceRequest
 type CreateInstanceRequest struct {
@@ -24,7 +29,7 @@ type CreateInstanceRequest struct {
 	// Instance Region where the compute instance should be located. Default is EU
 	Region *string `json:"region,omitempty"`
 	// Array of `secretId`s of public SSH keys for logging into as `defaultUser` with administrator/root privileges. Applies to Linux/BSD systems. Please refer to Secrets Management API.
-	SshKeys *[]int64 `json:"sshKeys,omitempty"`
+	SshKeys []int64 `json:"sshKeys,omitempty"`
 	// `secretId` of the password for the `defaultUser` with administrator/root privileges. For Linux/BSD please use SSH, for Windows RDP. Please refer to Secrets Management API.
 	RootPassword *int64 `json:"rootPassword,omitempty"`
 	// [Cloud-Init](https://cloud-init.io/) Config in order to customize during start of compute instance.
@@ -42,6 +47,8 @@ type CreateInstanceRequest struct {
 	// Application ID
 	ApplicationId *string `json:"applicationId,omitempty"`
 }
+
+type _CreateInstanceRequest CreateInstanceRequest
 
 // NewCreateInstanceRequest instantiates a new CreateInstanceRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -81,7 +88,7 @@ func NewCreateInstanceRequestWithDefaults() *CreateInstanceRequest {
 
 // GetImageId returns the ImageId field value if set, zero value otherwise.
 func (o *CreateInstanceRequest) GetImageId() string {
-	if o == nil || o.ImageId == nil {
+	if o == nil || IsNil(o.ImageId) {
 		var ret string
 		return ret
 	}
@@ -91,7 +98,7 @@ func (o *CreateInstanceRequest) GetImageId() string {
 // GetImageIdOk returns a tuple with the ImageId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceRequest) GetImageIdOk() (*string, bool) {
-	if o == nil || o.ImageId == nil {
+	if o == nil || IsNil(o.ImageId) {
 		return nil, false
 	}
 	return o.ImageId, true
@@ -99,7 +106,7 @@ func (o *CreateInstanceRequest) GetImageIdOk() (*string, bool) {
 
 // HasImageId returns a boolean if a field has been set.
 func (o *CreateInstanceRequest) HasImageId() bool {
-	if o != nil && o.ImageId != nil {
+	if o != nil && !IsNil(o.ImageId) {
 		return true
 	}
 
@@ -113,7 +120,7 @@ func (o *CreateInstanceRequest) SetImageId(v string) {
 
 // GetProductId returns the ProductId field value if set, zero value otherwise.
 func (o *CreateInstanceRequest) GetProductId() string {
-	if o == nil || o.ProductId == nil {
+	if o == nil || IsNil(o.ProductId) {
 		var ret string
 		return ret
 	}
@@ -123,7 +130,7 @@ func (o *CreateInstanceRequest) GetProductId() string {
 // GetProductIdOk returns a tuple with the ProductId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceRequest) GetProductIdOk() (*string, bool) {
-	if o == nil || o.ProductId == nil {
+	if o == nil || IsNil(o.ProductId) {
 		return nil, false
 	}
 	return o.ProductId, true
@@ -131,7 +138,7 @@ func (o *CreateInstanceRequest) GetProductIdOk() (*string, bool) {
 
 // HasProductId returns a boolean if a field has been set.
 func (o *CreateInstanceRequest) HasProductId() bool {
-	if o != nil && o.ProductId != nil {
+	if o != nil && !IsNil(o.ProductId) {
 		return true
 	}
 
@@ -145,7 +152,7 @@ func (o *CreateInstanceRequest) SetProductId(v string) {
 
 // GetRegion returns the Region field value if set, zero value otherwise.
 func (o *CreateInstanceRequest) GetRegion() string {
-	if o == nil || o.Region == nil {
+	if o == nil || IsNil(o.Region) {
 		var ret string
 		return ret
 	}
@@ -155,7 +162,7 @@ func (o *CreateInstanceRequest) GetRegion() string {
 // GetRegionOk returns a tuple with the Region field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceRequest) GetRegionOk() (*string, bool) {
-	if o == nil || o.Region == nil {
+	if o == nil || IsNil(o.Region) {
 		return nil, false
 	}
 	return o.Region, true
@@ -163,7 +170,7 @@ func (o *CreateInstanceRequest) GetRegionOk() (*string, bool) {
 
 // HasRegion returns a boolean if a field has been set.
 func (o *CreateInstanceRequest) HasRegion() bool {
-	if o != nil && o.Region != nil {
+	if o != nil && !IsNil(o.Region) {
 		return true
 	}
 
@@ -177,17 +184,17 @@ func (o *CreateInstanceRequest) SetRegion(v string) {
 
 // GetSshKeys returns the SshKeys field value if set, zero value otherwise.
 func (o *CreateInstanceRequest) GetSshKeys() []int64 {
-	if o == nil || o.SshKeys == nil {
+	if o == nil || IsNil(o.SshKeys) {
 		var ret []int64
 		return ret
 	}
-	return *o.SshKeys
+	return o.SshKeys
 }
 
 // GetSshKeysOk returns a tuple with the SshKeys field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *CreateInstanceRequest) GetSshKeysOk() (*[]int64, bool) {
-	if o == nil || o.SshKeys == nil {
+func (o *CreateInstanceRequest) GetSshKeysOk() ([]int64, bool) {
+	if o == nil || IsNil(o.SshKeys) {
 		return nil, false
 	}
 	return o.SshKeys, true
@@ -195,7 +202,7 @@ func (o *CreateInstanceRequest) GetSshKeysOk() (*[]int64, bool) {
 
 // HasSshKeys returns a boolean if a field has been set.
 func (o *CreateInstanceRequest) HasSshKeys() bool {
-	if o != nil && o.SshKeys != nil {
+	if o != nil && !IsNil(o.SshKeys) {
 		return true
 	}
 
@@ -204,12 +211,12 @@ func (o *CreateInstanceRequest) HasSshKeys() bool {
 
 // SetSshKeys gets a reference to the given []int64 and assigns it to the SshKeys field.
 func (o *CreateInstanceRequest) SetSshKeys(v []int64) {
-	o.SshKeys = &v
+	o.SshKeys = v
 }
 
 // GetRootPassword returns the RootPassword field value if set, zero value otherwise.
 func (o *CreateInstanceRequest) GetRootPassword() int64 {
-	if o == nil || o.RootPassword == nil {
+	if o == nil || IsNil(o.RootPassword) {
 		var ret int64
 		return ret
 	}
@@ -219,7 +226,7 @@ func (o *CreateInstanceRequest) GetRootPassword() int64 {
 // GetRootPasswordOk returns a tuple with the RootPassword field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceRequest) GetRootPasswordOk() (*int64, bool) {
-	if o == nil || o.RootPassword == nil {
+	if o == nil || IsNil(o.RootPassword) {
 		return nil, false
 	}
 	return o.RootPassword, true
@@ -227,7 +234,7 @@ func (o *CreateInstanceRequest) GetRootPasswordOk() (*int64, bool) {
 
 // HasRootPassword returns a boolean if a field has been set.
 func (o *CreateInstanceRequest) HasRootPassword() bool {
-	if o != nil && o.RootPassword != nil {
+	if o != nil && !IsNil(o.RootPassword) {
 		return true
 	}
 
@@ -241,7 +248,7 @@ func (o *CreateInstanceRequest) SetRootPassword(v int64) {
 
 // GetUserData returns the UserData field value if set, zero value otherwise.
 func (o *CreateInstanceRequest) GetUserData() string {
-	if o == nil || o.UserData == nil {
+	if o == nil || IsNil(o.UserData) {
 		var ret string
 		return ret
 	}
@@ -251,7 +258,7 @@ func (o *CreateInstanceRequest) GetUserData() string {
 // GetUserDataOk returns a tuple with the UserData field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceRequest) GetUserDataOk() (*string, bool) {
-	if o == nil || o.UserData == nil {
+	if o == nil || IsNil(o.UserData) {
 		return nil, false
 	}
 	return o.UserData, true
@@ -259,7 +266,7 @@ func (o *CreateInstanceRequest) GetUserDataOk() (*string, bool) {
 
 // HasUserData returns a boolean if a field has been set.
 func (o *CreateInstanceRequest) HasUserData() bool {
-	if o != nil && o.UserData != nil {
+	if o != nil && !IsNil(o.UserData) {
 		return true
 	}
 
@@ -273,7 +280,7 @@ func (o *CreateInstanceRequest) SetUserData(v string) {
 
 // GetLicense returns the License field value if set, zero value otherwise.
 func (o *CreateInstanceRequest) GetLicense() string {
-	if o == nil || o.License == nil {
+	if o == nil || IsNil(o.License) {
 		var ret string
 		return ret
 	}
@@ -283,7 +290,7 @@ func (o *CreateInstanceRequest) GetLicense() string {
 // GetLicenseOk returns a tuple with the License field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceRequest) GetLicenseOk() (*string, bool) {
-	if o == nil || o.License == nil {
+	if o == nil || IsNil(o.License) {
 		return nil, false
 	}
 	return o.License, true
@@ -291,7 +298,7 @@ func (o *CreateInstanceRequest) GetLicenseOk() (*string, bool) {
 
 // HasLicense returns a boolean if a field has been set.
 func (o *CreateInstanceRequest) HasLicense() bool {
-	if o != nil && o.License != nil {
+	if o != nil && !IsNil(o.License) {
 		return true
 	}
 
@@ -316,7 +323,7 @@ func (o *CreateInstanceRequest) GetPeriod() int64 {
 // GetPeriodOk returns a tuple with the Period field value
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceRequest) GetPeriodOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Period, true
@@ -329,7 +336,7 @@ func (o *CreateInstanceRequest) SetPeriod(v int64) {
 
 // GetDisplayName returns the DisplayName field value if set, zero value otherwise.
 func (o *CreateInstanceRequest) GetDisplayName() string {
-	if o == nil || o.DisplayName == nil {
+	if o == nil || IsNil(o.DisplayName) {
 		var ret string
 		return ret
 	}
@@ -339,7 +346,7 @@ func (o *CreateInstanceRequest) GetDisplayName() string {
 // GetDisplayNameOk returns a tuple with the DisplayName field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceRequest) GetDisplayNameOk() (*string, bool) {
-	if o == nil || o.DisplayName == nil {
+	if o == nil || IsNil(o.DisplayName) {
 		return nil, false
 	}
 	return o.DisplayName, true
@@ -347,7 +354,7 @@ func (o *CreateInstanceRequest) GetDisplayNameOk() (*string, bool) {
 
 // HasDisplayName returns a boolean if a field has been set.
 func (o *CreateInstanceRequest) HasDisplayName() bool {
-	if o != nil && o.DisplayName != nil {
+	if o != nil && !IsNil(o.DisplayName) {
 		return true
 	}
 
@@ -361,7 +368,7 @@ func (o *CreateInstanceRequest) SetDisplayName(v string) {
 
 // GetDefaultUser returns the DefaultUser field value if set, zero value otherwise.
 func (o *CreateInstanceRequest) GetDefaultUser() string {
-	if o == nil || o.DefaultUser == nil {
+	if o == nil || IsNil(o.DefaultUser) {
 		var ret string
 		return ret
 	}
@@ -371,7 +378,7 @@ func (o *CreateInstanceRequest) GetDefaultUser() string {
 // GetDefaultUserOk returns a tuple with the DefaultUser field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceRequest) GetDefaultUserOk() (*string, bool) {
-	if o == nil || o.DefaultUser == nil {
+	if o == nil || IsNil(o.DefaultUser) {
 		return nil, false
 	}
 	return o.DefaultUser, true
@@ -379,7 +386,7 @@ func (o *CreateInstanceRequest) GetDefaultUserOk() (*string, bool) {
 
 // HasDefaultUser returns a boolean if a field has been set.
 func (o *CreateInstanceRequest) HasDefaultUser() bool {
-	if o != nil && o.DefaultUser != nil {
+	if o != nil && !IsNil(o.DefaultUser) {
 		return true
 	}
 
@@ -393,7 +400,7 @@ func (o *CreateInstanceRequest) SetDefaultUser(v string) {
 
 // GetAddOns returns the AddOns field value if set, zero value otherwise.
 func (o *CreateInstanceRequest) GetAddOns() CreateInstanceAddons {
-	if o == nil || o.AddOns == nil {
+	if o == nil || IsNil(o.AddOns) {
 		var ret CreateInstanceAddons
 		return ret
 	}
@@ -403,7 +410,7 @@ func (o *CreateInstanceRequest) GetAddOns() CreateInstanceAddons {
 // GetAddOnsOk returns a tuple with the AddOns field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceRequest) GetAddOnsOk() (*CreateInstanceAddons, bool) {
-	if o == nil || o.AddOns == nil {
+	if o == nil || IsNil(o.AddOns) {
 		return nil, false
 	}
 	return o.AddOns, true
@@ -411,7 +418,7 @@ func (o *CreateInstanceRequest) GetAddOnsOk() (*CreateInstanceAddons, bool) {
 
 // HasAddOns returns a boolean if a field has been set.
 func (o *CreateInstanceRequest) HasAddOns() bool {
-	if o != nil && o.AddOns != nil {
+	if o != nil && !IsNil(o.AddOns) {
 		return true
 	}
 
@@ -425,7 +432,7 @@ func (o *CreateInstanceRequest) SetAddOns(v CreateInstanceAddons) {
 
 // GetApplicationId returns the ApplicationId field value if set, zero value otherwise.
 func (o *CreateInstanceRequest) GetApplicationId() string {
-	if o == nil || o.ApplicationId == nil {
+	if o == nil || IsNil(o.ApplicationId) {
 		var ret string
 		return ret
 	}
@@ -435,7 +442,7 @@ func (o *CreateInstanceRequest) GetApplicationId() string {
 // GetApplicationIdOk returns a tuple with the ApplicationId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceRequest) GetApplicationIdOk() (*string, bool) {
-	if o == nil || o.ApplicationId == nil {
+	if o == nil || IsNil(o.ApplicationId) {
 		return nil, false
 	}
 	return o.ApplicationId, true
@@ -443,7 +450,7 @@ func (o *CreateInstanceRequest) GetApplicationIdOk() (*string, bool) {
 
 // HasApplicationId returns a boolean if a field has been set.
 func (o *CreateInstanceRequest) HasApplicationId() bool {
-	if o != nil && o.ApplicationId != nil {
+	if o != nil && !IsNil(o.ApplicationId) {
 		return true
 	}
 
@@ -456,44 +463,87 @@ func (o *CreateInstanceRequest) SetApplicationId(v string) {
 }
 
 func (o CreateInstanceRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.ImageId != nil {
-		toSerialize["imageId"] = o.ImageId
-	}
-	if o.ProductId != nil {
-		toSerialize["productId"] = o.ProductId
-	}
-	if o.Region != nil {
-		toSerialize["region"] = o.Region
-	}
-	if o.SshKeys != nil {
-		toSerialize["sshKeys"] = o.SshKeys
-	}
-	if o.RootPassword != nil {
-		toSerialize["rootPassword"] = o.RootPassword
-	}
-	if o.UserData != nil {
-		toSerialize["userData"] = o.UserData
-	}
-	if o.License != nil {
-		toSerialize["license"] = o.License
-	}
-	if true {
-		toSerialize["period"] = o.Period
-	}
-	if o.DisplayName != nil {
-		toSerialize["displayName"] = o.DisplayName
-	}
-	if o.DefaultUser != nil {
-		toSerialize["defaultUser"] = o.DefaultUser
-	}
-	if o.AddOns != nil {
-		toSerialize["addOns"] = o.AddOns
-	}
-	if o.ApplicationId != nil {
-		toSerialize["applicationId"] = o.ApplicationId
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CreateInstanceRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.ImageId) {
+		toSerialize["imageId"] = o.ImageId
+	}
+	if !IsNil(o.ProductId) {
+		toSerialize["productId"] = o.ProductId
+	}
+	if !IsNil(o.Region) {
+		toSerialize["region"] = o.Region
+	}
+	if !IsNil(o.SshKeys) {
+		toSerialize["sshKeys"] = o.SshKeys
+	}
+	if !IsNil(o.RootPassword) {
+		toSerialize["rootPassword"] = o.RootPassword
+	}
+	if !IsNil(o.UserData) {
+		toSerialize["userData"] = o.UserData
+	}
+	if !IsNil(o.License) {
+		toSerialize["license"] = o.License
+	}
+	toSerialize["period"] = o.Period
+	if !IsNil(o.DisplayName) {
+		toSerialize["displayName"] = o.DisplayName
+	}
+	if !IsNil(o.DefaultUser) {
+		toSerialize["defaultUser"] = o.DefaultUser
+	}
+	if !IsNil(o.AddOns) {
+		toSerialize["addOns"] = o.AddOns
+	}
+	if !IsNil(o.ApplicationId) {
+		toSerialize["applicationId"] = o.ApplicationId
+	}
+	return toSerialize, nil
+}
+
+func (o *CreateInstanceRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"period",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreateInstanceRequest := _CreateInstanceRequest{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreateInstanceRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateInstanceRequest(varCreateInstanceRequest)
+
+	return err
 }
 
 type NullableCreateInstanceRequest struct {

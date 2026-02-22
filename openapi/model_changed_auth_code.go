@@ -16,6 +16,9 @@ import (
 	"time"
 )
 
+// checks if the ChangedAuthCode type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ChangedAuthCode{}
+
 // ChangedAuthCode struct for ChangedAuthCode
 type ChangedAuthCode struct {
 	// Flag that indicates if the auth code got changed
@@ -43,7 +46,7 @@ func NewChangedAuthCodeWithDefaults() *ChangedAuthCode {
 
 // GetChanged returns the Changed field value if set, zero value otherwise.
 func (o *ChangedAuthCode) GetChanged() bool {
-	if o == nil || o.Changed == nil {
+	if o == nil || IsNil(o.Changed) {
 		var ret bool
 		return ret
 	}
@@ -53,7 +56,7 @@ func (o *ChangedAuthCode) GetChanged() bool {
 // GetChangedOk returns a tuple with the Changed field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ChangedAuthCode) GetChangedOk() (*bool, bool) {
-	if o == nil || o.Changed == nil {
+	if o == nil || IsNil(o.Changed) {
 		return nil, false
 	}
 	return o.Changed, true
@@ -61,7 +64,7 @@ func (o *ChangedAuthCode) GetChangedOk() (*bool, bool) {
 
 // HasChanged returns a boolean if a field has been set.
 func (o *ChangedAuthCode) HasChanged() bool {
-	if o != nil && o.Changed != nil {
+	if o != nil && !IsNil(o.Changed) {
 		return true
 	}
 
@@ -75,7 +78,7 @@ func (o *ChangedAuthCode) SetChanged(v bool) {
 
 // GetDate returns the Date field value if set, zero value otherwise.
 func (o *ChangedAuthCode) GetDate() time.Time {
-	if o == nil || o.Date == nil {
+	if o == nil || IsNil(o.Date) {
 		var ret time.Time
 		return ret
 	}
@@ -85,7 +88,7 @@ func (o *ChangedAuthCode) GetDate() time.Time {
 // GetDateOk returns a tuple with the Date field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ChangedAuthCode) GetDateOk() (*time.Time, bool) {
-	if o == nil || o.Date == nil {
+	if o == nil || IsNil(o.Date) {
 		return nil, false
 	}
 	return o.Date, true
@@ -93,7 +96,7 @@ func (o *ChangedAuthCode) GetDateOk() (*time.Time, bool) {
 
 // HasDate returns a boolean if a field has been set.
 func (o *ChangedAuthCode) HasDate() bool {
-	if o != nil && o.Date != nil {
+	if o != nil && !IsNil(o.Date) {
 		return true
 	}
 
@@ -106,14 +109,22 @@ func (o *ChangedAuthCode) SetDate(v time.Time) {
 }
 
 func (o ChangedAuthCode) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.Changed != nil {
-		toSerialize["changed"] = o.Changed
-	}
-	if o.Date != nil {
-		toSerialize["date"] = o.Date
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o ChangedAuthCode) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Changed) {
+		toSerialize["changed"] = o.Changed
+	}
+	if !IsNil(o.Date) {
+		toSerialize["date"] = o.Date
+	}
+	return toSerialize, nil
 }
 
 type NullableChangedAuthCode struct {

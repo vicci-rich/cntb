@@ -14,7 +14,12 @@ package openapi
 import (
 	"encoding/json"
 	"time"
+	"bytes"
+	"fmt"
 )
+
+// checks if the DomainAuditResponseData type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &DomainAuditResponseData{}
 
 // DomainAuditResponseData struct for DomainAuditResponseData
 type DomainAuditResponseData struct {
@@ -39,8 +44,10 @@ type DomainAuditResponseData struct {
 	// The identifier of the domain
 	Domain string `json:"domain"`
 	// List of actual changes.
-	Changes *map[string]interface{} `json:"changes,omitempty"`
+	Changes map[string]interface{} `json:"changes,omitempty"`
 }
+
+type _DomainAuditResponseData DomainAuditResponseData
 
 // NewDomainAuditResponseData instantiates a new DomainAuditResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -82,7 +89,7 @@ func (o *DomainAuditResponseData) GetId() int64 {
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuditResponseData) GetIdOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Id, true
@@ -106,7 +113,7 @@ func (o *DomainAuditResponseData) GetAction() string {
 // GetActionOk returns a tuple with the Action field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuditResponseData) GetActionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Action, true
@@ -130,7 +137,7 @@ func (o *DomainAuditResponseData) GetTimestamp() time.Time {
 // GetTimestampOk returns a tuple with the Timestamp field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuditResponseData) GetTimestampOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Timestamp, true
@@ -154,7 +161,7 @@ func (o *DomainAuditResponseData) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuditResponseData) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -178,7 +185,7 @@ func (o *DomainAuditResponseData) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuditResponseData) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -202,7 +209,7 @@ func (o *DomainAuditResponseData) GetChangedBy() string {
 // GetChangedByOk returns a tuple with the ChangedBy field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuditResponseData) GetChangedByOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ChangedBy, true
@@ -226,7 +233,7 @@ func (o *DomainAuditResponseData) GetUsername() string {
 // GetUsernameOk returns a tuple with the Username field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuditResponseData) GetUsernameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Username, true
@@ -250,7 +257,7 @@ func (o *DomainAuditResponseData) GetRequestId() string {
 // GetRequestIdOk returns a tuple with the RequestId field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuditResponseData) GetRequestIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.RequestId, true
@@ -274,7 +281,7 @@ func (o *DomainAuditResponseData) GetTraceId() string {
 // GetTraceIdOk returns a tuple with the TraceId field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuditResponseData) GetTraceIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TraceId, true
@@ -298,7 +305,7 @@ func (o *DomainAuditResponseData) GetDomain() string {
 // GetDomainOk returns a tuple with the Domain field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuditResponseData) GetDomainOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Domain, true
@@ -311,25 +318,25 @@ func (o *DomainAuditResponseData) SetDomain(v string) {
 
 // GetChanges returns the Changes field value if set, zero value otherwise.
 func (o *DomainAuditResponseData) GetChanges() map[string]interface{} {
-	if o == nil || o.Changes == nil {
+	if o == nil || IsNil(o.Changes) {
 		var ret map[string]interface{}
 		return ret
 	}
-	return *o.Changes
+	return o.Changes
 }
 
 // GetChangesOk returns a tuple with the Changes field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *DomainAuditResponseData) GetChangesOk() (*map[string]interface{}, bool) {
-	if o == nil || o.Changes == nil {
-		return nil, false
+func (o *DomainAuditResponseData) GetChangesOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.Changes) {
+		return map[string]interface{}{}, false
 	}
 	return o.Changes, true
 }
 
 // HasChanges returns a boolean if a field has been set.
 func (o *DomainAuditResponseData) HasChanges() bool {
-	if o != nil && o.Changes != nil {
+	if o != nil && !IsNil(o.Changes) {
 		return true
 	}
 
@@ -338,45 +345,79 @@ func (o *DomainAuditResponseData) HasChanges() bool {
 
 // SetChanges gets a reference to the given map[string]interface{} and assigns it to the Changes field.
 func (o *DomainAuditResponseData) SetChanges(v map[string]interface{}) {
-	o.Changes = &v
+	o.Changes = v
 }
 
 func (o DomainAuditResponseData) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["id"] = o.Id
-	}
-	if true {
-		toSerialize["action"] = o.Action
-	}
-	if true {
-		toSerialize["timestamp"] = o.Timestamp
-	}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["changedBy"] = o.ChangedBy
-	}
-	if true {
-		toSerialize["username"] = o.Username
-	}
-	if true {
-		toSerialize["requestId"] = o.RequestId
-	}
-	if true {
-		toSerialize["traceId"] = o.TraceId
-	}
-	if true {
-		toSerialize["domain"] = o.Domain
-	}
-	if o.Changes != nil {
-		toSerialize["changes"] = o.Changes
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o DomainAuditResponseData) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["id"] = o.Id
+	toSerialize["action"] = o.Action
+	toSerialize["timestamp"] = o.Timestamp
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["changedBy"] = o.ChangedBy
+	toSerialize["username"] = o.Username
+	toSerialize["requestId"] = o.RequestId
+	toSerialize["traceId"] = o.TraceId
+	toSerialize["domain"] = o.Domain
+	if !IsNil(o.Changes) {
+		toSerialize["changes"] = o.Changes
+	}
+	return toSerialize, nil
+}
+
+func (o *DomainAuditResponseData) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"id",
+		"action",
+		"timestamp",
+		"tenantId",
+		"customerId",
+		"changedBy",
+		"username",
+		"requestId",
+		"traceId",
+		"domain",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varDomainAuditResponseData := _DomainAuditResponseData{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varDomainAuditResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DomainAuditResponseData(varDomainAuditResponseData)
+
+	return err
 }
 
 type NullableDomainAuditResponseData struct {

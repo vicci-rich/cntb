@@ -13,13 +13,20 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CreateAssignmentResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CreateAssignmentResponse{}
 
 // CreateAssignmentResponse struct for CreateAssignmentResponse
 type CreateAssignmentResponse struct {
 	// Links for easy navigation.
 	Links TagAssignmentSelfLinks `json:"_links"`
 }
+
+type _CreateAssignmentResponse CreateAssignmentResponse
 
 // NewCreateAssignmentResponse instantiates a new CreateAssignmentResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -52,7 +59,7 @@ func (o *CreateAssignmentResponse) GetLinks() TagAssignmentSelfLinks {
 // GetLinksOk returns a tuple with the Links field value
 // and a boolean to check if the value has been set.
 func (o *CreateAssignmentResponse) GetLinksOk() (*TagAssignmentSelfLinks, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Links, true
@@ -64,11 +71,54 @@ func (o *CreateAssignmentResponse) SetLinks(v TagAssignmentSelfLinks) {
 }
 
 func (o CreateAssignmentResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["_links"] = o.Links
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CreateAssignmentResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["_links"] = o.Links
+	return toSerialize, nil
+}
+
+func (o *CreateAssignmentResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"_links",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreateAssignmentResponse := _CreateAssignmentResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreateAssignmentResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateAssignmentResponse(varCreateAssignmentResponse)
+
+	return err
 }
 
 type NullableCreateAssignmentResponse struct {

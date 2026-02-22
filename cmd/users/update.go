@@ -48,7 +48,7 @@ var userUpdateCmd = &cobra.Command{
 				updateUserRequest.Locale = &updateLocale
 			}
 			if updateRoles != nil {
-				updateUserRequest.Roles = &updateRoles
+				updateUserRequest.Roles = updateRoles
 			}
 		default:
 			// from file / stdin
@@ -61,7 +61,7 @@ var userUpdateCmd = &cobra.Command{
 			json.NewDecoder(strings.NewReader(string(content))).Decode(&updateUserRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().UsersApi.
+		resp, httpResp, err := client.ApiClient().UsersAPI.
 			UpdateUser(context.Background(), updateUserId).
 			UpdateUserRequest(updateUserRequest).
 			XRequestId(uuid.NewV4().String()).

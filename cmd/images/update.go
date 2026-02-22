@@ -45,7 +45,7 @@ var imageUpdateCmd = &cobra.Command{
 				Decode(&updateImageRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().ImagesApi.
+		resp, httpResp, err := client.ApiClient().ImagesAPI.
 			UpdateImage(context.Background(), updateImageId).
 			UpdateCustomImageRequest(updateImageRequest).
 			XRequestId(uuid.NewV4().String()).

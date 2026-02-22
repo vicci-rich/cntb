@@ -37,7 +37,7 @@ var instanceCreateCmd = &cobra.Command{
 
 			// optional flags
 			if createInstanceSshKeys != nil {
-				createInstanceRequest.SshKeys = &createInstanceSshKeys
+				createInstanceRequest.SshKeys = createInstanceSshKeys
 			}
 			if createInstanceRootPassword != 0 {
 				createInstanceRequest.RootPassword = &createInstanceRootPassword
@@ -60,10 +60,10 @@ var instanceCreateCmd = &cobra.Command{
 			if createInstanceAddBackup {
 				if createInstanceRequest.AddOns == nil {
 					createInstanceRequest.AddOns = &instancesClient.CreateInstanceAddons{
-						Backup: &map[string]map[string]interface{}{},
+						Backup: map[string]interface{}{},
 					}
 				} else {
-					createInstanceRequest.AddOns.Backup = &map[string]map[string]interface{}{}
+					createInstanceRequest.AddOns.Backup = map[string]interface{}{}
 				}
 			}
 
@@ -79,7 +79,7 @@ var instanceCreateCmd = &cobra.Command{
 			json.NewDecoder(strings.NewReader(string(content))).Decode(&createInstanceRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().InstancesApi.CreateInstance(context.Background()).
+		resp, httpResp, err := client.ApiClient().InstancesAPI.CreateInstance(context.Background()).
 			XRequestId(uuid.NewV4().String()).CreateInstanceRequest(createInstanceRequest).Execute()
 
 		util.HandleErrors(err, httpResp, "while creating instance")

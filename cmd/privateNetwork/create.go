@@ -46,7 +46,7 @@ var privateNetworkCreateCmd = &cobra.Command{
 			json.NewDecoder(strings.NewReader(string(content))).Decode(&createPrivateNetworkRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().PrivateNetworksApi.
+		resp, httpResp, err := client.ApiClient().PrivateNetworksAPI.
 			CreatePrivateNetwork(context.Background()).XRequestId(uuid.NewV4().String()).
 			CreatePrivateNetworkRequest(createPrivateNetworkRequest).Execute()
 

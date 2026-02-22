@@ -15,6 +15,9 @@ import (
 	"encoding/json"
 )
 
+// checks if the UpgradeObjectStorageRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &UpgradeObjectStorageRequest{}
+
 // UpgradeObjectStorageRequest struct for UpgradeObjectStorageRequest
 type UpgradeObjectStorageRequest struct {
 	// New monthly object storage size limit for autoscaling if enabled.
@@ -42,7 +45,7 @@ func NewUpgradeObjectStorageRequestWithDefaults() *UpgradeObjectStorageRequest {
 
 // GetAutoScaling returns the AutoScaling field value if set, zero value otherwise.
 func (o *UpgradeObjectStorageRequest) GetAutoScaling() UpgradeAutoScalingType {
-	if o == nil || o.AutoScaling == nil {
+	if o == nil || IsNil(o.AutoScaling) {
 		var ret UpgradeAutoScalingType
 		return ret
 	}
@@ -52,7 +55,7 @@ func (o *UpgradeObjectStorageRequest) GetAutoScaling() UpgradeAutoScalingType {
 // GetAutoScalingOk returns a tuple with the AutoScaling field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpgradeObjectStorageRequest) GetAutoScalingOk() (*UpgradeAutoScalingType, bool) {
-	if o == nil || o.AutoScaling == nil {
+	if o == nil || IsNil(o.AutoScaling) {
 		return nil, false
 	}
 	return o.AutoScaling, true
@@ -60,7 +63,7 @@ func (o *UpgradeObjectStorageRequest) GetAutoScalingOk() (*UpgradeAutoScalingTyp
 
 // HasAutoScaling returns a boolean if a field has been set.
 func (o *UpgradeObjectStorageRequest) HasAutoScaling() bool {
-	if o != nil && o.AutoScaling != nil {
+	if o != nil && !IsNil(o.AutoScaling) {
 		return true
 	}
 
@@ -74,7 +77,7 @@ func (o *UpgradeObjectStorageRequest) SetAutoScaling(v UpgradeAutoScalingType) {
 
 // GetTotalPurchasedSpaceTB returns the TotalPurchasedSpaceTB field value if set, zero value otherwise.
 func (o *UpgradeObjectStorageRequest) GetTotalPurchasedSpaceTB() float64 {
-	if o == nil || o.TotalPurchasedSpaceTB == nil {
+	if o == nil || IsNil(o.TotalPurchasedSpaceTB) {
 		var ret float64
 		return ret
 	}
@@ -84,7 +87,7 @@ func (o *UpgradeObjectStorageRequest) GetTotalPurchasedSpaceTB() float64 {
 // GetTotalPurchasedSpaceTBOk returns a tuple with the TotalPurchasedSpaceTB field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpgradeObjectStorageRequest) GetTotalPurchasedSpaceTBOk() (*float64, bool) {
-	if o == nil || o.TotalPurchasedSpaceTB == nil {
+	if o == nil || IsNil(o.TotalPurchasedSpaceTB) {
 		return nil, false
 	}
 	return o.TotalPurchasedSpaceTB, true
@@ -92,7 +95,7 @@ func (o *UpgradeObjectStorageRequest) GetTotalPurchasedSpaceTBOk() (*float64, bo
 
 // HasTotalPurchasedSpaceTB returns a boolean if a field has been set.
 func (o *UpgradeObjectStorageRequest) HasTotalPurchasedSpaceTB() bool {
-	if o != nil && o.TotalPurchasedSpaceTB != nil {
+	if o != nil && !IsNil(o.TotalPurchasedSpaceTB) {
 		return true
 	}
 
@@ -105,14 +108,22 @@ func (o *UpgradeObjectStorageRequest) SetTotalPurchasedSpaceTB(v float64) {
 }
 
 func (o UpgradeObjectStorageRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.AutoScaling != nil {
-		toSerialize["autoScaling"] = o.AutoScaling
-	}
-	if o.TotalPurchasedSpaceTB != nil {
-		toSerialize["totalPurchasedSpaceTB"] = o.TotalPurchasedSpaceTB
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o UpgradeObjectStorageRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.AutoScaling) {
+		toSerialize["autoScaling"] = o.AutoScaling
+	}
+	if !IsNil(o.TotalPurchasedSpaceTB) {
+		toSerialize["totalPurchasedSpaceTB"] = o.TotalPurchasedSpaceTB
+	}
+	return toSerialize, nil
 }
 
 type NullableUpgradeObjectStorageRequest struct {

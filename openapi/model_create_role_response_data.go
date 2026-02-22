@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CreateRoleResponseData type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CreateRoleResponseData{}
 
 // CreateRoleResponseData struct for CreateRoleResponseData
 type CreateRoleResponseData struct {
@@ -24,6 +29,8 @@ type CreateRoleResponseData struct {
 	// Role's id
 	RoleId int64 `json:"roleId"`
 }
+
+type _CreateRoleResponseData CreateRoleResponseData
 
 // NewCreateRoleResponseData instantiates a new CreateRoleResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -58,7 +65,7 @@ func (o *CreateRoleResponseData) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *CreateRoleResponseData) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -82,7 +89,7 @@ func (o *CreateRoleResponseData) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *CreateRoleResponseData) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -106,7 +113,7 @@ func (o *CreateRoleResponseData) GetRoleId() int64 {
 // GetRoleIdOk returns a tuple with the RoleId field value
 // and a boolean to check if the value has been set.
 func (o *CreateRoleResponseData) GetRoleIdOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.RoleId, true
@@ -118,17 +125,58 @@ func (o *CreateRoleResponseData) SetRoleId(v int64) {
 }
 
 func (o CreateRoleResponseData) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["roleId"] = o.RoleId
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CreateRoleResponseData) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["roleId"] = o.RoleId
+	return toSerialize, nil
+}
+
+func (o *CreateRoleResponseData) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"roleId",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreateRoleResponseData := _CreateRoleResponseData{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreateRoleResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateRoleResponseData(varCreateRoleResponseData)
+
+	return err
 }
 
 type NullableCreateRoleResponseData struct {

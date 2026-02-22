@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the DomainCreateRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &DomainCreateRequest{}
 
 // DomainCreateRequest struct for DomainCreateRequest
 type DomainCreateRequest struct {
@@ -30,6 +35,8 @@ type DomainCreateRequest struct {
 	// The identifier of the resource id
 	ResourceId *string `json:"resourceId,omitempty"`
 }
+
+type _DomainCreateRequest DomainCreateRequest
 
 // NewDomainCreateRequest instantiates a new DomainCreateRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -64,7 +71,7 @@ func (o *DomainCreateRequest) GetDomain() string {
 // GetDomainOk returns a tuple with the Domain field value
 // and a boolean to check if the value has been set.
 func (o *DomainCreateRequest) GetDomainOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Domain, true
@@ -77,7 +84,7 @@ func (o *DomainCreateRequest) SetDomain(v string) {
 
 // GetAuthCode returns the AuthCode field value if set, zero value otherwise.
 func (o *DomainCreateRequest) GetAuthCode() string {
-	if o == nil || o.AuthCode == nil {
+	if o == nil || IsNil(o.AuthCode) {
 		var ret string
 		return ret
 	}
@@ -87,7 +94,7 @@ func (o *DomainCreateRequest) GetAuthCode() string {
 // GetAuthCodeOk returns a tuple with the AuthCode field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *DomainCreateRequest) GetAuthCodeOk() (*string, bool) {
-	if o == nil || o.AuthCode == nil {
+	if o == nil || IsNil(o.AuthCode) {
 		return nil, false
 	}
 	return o.AuthCode, true
@@ -95,7 +102,7 @@ func (o *DomainCreateRequest) GetAuthCodeOk() (*string, bool) {
 
 // HasAuthCode returns a boolean if a field has been set.
 func (o *DomainCreateRequest) HasAuthCode() bool {
-	if o != nil && o.AuthCode != nil {
+	if o != nil && !IsNil(o.AuthCode) {
 		return true
 	}
 
@@ -120,7 +127,7 @@ func (o *DomainCreateRequest) GetHandles() DomainHandles {
 // GetHandlesOk returns a tuple with the Handles field value
 // and a boolean to check if the value has been set.
 func (o *DomainCreateRequest) GetHandlesOk() (*DomainHandles, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Handles, true
@@ -143,11 +150,11 @@ func (o *DomainCreateRequest) GetNameservers() []Nameserver {
 
 // GetNameserversOk returns a tuple with the Nameservers field value
 // and a boolean to check if the value has been set.
-func (o *DomainCreateRequest) GetNameserversOk() (*[]Nameserver, bool) {
-	if o == nil  {
+func (o *DomainCreateRequest) GetNameserversOk() ([]Nameserver, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.Nameservers, true
+	return o.Nameservers, true
 }
 
 // SetNameservers sets field value
@@ -157,7 +164,7 @@ func (o *DomainCreateRequest) SetNameservers(v []Nameserver) {
 
 // GetResourceType returns the ResourceType field value if set, zero value otherwise.
 func (o *DomainCreateRequest) GetResourceType() string {
-	if o == nil || o.ResourceType == nil {
+	if o == nil || IsNil(o.ResourceType) {
 		var ret string
 		return ret
 	}
@@ -167,7 +174,7 @@ func (o *DomainCreateRequest) GetResourceType() string {
 // GetResourceTypeOk returns a tuple with the ResourceType field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *DomainCreateRequest) GetResourceTypeOk() (*string, bool) {
-	if o == nil || o.ResourceType == nil {
+	if o == nil || IsNil(o.ResourceType) {
 		return nil, false
 	}
 	return o.ResourceType, true
@@ -175,7 +182,7 @@ func (o *DomainCreateRequest) GetResourceTypeOk() (*string, bool) {
 
 // HasResourceType returns a boolean if a field has been set.
 func (o *DomainCreateRequest) HasResourceType() bool {
-	if o != nil && o.ResourceType != nil {
+	if o != nil && !IsNil(o.ResourceType) {
 		return true
 	}
 
@@ -189,7 +196,7 @@ func (o *DomainCreateRequest) SetResourceType(v string) {
 
 // GetResourceId returns the ResourceId field value if set, zero value otherwise.
 func (o *DomainCreateRequest) GetResourceId() string {
-	if o == nil || o.ResourceId == nil {
+	if o == nil || IsNil(o.ResourceId) {
 		var ret string
 		return ret
 	}
@@ -199,7 +206,7 @@ func (o *DomainCreateRequest) GetResourceId() string {
 // GetResourceIdOk returns a tuple with the ResourceId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *DomainCreateRequest) GetResourceIdOk() (*string, bool) {
-	if o == nil || o.ResourceId == nil {
+	if o == nil || IsNil(o.ResourceId) {
 		return nil, false
 	}
 	return o.ResourceId, true
@@ -207,7 +214,7 @@ func (o *DomainCreateRequest) GetResourceIdOk() (*string, bool) {
 
 // HasResourceId returns a boolean if a field has been set.
 func (o *DomainCreateRequest) HasResourceId() bool {
-	if o != nil && o.ResourceId != nil {
+	if o != nil && !IsNil(o.ResourceId) {
 		return true
 	}
 
@@ -220,26 +227,67 @@ func (o *DomainCreateRequest) SetResourceId(v string) {
 }
 
 func (o DomainCreateRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["domain"] = o.Domain
-	}
-	if o.AuthCode != nil {
-		toSerialize["authCode"] = o.AuthCode
-	}
-	if true {
-		toSerialize["handles"] = o.Handles
-	}
-	if true {
-		toSerialize["nameservers"] = o.Nameservers
-	}
-	if o.ResourceType != nil {
-		toSerialize["resourceType"] = o.ResourceType
-	}
-	if o.ResourceId != nil {
-		toSerialize["resourceId"] = o.ResourceId
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o DomainCreateRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["domain"] = o.Domain
+	if !IsNil(o.AuthCode) {
+		toSerialize["authCode"] = o.AuthCode
+	}
+	toSerialize["handles"] = o.Handles
+	toSerialize["nameservers"] = o.Nameservers
+	if !IsNil(o.ResourceType) {
+		toSerialize["resourceType"] = o.ResourceType
+	}
+	if !IsNil(o.ResourceId) {
+		toSerialize["resourceId"] = o.ResourceId
+	}
+	return toSerialize, nil
+}
+
+func (o *DomainCreateRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"domain",
+		"handles",
+		"nameservers",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varDomainCreateRequest := _DomainCreateRequest{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varDomainCreateRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DomainCreateRequest(varDomainCreateRequest)
+
+	return err
 }
 
 type NullableDomainCreateRequest struct {

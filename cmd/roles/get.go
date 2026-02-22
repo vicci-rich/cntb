@@ -20,7 +20,7 @@ var roleGetCmd = &cobra.Command{
 	Short: "Info about a specific role",
 	Long:  `Retrieves information about one role identified by id.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		resp, httpResp, err := client.ApiClient().RolesApi.
+		resp, httpResp, err := client.ApiClient().RolesAPI.
 			RetrieveRole(context.Background(), getRoleId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

@@ -24,7 +24,7 @@ var objectStorageEditCmd = &cobra.Command{
 	Example: `cntb edit objectStorage 1f771979-1c0f-44ab-ab5b-2c3752731b45`,
 	Run: func(cmd *cobra.Command, args []string) {
 		// get original content
-		resp, httpResp, err := client.ApiClient().ObjectStoragesApi.
+		resp, httpResp, err := client.ApiClient().ObjectStoragesAPI.
 			RetrieveObjectStorage(context.Background(), editObjectStorageId).
 			XRequestId(uuid.NewV4().String()).Execute()
 
@@ -62,7 +62,7 @@ var objectStorageEditCmd = &cobra.Command{
 			// merge updateObjectStorageRequest with one from file to have the defaults there
 			json.NewDecoder(strings.NewReader(string(newContent))).Decode(&updateObjectStorageRequest)
 
-			resp, httpResp, err := client.ApiClient().ObjectStoragesApi.UpdateObjectStorage(context.Background(), editObjectStorageId).
+			resp, httpResp, err := client.ApiClient().ObjectStoragesAPI.UpdateObjectStorage(context.Background(), editObjectStorageId).
 				PatchObjectStorageRequest(updateObjectStorageRequest).XRequestId(uuid.NewV4().String()).Execute()
 
 			util.HandleErrors(err, httpResp, "while editing objectStorages")

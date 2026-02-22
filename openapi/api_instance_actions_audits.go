@@ -13,24 +13,20 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// InstanceActionsAuditsApiService InstanceActionsAuditsApi service
-type InstanceActionsAuditsApiService service
+// InstanceActionsAuditsAPIService InstanceActionsAuditsAPI service
+type InstanceActionsAuditsAPIService service
 
 type ApiRetrieveInstancesActionsAuditsListRequest struct {
-	ctx _context.Context
-	ApiService *InstanceActionsAuditsApiService
+	ctx context.Context
+	ApiService *InstanceActionsAuditsAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -48,53 +44,62 @@ func (r ApiRetrieveInstancesActionsAuditsListRequest) XRequestId(xRequestId stri
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveInstancesActionsAuditsListRequest) XTraceId(xTraceId string) ApiRetrieveInstancesActionsAuditsListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveInstancesActionsAuditsListRequest) Page(page int64) ApiRetrieveInstancesActionsAuditsListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveInstancesActionsAuditsListRequest) Size(size int64) ApiRetrieveInstancesActionsAuditsListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveInstancesActionsAuditsListRequest) OrderBy(orderBy []string) ApiRetrieveInstancesActionsAuditsListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // The identifier of the instancesActions.
 func (r ApiRetrieveInstancesActionsAuditsListRequest) InstanceId(instanceId int64) ApiRetrieveInstancesActionsAuditsListRequest {
 	r.instanceId = &instanceId
 	return r
 }
+
 // The requestId of the API call which led to the change.
 func (r ApiRetrieveInstancesActionsAuditsListRequest) RequestId(requestId string) ApiRetrieveInstancesActionsAuditsListRequest {
 	r.requestId = &requestId
 	return r
 }
+
 // changedBy of the user which led to the change.
 func (r ApiRetrieveInstancesActionsAuditsListRequest) ChangedBy(changedBy string) ApiRetrieveInstancesActionsAuditsListRequest {
 	r.changedBy = &changedBy
 	return r
 }
+
 // Start of search time range.
 func (r ApiRetrieveInstancesActionsAuditsListRequest) StartDate(startDate string) ApiRetrieveInstancesActionsAuditsListRequest {
 	r.startDate = &startDate
 	return r
 }
+
 // End of search time range.
 func (r ApiRetrieveInstancesActionsAuditsListRequest) EndDate(endDate string) ApiRetrieveInstancesActionsAuditsListRequest {
 	r.endDate = &endDate
 	return r
 }
 
-func (r ApiRetrieveInstancesActionsAuditsListRequest) Execute() (ListInstancesActionsAuditResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveInstancesActionsAuditsListRequest) Execute() (*ListInstancesActionsAuditResponse, *http.Response, error) {
 	return r.ApiService.RetrieveInstancesActionsAuditsListExecute(r)
 }
 
@@ -103,10 +108,10 @@ RetrieveInstancesActionsAuditsList List history about your actions (audit) trigg
 
 List and filters the history about your actions your triggered via the API.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveInstancesActionsAuditsListRequest
 */
-func (a *InstanceActionsAuditsApiService) RetrieveInstancesActionsAuditsList(ctx _context.Context) ApiRetrieveInstancesActionsAuditsListRequest {
+func (a *InstanceActionsAuditsAPIService) RetrieveInstancesActionsAuditsList(ctx context.Context) ApiRetrieveInstancesActionsAuditsListRequest {
 	return ApiRetrieveInstancesActionsAuditsListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -115,61 +120,59 @@ func (a *InstanceActionsAuditsApiService) RetrieveInstancesActionsAuditsList(ctx
 
 // Execute executes the request
 //  @return ListInstancesActionsAuditResponse
-func (a *InstanceActionsAuditsApiService) RetrieveInstancesActionsAuditsListExecute(r ApiRetrieveInstancesActionsAuditsListRequest) (ListInstancesActionsAuditResponse, *_nethttp.Response, error) {
+func (a *InstanceActionsAuditsAPIService) RetrieveInstancesActionsAuditsListExecute(r ApiRetrieveInstancesActionsAuditsListRequest) (*ListInstancesActionsAuditResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListInstancesActionsAuditResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListInstancesActionsAuditResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstanceActionsAuditsApiService.RetrieveInstancesActionsAuditsList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstanceActionsAuditsAPIService.RetrieveInstancesActionsAuditsList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/actions/audits"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.instanceId != nil {
-		localVarQueryParams.Add("instanceId", parameterToString(*r.instanceId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "instanceId", r.instanceId, "form", "")
 	}
 	if r.requestId != nil {
-		localVarQueryParams.Add("requestId", parameterToString(*r.requestId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "requestId", r.requestId, "form", "")
 	}
 	if r.changedBy != nil {
-		localVarQueryParams.Add("changedBy", parameterToString(*r.changedBy, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "changedBy", r.changedBy, "form", "")
 	}
 	if r.startDate != nil {
-		localVarQueryParams.Add("startDate", parameterToString(*r.startDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "startDate", r.startDate, "form", "")
 	}
 	if r.endDate != nil {
-		localVarQueryParams.Add("endDate", parameterToString(*r.endDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "endDate", r.endDate, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -188,11 +191,11 @@ func (a *InstanceActionsAuditsApiService) RetrieveInstancesActionsAuditsListExec
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -202,15 +205,15 @@ func (a *InstanceActionsAuditsApiService) RetrieveInstancesActionsAuditsListExec
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -219,7 +222,7 @@ func (a *InstanceActionsAuditsApiService) RetrieveInstancesActionsAuditsListExec
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

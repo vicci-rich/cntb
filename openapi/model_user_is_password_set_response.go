@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the UserIsPasswordSetResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &UserIsPasswordSetResponse{}
 
 // UserIsPasswordSetResponse struct for UserIsPasswordSetResponse
 type UserIsPasswordSetResponse struct {
@@ -24,6 +29,8 @@ type UserIsPasswordSetResponse struct {
 	// Indicates if the user has set a password for his account
 	IsPasswordSet bool `json:"isPasswordSet"`
 }
+
+type _UserIsPasswordSetResponse UserIsPasswordSetResponse
 
 // NewUserIsPasswordSetResponse instantiates a new UserIsPasswordSetResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -58,7 +65,7 @@ func (o *UserIsPasswordSetResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *UserIsPasswordSetResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -82,7 +89,7 @@ func (o *UserIsPasswordSetResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *UserIsPasswordSetResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -106,7 +113,7 @@ func (o *UserIsPasswordSetResponse) GetIsPasswordSet() bool {
 // GetIsPasswordSetOk returns a tuple with the IsPasswordSet field value
 // and a boolean to check if the value has been set.
 func (o *UserIsPasswordSetResponse) GetIsPasswordSetOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.IsPasswordSet, true
@@ -118,17 +125,58 @@ func (o *UserIsPasswordSetResponse) SetIsPasswordSet(v bool) {
 }
 
 func (o UserIsPasswordSetResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["isPasswordSet"] = o.IsPasswordSet
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o UserIsPasswordSetResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["isPasswordSet"] = o.IsPasswordSet
+	return toSerialize, nil
+}
+
+func (o *UserIsPasswordSetResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"isPasswordSet",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varUserIsPasswordSetResponse := _UserIsPasswordSetResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varUserIsPasswordSetResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UserIsPasswordSetResponse(varUserIsPasswordSetResponse)
+
+	return err
 }
 
 type NullableUserIsPasswordSetResponse struct {

@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the ListObjectStorageAuditResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ListObjectStorageAuditResponse{}
 
 // ListObjectStorageAuditResponse struct for ListObjectStorageAuditResponse
 type ListObjectStorageAuditResponse struct {
@@ -22,6 +27,8 @@ type ListObjectStorageAuditResponse struct {
 	Data []ObjectStorageAuditResponse `json:"data"`
 	Links Links `json:"_links"`
 }
+
+type _ListObjectStorageAuditResponse ListObjectStorageAuditResponse
 
 // NewListObjectStorageAuditResponse instantiates a new ListObjectStorageAuditResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -56,7 +63,7 @@ func (o *ListObjectStorageAuditResponse) GetPagination() PaginationMeta {
 // GetPaginationOk returns a tuple with the Pagination field value
 // and a boolean to check if the value has been set.
 func (o *ListObjectStorageAuditResponse) GetPaginationOk() (*PaginationMeta, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Pagination, true
@@ -79,11 +86,11 @@ func (o *ListObjectStorageAuditResponse) GetData() []ObjectStorageAuditResponse 
 
 // GetDataOk returns a tuple with the Data field value
 // and a boolean to check if the value has been set.
-func (o *ListObjectStorageAuditResponse) GetDataOk() (*[]ObjectStorageAuditResponse, bool) {
-	if o == nil  {
+func (o *ListObjectStorageAuditResponse) GetDataOk() ([]ObjectStorageAuditResponse, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.Data, true
+	return o.Data, true
 }
 
 // SetData sets field value
@@ -104,7 +111,7 @@ func (o *ListObjectStorageAuditResponse) GetLinks() Links {
 // GetLinksOk returns a tuple with the Links field value
 // and a boolean to check if the value has been set.
 func (o *ListObjectStorageAuditResponse) GetLinksOk() (*Links, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Links, true
@@ -116,17 +123,58 @@ func (o *ListObjectStorageAuditResponse) SetLinks(v Links) {
 }
 
 func (o ListObjectStorageAuditResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["_pagination"] = o.Pagination
-	}
-	if true {
-		toSerialize["data"] = o.Data
-	}
-	if true {
-		toSerialize["_links"] = o.Links
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o ListObjectStorageAuditResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["_pagination"] = o.Pagination
+	toSerialize["data"] = o.Data
+	toSerialize["_links"] = o.Links
+	return toSerialize, nil
+}
+
+func (o *ListObjectStorageAuditResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"_pagination",
+		"data",
+		"_links",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varListObjectStorageAuditResponse := _ListObjectStorageAuditResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varListObjectStorageAuditResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListObjectStorageAuditResponse(varListObjectStorageAuditResponse)
+
+	return err
 }
 
 type NullableListObjectStorageAuditResponse struct {

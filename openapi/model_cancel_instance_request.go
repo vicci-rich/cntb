@@ -16,6 +16,9 @@ import (
 	"time"
 )
 
+// checks if the CancelInstanceRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CancelInstanceRequest{}
+
 // CancelInstanceRequest struct for CancelInstanceRequest
 type CancelInstanceRequest struct {
 	// Date of cancellation
@@ -41,7 +44,7 @@ func NewCancelInstanceRequestWithDefaults() *CancelInstanceRequest {
 
 // GetCancelDate returns the CancelDate field value if set, zero value otherwise.
 func (o *CancelInstanceRequest) GetCancelDate() time.Time {
-	if o == nil || o.CancelDate == nil {
+	if o == nil || IsNil(o.CancelDate) {
 		var ret time.Time
 		return ret
 	}
@@ -51,7 +54,7 @@ func (o *CancelInstanceRequest) GetCancelDate() time.Time {
 // GetCancelDateOk returns a tuple with the CancelDate field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CancelInstanceRequest) GetCancelDateOk() (*time.Time, bool) {
-	if o == nil || o.CancelDate == nil {
+	if o == nil || IsNil(o.CancelDate) {
 		return nil, false
 	}
 	return o.CancelDate, true
@@ -59,7 +62,7 @@ func (o *CancelInstanceRequest) GetCancelDateOk() (*time.Time, bool) {
 
 // HasCancelDate returns a boolean if a field has been set.
 func (o *CancelInstanceRequest) HasCancelDate() bool {
-	if o != nil && o.CancelDate != nil {
+	if o != nil && !IsNil(o.CancelDate) {
 		return true
 	}
 
@@ -72,11 +75,19 @@ func (o *CancelInstanceRequest) SetCancelDate(v time.Time) {
 }
 
 func (o CancelInstanceRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.CancelDate != nil {
-		toSerialize["cancelDate"] = o.CancelDate
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CancelInstanceRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.CancelDate) {
+		toSerialize["cancelDate"] = o.CancelDate
+	}
+	return toSerialize, nil
 }
 
 type NullableCancelInstanceRequest struct {

@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the UpdateDnsZoneRecordRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &UpdateDnsZoneRecordRequest{}
 
 // UpdateDnsZoneRecordRequest struct for UpdateDnsZoneRecordRequest
 type UpdateDnsZoneRecordRequest struct {
@@ -32,6 +37,8 @@ type UpdateDnsZoneRecordRequest struct {
 	// Tag
 	Tag *string `json:"tag,omitempty"`
 }
+
+type _UpdateDnsZoneRecordRequest UpdateDnsZoneRecordRequest
 
 // NewUpdateDnsZoneRecordRequest instantiates a new UpdateDnsZoneRecordRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -66,7 +73,7 @@ func (o *UpdateDnsZoneRecordRequest) GetTtl() float32 {
 // GetTtlOk returns a tuple with the Ttl field value
 // and a boolean to check if the value has been set.
 func (o *UpdateDnsZoneRecordRequest) GetTtlOk() (*float32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Ttl, true
@@ -90,7 +97,7 @@ func (o *UpdateDnsZoneRecordRequest) GetPrio() float32 {
 // GetPrioOk returns a tuple with the Prio field value
 // and a boolean to check if the value has been set.
 func (o *UpdateDnsZoneRecordRequest) GetPrioOk() (*float32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Prio, true
@@ -114,7 +121,7 @@ func (o *UpdateDnsZoneRecordRequest) GetData() string {
 // GetDataOk returns a tuple with the Data field value
 // and a boolean to check if the value has been set.
 func (o *UpdateDnsZoneRecordRequest) GetDataOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Data, true
@@ -127,7 +134,7 @@ func (o *UpdateDnsZoneRecordRequest) SetData(v string) {
 
 // GetPort returns the Port field value if set, zero value otherwise.
 func (o *UpdateDnsZoneRecordRequest) GetPort() float32 {
-	if o == nil || o.Port == nil {
+	if o == nil || IsNil(o.Port) {
 		var ret float32
 		return ret
 	}
@@ -137,7 +144,7 @@ func (o *UpdateDnsZoneRecordRequest) GetPort() float32 {
 // GetPortOk returns a tuple with the Port field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateDnsZoneRecordRequest) GetPortOk() (*float32, bool) {
-	if o == nil || o.Port == nil {
+	if o == nil || IsNil(o.Port) {
 		return nil, false
 	}
 	return o.Port, true
@@ -145,7 +152,7 @@ func (o *UpdateDnsZoneRecordRequest) GetPortOk() (*float32, bool) {
 
 // HasPort returns a boolean if a field has been set.
 func (o *UpdateDnsZoneRecordRequest) HasPort() bool {
-	if o != nil && o.Port != nil {
+	if o != nil && !IsNil(o.Port) {
 		return true
 	}
 
@@ -159,7 +166,7 @@ func (o *UpdateDnsZoneRecordRequest) SetPort(v float32) {
 
 // GetWeight returns the Weight field value if set, zero value otherwise.
 func (o *UpdateDnsZoneRecordRequest) GetWeight() float32 {
-	if o == nil || o.Weight == nil {
+	if o == nil || IsNil(o.Weight) {
 		var ret float32
 		return ret
 	}
@@ -169,7 +176,7 @@ func (o *UpdateDnsZoneRecordRequest) GetWeight() float32 {
 // GetWeightOk returns a tuple with the Weight field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateDnsZoneRecordRequest) GetWeightOk() (*float32, bool) {
-	if o == nil || o.Weight == nil {
+	if o == nil || IsNil(o.Weight) {
 		return nil, false
 	}
 	return o.Weight, true
@@ -177,7 +184,7 @@ func (o *UpdateDnsZoneRecordRequest) GetWeightOk() (*float32, bool) {
 
 // HasWeight returns a boolean if a field has been set.
 func (o *UpdateDnsZoneRecordRequest) HasWeight() bool {
-	if o != nil && o.Weight != nil {
+	if o != nil && !IsNil(o.Weight) {
 		return true
 	}
 
@@ -191,7 +198,7 @@ func (o *UpdateDnsZoneRecordRequest) SetWeight(v float32) {
 
 // GetFlag returns the Flag field value if set, zero value otherwise.
 func (o *UpdateDnsZoneRecordRequest) GetFlag() float32 {
-	if o == nil || o.Flag == nil {
+	if o == nil || IsNil(o.Flag) {
 		var ret float32
 		return ret
 	}
@@ -201,7 +208,7 @@ func (o *UpdateDnsZoneRecordRequest) GetFlag() float32 {
 // GetFlagOk returns a tuple with the Flag field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateDnsZoneRecordRequest) GetFlagOk() (*float32, bool) {
-	if o == nil || o.Flag == nil {
+	if o == nil || IsNil(o.Flag) {
 		return nil, false
 	}
 	return o.Flag, true
@@ -209,7 +216,7 @@ func (o *UpdateDnsZoneRecordRequest) GetFlagOk() (*float32, bool) {
 
 // HasFlag returns a boolean if a field has been set.
 func (o *UpdateDnsZoneRecordRequest) HasFlag() bool {
-	if o != nil && o.Flag != nil {
+	if o != nil && !IsNil(o.Flag) {
 		return true
 	}
 
@@ -223,7 +230,7 @@ func (o *UpdateDnsZoneRecordRequest) SetFlag(v float32) {
 
 // GetTag returns the Tag field value if set, zero value otherwise.
 func (o *UpdateDnsZoneRecordRequest) GetTag() string {
-	if o == nil || o.Tag == nil {
+	if o == nil || IsNil(o.Tag) {
 		var ret string
 		return ret
 	}
@@ -233,7 +240,7 @@ func (o *UpdateDnsZoneRecordRequest) GetTag() string {
 // GetTagOk returns a tuple with the Tag field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateDnsZoneRecordRequest) GetTagOk() (*string, bool) {
-	if o == nil || o.Tag == nil {
+	if o == nil || IsNil(o.Tag) {
 		return nil, false
 	}
 	return o.Tag, true
@@ -241,7 +248,7 @@ func (o *UpdateDnsZoneRecordRequest) GetTagOk() (*string, bool) {
 
 // HasTag returns a boolean if a field has been set.
 func (o *UpdateDnsZoneRecordRequest) HasTag() bool {
-	if o != nil && o.Tag != nil {
+	if o != nil && !IsNil(o.Tag) {
 		return true
 	}
 
@@ -254,29 +261,70 @@ func (o *UpdateDnsZoneRecordRequest) SetTag(v string) {
 }
 
 func (o UpdateDnsZoneRecordRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["ttl"] = o.Ttl
-	}
-	if true {
-		toSerialize["prio"] = o.Prio
-	}
-	if true {
-		toSerialize["data"] = o.Data
-	}
-	if o.Port != nil {
-		toSerialize["port"] = o.Port
-	}
-	if o.Weight != nil {
-		toSerialize["weight"] = o.Weight
-	}
-	if o.Flag != nil {
-		toSerialize["flag"] = o.Flag
-	}
-	if o.Tag != nil {
-		toSerialize["tag"] = o.Tag
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o UpdateDnsZoneRecordRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["ttl"] = o.Ttl
+	toSerialize["prio"] = o.Prio
+	toSerialize["data"] = o.Data
+	if !IsNil(o.Port) {
+		toSerialize["port"] = o.Port
+	}
+	if !IsNil(o.Weight) {
+		toSerialize["weight"] = o.Weight
+	}
+	if !IsNil(o.Flag) {
+		toSerialize["flag"] = o.Flag
+	}
+	if !IsNil(o.Tag) {
+		toSerialize["tag"] = o.Tag
+	}
+	return toSerialize, nil
+}
+
+func (o *UpdateDnsZoneRecordRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"ttl",
+		"prio",
+		"data",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varUpdateDnsZoneRecordRequest := _UpdateDnsZoneRecordRequest{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varUpdateDnsZoneRecordRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateDnsZoneRecordRequest(varUpdateDnsZoneRecordRequest)
+
+	return err
 }
 
 type NullableUpdateDnsZoneRecordRequest struct {

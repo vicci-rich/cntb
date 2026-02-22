@@ -14,7 +14,12 @@ package openapi
 import (
 	"encoding/json"
 	"time"
+	"bytes"
+	"fmt"
 )
+
+// checks if the SecretResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &SecretResponse{}
 
 // SecretResponse struct for SecretResponse
 type SecretResponse struct {
@@ -35,6 +40,8 @@ type SecretResponse struct {
 	// The last update date for the secret
 	UpdatedAt time.Time `json:"updatedAt"`
 }
+
+type _SecretResponse SecretResponse
 
 // NewSecretResponse instantiates a new SecretResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -74,7 +81,7 @@ func (o *SecretResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *SecretResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -98,7 +105,7 @@ func (o *SecretResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *SecretResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -122,7 +129,7 @@ func (o *SecretResponse) GetSecretId() float32 {
 // GetSecretIdOk returns a tuple with the SecretId field value
 // and a boolean to check if the value has been set.
 func (o *SecretResponse) GetSecretIdOk() (*float32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.SecretId, true
@@ -146,7 +153,7 @@ func (o *SecretResponse) GetName() string {
 // GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *SecretResponse) GetNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Name, true
@@ -170,7 +177,7 @@ func (o *SecretResponse) GetType() string {
 // GetTypeOk returns a tuple with the Type field value
 // and a boolean to check if the value has been set.
 func (o *SecretResponse) GetTypeOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Type, true
@@ -194,7 +201,7 @@ func (o *SecretResponse) GetValue() string {
 // GetValueOk returns a tuple with the Value field value
 // and a boolean to check if the value has been set.
 func (o *SecretResponse) GetValueOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Value, true
@@ -218,7 +225,7 @@ func (o *SecretResponse) GetCreatedAt() time.Time {
 // GetCreatedAtOk returns a tuple with the CreatedAt field value
 // and a boolean to check if the value has been set.
 func (o *SecretResponse) GetCreatedAtOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CreatedAt, true
@@ -242,7 +249,7 @@ func (o *SecretResponse) GetUpdatedAt() time.Time {
 // GetUpdatedAtOk returns a tuple with the UpdatedAt field value
 // and a boolean to check if the value has been set.
 func (o *SecretResponse) GetUpdatedAtOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.UpdatedAt, true
@@ -254,32 +261,68 @@ func (o *SecretResponse) SetUpdatedAt(v time.Time) {
 }
 
 func (o SecretResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["secretId"] = o.SecretId
-	}
-	if true {
-		toSerialize["name"] = o.Name
-	}
-	if true {
-		toSerialize["type"] = o.Type
-	}
-	if true {
-		toSerialize["value"] = o.Value
-	}
-	if true {
-		toSerialize["createdAt"] = o.CreatedAt
-	}
-	if true {
-		toSerialize["updatedAt"] = o.UpdatedAt
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o SecretResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["secretId"] = o.SecretId
+	toSerialize["name"] = o.Name
+	toSerialize["type"] = o.Type
+	toSerialize["value"] = o.Value
+	toSerialize["createdAt"] = o.CreatedAt
+	toSerialize["updatedAt"] = o.UpdatedAt
+	return toSerialize, nil
+}
+
+func (o *SecretResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"secretId",
+		"name",
+		"type",
+		"value",
+		"createdAt",
+		"updatedAt",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varSecretResponse := _SecretResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varSecretResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SecretResponse(varSecretResponse)
+
+	return err
 }
 
 type NullableSecretResponse struct {

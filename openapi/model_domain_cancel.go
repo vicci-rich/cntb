@@ -14,7 +14,12 @@ package openapi
 import (
 	"encoding/json"
 	"time"
+	"bytes"
+	"fmt"
 )
+
+// checks if the DomainCancel type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &DomainCancel{}
 
 // DomainCancel struct for DomainCancel
 type DomainCancel struct {
@@ -31,6 +36,8 @@ type DomainCancel struct {
 	// The cancel date of domain
 	CancelDate time.Time `json:"cancelDate"`
 }
+
+type _DomainCancel DomainCancel
 
 // NewDomainCancel instantiates a new DomainCancel object
 // This constructor will assign default values to properties that have it defined,
@@ -68,7 +75,7 @@ func (o *DomainCancel) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *DomainCancel) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -92,7 +99,7 @@ func (o *DomainCancel) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *DomainCancel) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -116,7 +123,7 @@ func (o *DomainCancel) GetDomain() string {
 // GetDomainOk returns a tuple with the Domain field value
 // and a boolean to check if the value has been set.
 func (o *DomainCancel) GetDomainOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Domain, true
@@ -140,7 +147,7 @@ func (o *DomainCancel) GetSld() string {
 // GetSldOk returns a tuple with the Sld field value
 // and a boolean to check if the value has been set.
 func (o *DomainCancel) GetSldOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Sld, true
@@ -164,7 +171,7 @@ func (o *DomainCancel) GetTld() string {
 // GetTldOk returns a tuple with the Tld field value
 // and a boolean to check if the value has been set.
 func (o *DomainCancel) GetTldOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Tld, true
@@ -188,7 +195,7 @@ func (o *DomainCancel) GetCancelDate() time.Time {
 // GetCancelDateOk returns a tuple with the CancelDate field value
 // and a boolean to check if the value has been set.
 func (o *DomainCancel) GetCancelDateOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CancelDate, true
@@ -200,26 +207,64 @@ func (o *DomainCancel) SetCancelDate(v time.Time) {
 }
 
 func (o DomainCancel) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["domain"] = o.Domain
-	}
-	if true {
-		toSerialize["sld"] = o.Sld
-	}
-	if true {
-		toSerialize["tld"] = o.Tld
-	}
-	if true {
-		toSerialize["cancelDate"] = o.CancelDate
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o DomainCancel) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["domain"] = o.Domain
+	toSerialize["sld"] = o.Sld
+	toSerialize["tld"] = o.Tld
+	toSerialize["cancelDate"] = o.CancelDate
+	return toSerialize, nil
+}
+
+func (o *DomainCancel) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"domain",
+		"sld",
+		"tld",
+		"cancelDate",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varDomainCancel := _DomainCancel{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varDomainCancel)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DomainCancel(varDomainCancel)
+
+	return err
 }
 
 type NullableDomainCancel struct {

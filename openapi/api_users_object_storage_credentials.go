@@ -13,25 +13,21 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// UsersObjectStorageCredentialsApiService UsersObjectStorageCredentialsApi service
-type UsersObjectStorageCredentialsApiService service
+// UsersObjectStorageCredentialsAPIService UsersObjectStorageCredentialsAPI service
+type UsersObjectStorageCredentialsAPIService service
 
 type ApiGetObjectStorageCredentialsRequest struct {
-	ctx _context.Context
-	ApiService *UsersObjectStorageCredentialsApiService
+	ctx context.Context
+	ApiService *UsersObjectStorageCredentialsAPIService
 	xRequestId *string
 	userId string
 	objectStorageId string
@@ -44,13 +40,14 @@ func (r ApiGetObjectStorageCredentialsRequest) XRequestId(xRequestId string) Api
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiGetObjectStorageCredentialsRequest) XTraceId(xTraceId string) ApiGetObjectStorageCredentialsRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiGetObjectStorageCredentialsRequest) Execute() (FindCredentialResponse, *_nethttp.Response, error) {
+func (r ApiGetObjectStorageCredentialsRequest) Execute() (*FindCredentialResponse, *http.Response, error) {
 	return r.ApiService.GetObjectStorageCredentialsExecute(r)
 }
 
@@ -59,13 +56,13 @@ GetObjectStorageCredentials Get S3 compatible object storage credentials.
 
 Get S3 compatible object storage credentials for accessing it via S3 compatible tools like `aws` cli.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param userId The identifier of the user.
  @param objectStorageId The identifier of the S3 object storage
  @param credentialId The ID of the object storage credential
  @return ApiGetObjectStorageCredentialsRequest
 */
-func (a *UsersObjectStorageCredentialsApiService) GetObjectStorageCredentials(ctx _context.Context, userId string, objectStorageId string, credentialId int64) ApiGetObjectStorageCredentialsRequest {
+func (a *UsersObjectStorageCredentialsAPIService) GetObjectStorageCredentials(ctx context.Context, userId string, objectStorageId string, credentialId int64) ApiGetObjectStorageCredentialsRequest {
 	return ApiGetObjectStorageCredentialsRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -77,29 +74,27 @@ func (a *UsersObjectStorageCredentialsApiService) GetObjectStorageCredentials(ct
 
 // Execute executes the request
 //  @return FindCredentialResponse
-func (a *UsersObjectStorageCredentialsApiService) GetObjectStorageCredentialsExecute(r ApiGetObjectStorageCredentialsRequest) (FindCredentialResponse, *_nethttp.Response, error) {
+func (a *UsersObjectStorageCredentialsAPIService) GetObjectStorageCredentialsExecute(r ApiGetObjectStorageCredentialsRequest) (*FindCredentialResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  FindCredentialResponse
+		formFiles            []formFile
+		localVarReturnValue  *FindCredentialResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersObjectStorageCredentialsApiService.GetObjectStorageCredentials")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersObjectStorageCredentialsAPIService.GetObjectStorageCredentials")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/users/{userId}/object-storages/{objectStorageId}/credentials/{credentialId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", _neturl.PathEscape(parameterToString(r.userId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"objectStorageId"+"}", _neturl.PathEscape(parameterToString(r.objectStorageId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"credentialId"+"}", _neturl.PathEscape(parameterToString(r.credentialId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", url.PathEscape(parameterValueToString(r.userId, "userId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"objectStorageId"+"}", url.PathEscape(parameterValueToString(r.objectStorageId, "objectStorageId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"credentialId"+"}", url.PathEscape(parameterValueToString(r.credentialId, "credentialId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -121,11 +116,11 @@ func (a *UsersObjectStorageCredentialsApiService) GetObjectStorageCredentialsExe
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -135,15 +130,15 @@ func (a *UsersObjectStorageCredentialsApiService) GetObjectStorageCredentialsExe
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -152,7 +147,7 @@ func (a *UsersObjectStorageCredentialsApiService) GetObjectStorageCredentialsExe
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -163,8 +158,8 @@ func (a *UsersObjectStorageCredentialsApiService) GetObjectStorageCredentialsExe
 }
 
 type ApiListObjectStorageCredentialsRequest struct {
-	ctx _context.Context
-	ApiService *UsersObjectStorageCredentialsApiService
+	ctx context.Context
+	ApiService *UsersObjectStorageCredentialsAPIService
 	xRequestId *string
 	userId string
 	xTraceId *string
@@ -181,43 +176,50 @@ func (r ApiListObjectStorageCredentialsRequest) XRequestId(xRequestId string) Ap
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiListObjectStorageCredentialsRequest) XTraceId(xTraceId string) ApiListObjectStorageCredentialsRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiListObjectStorageCredentialsRequest) Page(page int64) ApiListObjectStorageCredentialsRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiListObjectStorageCredentialsRequest) Size(size int64) ApiListObjectStorageCredentialsRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiListObjectStorageCredentialsRequest) OrderBy(orderBy []string) ApiListObjectStorageCredentialsRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // The identifier of the S3 object storage
 func (r ApiListObjectStorageCredentialsRequest) ObjectStorageId(objectStorageId string) ApiListObjectStorageCredentialsRequest {
 	r.objectStorageId = &objectStorageId
 	return r
 }
+
 // Filter for Object Storage by regions. Available regions: Asia (Singapore), European Union, United States (Central)
 func (r ApiListObjectStorageCredentialsRequest) RegionName(regionName string) ApiListObjectStorageCredentialsRequest {
 	r.regionName = &regionName
 	return r
 }
+
 // Filter for Object Storage by his displayName.
 func (r ApiListObjectStorageCredentialsRequest) DisplayName(displayName string) ApiListObjectStorageCredentialsRequest {
 	r.displayName = &displayName
 	return r
 }
 
-func (r ApiListObjectStorageCredentialsRequest) Execute() (ListCredentialResponse, *_nethttp.Response, error) {
+func (r ApiListObjectStorageCredentialsRequest) Execute() (*ListCredentialResponse, *http.Response, error) {
 	return r.ApiService.ListObjectStorageCredentialsExecute(r)
 }
 
@@ -226,11 +228,11 @@ ListObjectStorageCredentials Get list of S3 compatible object storage credential
 
 Get list of S3 compatible object storage credentials for accessing it via S3 compatible tools like `aws` cli.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param userId The identifier of the user.
  @return ApiListObjectStorageCredentialsRequest
 */
-func (a *UsersObjectStorageCredentialsApiService) ListObjectStorageCredentials(ctx _context.Context, userId string) ApiListObjectStorageCredentialsRequest {
+func (a *UsersObjectStorageCredentialsAPIService) ListObjectStorageCredentials(ctx context.Context, userId string) ApiListObjectStorageCredentialsRequest {
 	return ApiListObjectStorageCredentialsRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -240,56 +242,54 @@ func (a *UsersObjectStorageCredentialsApiService) ListObjectStorageCredentials(c
 
 // Execute executes the request
 //  @return ListCredentialResponse
-func (a *UsersObjectStorageCredentialsApiService) ListObjectStorageCredentialsExecute(r ApiListObjectStorageCredentialsRequest) (ListCredentialResponse, *_nethttp.Response, error) {
+func (a *UsersObjectStorageCredentialsAPIService) ListObjectStorageCredentialsExecute(r ApiListObjectStorageCredentialsRequest) (*ListCredentialResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListCredentialResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListCredentialResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersObjectStorageCredentialsApiService.ListObjectStorageCredentials")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersObjectStorageCredentialsAPIService.ListObjectStorageCredentials")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/users/{userId}/object-storages/credentials"
-	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", _neturl.PathEscape(parameterToString(r.userId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", url.PathEscape(parameterValueToString(r.userId, "userId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.objectStorageId != nil {
-		localVarQueryParams.Add("objectStorageId", parameterToString(*r.objectStorageId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "objectStorageId", r.objectStorageId, "form", "")
 	}
 	if r.regionName != nil {
-		localVarQueryParams.Add("regionName", parameterToString(*r.regionName, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "regionName", r.regionName, "form", "")
 	}
 	if r.displayName != nil {
-		localVarQueryParams.Add("displayName", parameterToString(*r.displayName, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "displayName", r.displayName, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -308,11 +308,11 @@ func (a *UsersObjectStorageCredentialsApiService) ListObjectStorageCredentialsEx
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -322,15 +322,15 @@ func (a *UsersObjectStorageCredentialsApiService) ListObjectStorageCredentialsEx
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -339,7 +339,7 @@ func (a *UsersObjectStorageCredentialsApiService) ListObjectStorageCredentialsEx
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -350,8 +350,8 @@ func (a *UsersObjectStorageCredentialsApiService) ListObjectStorageCredentialsEx
 }
 
 type ApiRegenerateObjectStorageCredentialsRequest struct {
-	ctx _context.Context
-	ApiService *UsersObjectStorageCredentialsApiService
+	ctx context.Context
+	ApiService *UsersObjectStorageCredentialsAPIService
 	xRequestId *string
 	userId string
 	objectStorageId string
@@ -364,13 +364,14 @@ func (r ApiRegenerateObjectStorageCredentialsRequest) XRequestId(xRequestId stri
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRegenerateObjectStorageCredentialsRequest) XTraceId(xTraceId string) ApiRegenerateObjectStorageCredentialsRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRegenerateObjectStorageCredentialsRequest) Execute() (FindCredentialResponse, *_nethttp.Response, error) {
+func (r ApiRegenerateObjectStorageCredentialsRequest) Execute() (*FindCredentialResponse, *http.Response, error) {
 	return r.ApiService.RegenerateObjectStorageCredentialsExecute(r)
 }
 
@@ -379,13 +380,13 @@ RegenerateObjectStorageCredentials Regenerates secret key of specified user for 
 
 Regenerates secret key of specified user for the a specific S3 compatible object storages.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param userId The identifier of the user.
  @param objectStorageId The identifier of the S3 object storage
  @param credentialId The ID of the object storage credential
  @return ApiRegenerateObjectStorageCredentialsRequest
 */
-func (a *UsersObjectStorageCredentialsApiService) RegenerateObjectStorageCredentials(ctx _context.Context, userId string, objectStorageId string, credentialId int64) ApiRegenerateObjectStorageCredentialsRequest {
+func (a *UsersObjectStorageCredentialsAPIService) RegenerateObjectStorageCredentials(ctx context.Context, userId string, objectStorageId string, credentialId int64) ApiRegenerateObjectStorageCredentialsRequest {
 	return ApiRegenerateObjectStorageCredentialsRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -397,29 +398,27 @@ func (a *UsersObjectStorageCredentialsApiService) RegenerateObjectStorageCredent
 
 // Execute executes the request
 //  @return FindCredentialResponse
-func (a *UsersObjectStorageCredentialsApiService) RegenerateObjectStorageCredentialsExecute(r ApiRegenerateObjectStorageCredentialsRequest) (FindCredentialResponse, *_nethttp.Response, error) {
+func (a *UsersObjectStorageCredentialsAPIService) RegenerateObjectStorageCredentialsExecute(r ApiRegenerateObjectStorageCredentialsRequest) (*FindCredentialResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPatch
+		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  FindCredentialResponse
+		formFiles            []formFile
+		localVarReturnValue  *FindCredentialResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersObjectStorageCredentialsApiService.RegenerateObjectStorageCredentials")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersObjectStorageCredentialsAPIService.RegenerateObjectStorageCredentials")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/users/{userId}/object-storages/{objectStorageId}/credentials/{credentialId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", _neturl.PathEscape(parameterToString(r.userId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"objectStorageId"+"}", _neturl.PathEscape(parameterToString(r.objectStorageId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"credentialId"+"}", _neturl.PathEscape(parameterToString(r.credentialId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", url.PathEscape(parameterValueToString(r.userId, "userId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"objectStorageId"+"}", url.PathEscape(parameterValueToString(r.objectStorageId, "objectStorageId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"credentialId"+"}", url.PathEscape(parameterValueToString(r.credentialId, "credentialId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -441,11 +440,11 @@ func (a *UsersObjectStorageCredentialsApiService) RegenerateObjectStorageCredent
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -455,15 +454,15 @@ func (a *UsersObjectStorageCredentialsApiService) RegenerateObjectStorageCredent
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -472,7 +471,7 @@ func (a *UsersObjectStorageCredentialsApiService) RegenerateObjectStorageCredent
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

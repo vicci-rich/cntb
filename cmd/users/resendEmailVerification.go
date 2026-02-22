@@ -17,7 +17,7 @@ var resendEmailVerificationUserCmd = &cobra.Command{
 	Long:    `Resend email verification for a specific user`,
 	Example: `cntb resendEmailVerification user 6cdf5968-f9fe-4192-97c2-f349e813c5e8`,
 	Run: func(cmd *cobra.Command, args []string) {
-		httpResp, err := client.ApiClient().UsersApi.
+		httpResp, err := client.ApiClient().UsersAPI.
 			ResendEmailVerification(context.Background(), resendEmailVerificationUserId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

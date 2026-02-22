@@ -32,7 +32,7 @@ var userManagementCreateCmd = &cobra.Command{
 			createUserRequest.Totp = createIsTotpEnabeld
 			createUserRequest.Locale = createLocale
 			if createRoles != nil {
-				createUserRequest.Roles = &createRoles
+				createUserRequest.Roles = createRoles
 			}
 			if createUserFirstName != "" {
 				createUserRequest.FirstName = &createUserFirstName
@@ -50,7 +50,7 @@ var userManagementCreateCmd = &cobra.Command{
 			// merge createUserRequest with one from file to have the defaults there
 			json.NewDecoder(strings.NewReader(string(content))).Decode(&createUserRequest)
 		}
-		resp, httpResp, err := client.ApiClient().UsersApi.CreateUser(context.Background()).XRequestId(uuid.NewV4().String()).CreateUserRequest(createUserRequest).Execute()
+		resp, httpResp, err := client.ApiClient().UsersAPI.CreateUser(context.Background()).XRequestId(uuid.NewV4().String()).CreateUserRequest(createUserRequest).Execute()
 
 		util.HandleErrors(err, httpResp, "while creating user")
 

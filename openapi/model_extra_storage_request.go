@@ -15,12 +15,15 @@ import (
 	"encoding/json"
 )
 
+// checks if the ExtraStorageRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ExtraStorageRequest{}
+
 // ExtraStorageRequest struct for ExtraStorageRequest
 type ExtraStorageRequest struct {
 	// Specify the size in TB and the quantity
-	Ssd *[]string `json:"ssd,omitempty"`
+	Ssd []string `json:"ssd,omitempty"`
 	// Specify the size in TB and the quantity
-	Nvme *[]string `json:"nvme,omitempty"`
+	Nvme []string `json:"nvme,omitempty"`
 }
 
 // NewExtraStorageRequest instantiates a new ExtraStorageRequest object
@@ -42,17 +45,17 @@ func NewExtraStorageRequestWithDefaults() *ExtraStorageRequest {
 
 // GetSsd returns the Ssd field value if set, zero value otherwise.
 func (o *ExtraStorageRequest) GetSsd() []string {
-	if o == nil || o.Ssd == nil {
+	if o == nil || IsNil(o.Ssd) {
 		var ret []string
 		return ret
 	}
-	return *o.Ssd
+	return o.Ssd
 }
 
 // GetSsdOk returns a tuple with the Ssd field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ExtraStorageRequest) GetSsdOk() (*[]string, bool) {
-	if o == nil || o.Ssd == nil {
+func (o *ExtraStorageRequest) GetSsdOk() ([]string, bool) {
+	if o == nil || IsNil(o.Ssd) {
 		return nil, false
 	}
 	return o.Ssd, true
@@ -60,7 +63,7 @@ func (o *ExtraStorageRequest) GetSsdOk() (*[]string, bool) {
 
 // HasSsd returns a boolean if a field has been set.
 func (o *ExtraStorageRequest) HasSsd() bool {
-	if o != nil && o.Ssd != nil {
+	if o != nil && !IsNil(o.Ssd) {
 		return true
 	}
 
@@ -69,22 +72,22 @@ func (o *ExtraStorageRequest) HasSsd() bool {
 
 // SetSsd gets a reference to the given []string and assigns it to the Ssd field.
 func (o *ExtraStorageRequest) SetSsd(v []string) {
-	o.Ssd = &v
+	o.Ssd = v
 }
 
 // GetNvme returns the Nvme field value if set, zero value otherwise.
 func (o *ExtraStorageRequest) GetNvme() []string {
-	if o == nil || o.Nvme == nil {
+	if o == nil || IsNil(o.Nvme) {
 		var ret []string
 		return ret
 	}
-	return *o.Nvme
+	return o.Nvme
 }
 
 // GetNvmeOk returns a tuple with the Nvme field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ExtraStorageRequest) GetNvmeOk() (*[]string, bool) {
-	if o == nil || o.Nvme == nil {
+func (o *ExtraStorageRequest) GetNvmeOk() ([]string, bool) {
+	if o == nil || IsNil(o.Nvme) {
 		return nil, false
 	}
 	return o.Nvme, true
@@ -92,7 +95,7 @@ func (o *ExtraStorageRequest) GetNvmeOk() (*[]string, bool) {
 
 // HasNvme returns a boolean if a field has been set.
 func (o *ExtraStorageRequest) HasNvme() bool {
-	if o != nil && o.Nvme != nil {
+	if o != nil && !IsNil(o.Nvme) {
 		return true
 	}
 
@@ -101,18 +104,26 @@ func (o *ExtraStorageRequest) HasNvme() bool {
 
 // SetNvme gets a reference to the given []string and assigns it to the Nvme field.
 func (o *ExtraStorageRequest) SetNvme(v []string) {
-	o.Nvme = &v
+	o.Nvme = v
 }
 
 func (o ExtraStorageRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.Ssd != nil {
-		toSerialize["ssd"] = o.Ssd
-	}
-	if o.Nvme != nil {
-		toSerialize["nvme"] = o.Nvme
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o ExtraStorageRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Ssd) {
+		toSerialize["ssd"] = o.Ssd
+	}
+	if !IsNil(o.Nvme) {
+		toSerialize["nvme"] = o.Nvme
+	}
+	return toSerialize, nil
 }
 
 type NullableExtraStorageRequest struct {

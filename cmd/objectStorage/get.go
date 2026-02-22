@@ -20,7 +20,7 @@ var objectStorageGetCmd = &cobra.Command{
 	Example: `cntb get objectStorage 1f771979-1c0f-44ab-ab5b-2c3752731b45`,
 	Run: func(cmd *cobra.Command, args []string) {
 		resp, httpResp, err := client.ApiClient().
-			ObjectStoragesApi.RetrieveObjectStorage(context.Background(), getObjectStorageId).
+			ObjectStoragesAPI.RetrieveObjectStorage(context.Background(), getObjectStorageId).
 			XRequestId(uuid.NewV4().String()).Execute()
 
 		util.HandleErrors(err, httpResp, "while retrieving object storage")

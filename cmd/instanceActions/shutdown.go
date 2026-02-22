@@ -23,7 +23,7 @@ var shutdownInstanceCmd = &cobra.Command{
 	Example: `cntb shutdown instance 12345`,
 	Run: func(cmd *cobra.Command, args []string) {
 		resp, httpResp, err := client.ApiClient().
-			InstanceActionsApi.Shutdown(context.Background(), shutdownInstanceId).
+			InstanceActionsAPI.Shutdown(context.Background(), shutdownInstanceId).
 			XRequestId(uuid.NewV4().String()).Execute()
 
 		util.HandleErrors(err, httpResp, "while shutting down the instance")

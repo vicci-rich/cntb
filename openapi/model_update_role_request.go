@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the UpdateRoleRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &UpdateRoleRequest{}
 
 // UpdateRoleRequest struct for UpdateRoleRequest
 type UpdateRoleRequest struct {
@@ -23,8 +28,10 @@ type UpdateRoleRequest struct {
 	Admin bool `json:"admin"`
 	// Allow access to all resources. This will superseed all assigned resources in a role.
 	AccessAllResources bool `json:"accessAllResources"`
-	Permissions *[]PermissionRequest `json:"permissions,omitempty"`
+	Permissions []PermissionRequest `json:"permissions,omitempty"`
 }
+
+type _UpdateRoleRequest UpdateRoleRequest
 
 // NewUpdateRoleRequest instantiates a new UpdateRoleRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -59,7 +66,7 @@ func (o *UpdateRoleRequest) GetName() string {
 // GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *UpdateRoleRequest) GetNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Name, true
@@ -83,7 +90,7 @@ func (o *UpdateRoleRequest) GetAdmin() bool {
 // GetAdminOk returns a tuple with the Admin field value
 // and a boolean to check if the value has been set.
 func (o *UpdateRoleRequest) GetAdminOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Admin, true
@@ -107,7 +114,7 @@ func (o *UpdateRoleRequest) GetAccessAllResources() bool {
 // GetAccessAllResourcesOk returns a tuple with the AccessAllResources field value
 // and a boolean to check if the value has been set.
 func (o *UpdateRoleRequest) GetAccessAllResourcesOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.AccessAllResources, true
@@ -120,17 +127,17 @@ func (o *UpdateRoleRequest) SetAccessAllResources(v bool) {
 
 // GetPermissions returns the Permissions field value if set, zero value otherwise.
 func (o *UpdateRoleRequest) GetPermissions() []PermissionRequest {
-	if o == nil || o.Permissions == nil {
+	if o == nil || IsNil(o.Permissions) {
 		var ret []PermissionRequest
 		return ret
 	}
-	return *o.Permissions
+	return o.Permissions
 }
 
 // GetPermissionsOk returns a tuple with the Permissions field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *UpdateRoleRequest) GetPermissionsOk() (*[]PermissionRequest, bool) {
-	if o == nil || o.Permissions == nil {
+func (o *UpdateRoleRequest) GetPermissionsOk() ([]PermissionRequest, bool) {
+	if o == nil || IsNil(o.Permissions) {
 		return nil, false
 	}
 	return o.Permissions, true
@@ -138,7 +145,7 @@ func (o *UpdateRoleRequest) GetPermissionsOk() (*[]PermissionRequest, bool) {
 
 // HasPermissions returns a boolean if a field has been set.
 func (o *UpdateRoleRequest) HasPermissions() bool {
-	if o != nil && o.Permissions != nil {
+	if o != nil && !IsNil(o.Permissions) {
 		return true
 	}
 
@@ -147,24 +154,65 @@ func (o *UpdateRoleRequest) HasPermissions() bool {
 
 // SetPermissions gets a reference to the given []PermissionRequest and assigns it to the Permissions field.
 func (o *UpdateRoleRequest) SetPermissions(v []PermissionRequest) {
-	o.Permissions = &v
+	o.Permissions = v
 }
 
 func (o UpdateRoleRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["name"] = o.Name
-	}
-	if true {
-		toSerialize["admin"] = o.Admin
-	}
-	if true {
-		toSerialize["accessAllResources"] = o.AccessAllResources
-	}
-	if o.Permissions != nil {
-		toSerialize["permissions"] = o.Permissions
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o UpdateRoleRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["name"] = o.Name
+	toSerialize["admin"] = o.Admin
+	toSerialize["accessAllResources"] = o.AccessAllResources
+	if !IsNil(o.Permissions) {
+		toSerialize["permissions"] = o.Permissions
+	}
+	return toSerialize, nil
+}
+
+func (o *UpdateRoleRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"name",
+		"admin",
+		"accessAllResources",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varUpdateRoleRequest := _UpdateRoleRequest{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varUpdateRoleRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateRoleRequest(varUpdateRoleRequest)
+
+	return err
 }
 
 type NullableUpdateRoleRequest struct {

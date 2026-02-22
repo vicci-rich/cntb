@@ -18,7 +18,7 @@ var createTagAssignmentCmd = &cobra.Command{
 	Short: "creates a new tag assignment",
 	Long:  `Creates a new tag assignment for a specific tag with regards to a specific resource type.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		_, httpResp, err := client.ApiClient().TagAssignmentsApi.
+		_, httpResp, err := client.ApiClient().TagAssignmentsAPI.
 			CreateAssignment(context.Background(), tagId, resourceType, resourceId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

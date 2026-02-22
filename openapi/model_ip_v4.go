@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the IpV4 type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &IpV4{}
 
 // IpV4 struct for IpV4
 type IpV4 struct {
@@ -28,6 +33,8 @@ type IpV4 struct {
 	// Net address
 	Net string `json:"net"`
 }
+
+type _IpV4 IpV4
 
 // NewIpV4 instantiates a new IpV4 object
 // This constructor will assign default values to properties that have it defined,
@@ -64,7 +71,7 @@ func (o *IpV4) GetIp() string {
 // GetIpOk returns a tuple with the Ip field value
 // and a boolean to check if the value has been set.
 func (o *IpV4) GetIpOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Ip, true
@@ -88,7 +95,7 @@ func (o *IpV4) GetGateway() string {
 // GetGatewayOk returns a tuple with the Gateway field value
 // and a boolean to check if the value has been set.
 func (o *IpV4) GetGatewayOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Gateway, true
@@ -112,7 +119,7 @@ func (o *IpV4) GetNetmaskCidr() int64 {
 // GetNetmaskCidrOk returns a tuple with the NetmaskCidr field value
 // and a boolean to check if the value has been set.
 func (o *IpV4) GetNetmaskCidrOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.NetmaskCidr, true
@@ -136,7 +143,7 @@ func (o *IpV4) GetBroadcast() string {
 // GetBroadcastOk returns a tuple with the Broadcast field value
 // and a boolean to check if the value has been set.
 func (o *IpV4) GetBroadcastOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Broadcast, true
@@ -160,7 +167,7 @@ func (o *IpV4) GetNet() string {
 // GetNetOk returns a tuple with the Net field value
 // and a boolean to check if the value has been set.
 func (o *IpV4) GetNetOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Net, true
@@ -172,23 +179,62 @@ func (o *IpV4) SetNet(v string) {
 }
 
 func (o IpV4) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["ip"] = o.Ip
-	}
-	if true {
-		toSerialize["gateway"] = o.Gateway
-	}
-	if true {
-		toSerialize["netmaskCidr"] = o.NetmaskCidr
-	}
-	if true {
-		toSerialize["broadcast"] = o.Broadcast
-	}
-	if true {
-		toSerialize["net"] = o.Net
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o IpV4) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["ip"] = o.Ip
+	toSerialize["gateway"] = o.Gateway
+	toSerialize["netmaskCidr"] = o.NetmaskCidr
+	toSerialize["broadcast"] = o.Broadcast
+	toSerialize["net"] = o.Net
+	return toSerialize, nil
+}
+
+func (o *IpV4) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"ip",
+		"gateway",
+		"netmaskCidr",
+		"broadcast",
+		"net",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varIpV4 := _IpV4{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varIpV4)
+
+	if err != nil {
+		return err
+	}
+
+	*o = IpV4(varIpV4)
+
+	return err
 }
 
 type NullableIpV4 struct {

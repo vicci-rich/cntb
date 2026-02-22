@@ -16,6 +16,9 @@ import (
 	"time"
 )
 
+// checks if the CancelObjectStorageRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CancelObjectStorageRequest{}
+
 // CancelObjectStorageRequest struct for CancelObjectStorageRequest
 type CancelObjectStorageRequest struct {
 	// Date of cancellation
@@ -41,7 +44,7 @@ func NewCancelObjectStorageRequestWithDefaults() *CancelObjectStorageRequest {
 
 // GetCancelDate returns the CancelDate field value if set, zero value otherwise.
 func (o *CancelObjectStorageRequest) GetCancelDate() time.Time {
-	if o == nil || o.CancelDate == nil {
+	if o == nil || IsNil(o.CancelDate) {
 		var ret time.Time
 		return ret
 	}
@@ -51,7 +54,7 @@ func (o *CancelObjectStorageRequest) GetCancelDate() time.Time {
 // GetCancelDateOk returns a tuple with the CancelDate field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CancelObjectStorageRequest) GetCancelDateOk() (*time.Time, bool) {
-	if o == nil || o.CancelDate == nil {
+	if o == nil || IsNil(o.CancelDate) {
 		return nil, false
 	}
 	return o.CancelDate, true
@@ -59,7 +62,7 @@ func (o *CancelObjectStorageRequest) GetCancelDateOk() (*time.Time, bool) {
 
 // HasCancelDate returns a boolean if a field has been set.
 func (o *CancelObjectStorageRequest) HasCancelDate() bool {
-	if o != nil && o.CancelDate != nil {
+	if o != nil && !IsNil(o.CancelDate) {
 		return true
 	}
 
@@ -72,11 +75,19 @@ func (o *CancelObjectStorageRequest) SetCancelDate(v time.Time) {
 }
 
 func (o CancelObjectStorageRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.CancelDate != nil {
-		toSerialize["cancelDate"] = o.CancelDate
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CancelObjectStorageRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.CancelDate) {
+		toSerialize["cancelDate"] = o.CancelDate
+	}
+	return toSerialize, nil
 }
 
 type NullableCancelObjectStorageRequest struct {

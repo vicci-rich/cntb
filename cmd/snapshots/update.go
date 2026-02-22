@@ -50,7 +50,7 @@ var snapshotUpdateCmd = &cobra.Command{
 				Decode(&updateSnapshotRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().SnapshotsApi.
+		resp, httpResp, err := client.ApiClient().SnapshotsAPI.
 			UpdateSnapshot(context.Background(), updateInstanceId, updateSnapshotId).
 			UpdateSnapshotRequest(updateSnapshotRequest).
 			XRequestId(uuid.NewV4().String()).

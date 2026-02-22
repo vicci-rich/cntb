@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the InstanceAssignmentSelfLinks type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &InstanceAssignmentSelfLinks{}
 
 // InstanceAssignmentSelfLinks struct for InstanceAssignmentSelfLinks
 type InstanceAssignmentSelfLinks struct {
@@ -24,6 +29,8 @@ type InstanceAssignmentSelfLinks struct {
 	// Link to assigned instance.
 	Instance string `json:"instance"`
 }
+
+type _InstanceAssignmentSelfLinks InstanceAssignmentSelfLinks
 
 // NewInstanceAssignmentSelfLinks instantiates a new InstanceAssignmentSelfLinks object
 // This constructor will assign default values to properties that have it defined,
@@ -58,7 +65,7 @@ func (o *InstanceAssignmentSelfLinks) GetSelf() string {
 // GetSelfOk returns a tuple with the Self field value
 // and a boolean to check if the value has been set.
 func (o *InstanceAssignmentSelfLinks) GetSelfOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Self, true
@@ -82,7 +89,7 @@ func (o *InstanceAssignmentSelfLinks) GetVirtualPrivateCloud() string {
 // GetVirtualPrivateCloudOk returns a tuple with the VirtualPrivateCloud field value
 // and a boolean to check if the value has been set.
 func (o *InstanceAssignmentSelfLinks) GetVirtualPrivateCloudOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.VirtualPrivateCloud, true
@@ -106,7 +113,7 @@ func (o *InstanceAssignmentSelfLinks) GetInstance() string {
 // GetInstanceOk returns a tuple with the Instance field value
 // and a boolean to check if the value has been set.
 func (o *InstanceAssignmentSelfLinks) GetInstanceOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Instance, true
@@ -118,17 +125,58 @@ func (o *InstanceAssignmentSelfLinks) SetInstance(v string) {
 }
 
 func (o InstanceAssignmentSelfLinks) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["self"] = o.Self
-	}
-	if true {
-		toSerialize["virtualPrivateCloud"] = o.VirtualPrivateCloud
-	}
-	if true {
-		toSerialize["instance"] = o.Instance
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o InstanceAssignmentSelfLinks) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["self"] = o.Self
+	toSerialize["virtualPrivateCloud"] = o.VirtualPrivateCloud
+	toSerialize["instance"] = o.Instance
+	return toSerialize, nil
+}
+
+func (o *InstanceAssignmentSelfLinks) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"self",
+		"virtualPrivateCloud",
+		"instance",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varInstanceAssignmentSelfLinks := _InstanceAssignmentSelfLinks{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varInstanceAssignmentSelfLinks)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InstanceAssignmentSelfLinks(varInstanceAssignmentSelfLinks)
+
+	return err
 }
 
 type NullableInstanceAssignmentSelfLinks struct {

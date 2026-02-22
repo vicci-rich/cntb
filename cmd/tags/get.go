@@ -20,7 +20,7 @@ var tagGetCmd = &cobra.Command{
 	Short: "Info about a specific tag",
 	Long:  `Retrieves information about one tag identified by id.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		resp, httpResp, err := client.ApiClient().TagsApi.
+		resp, httpResp, err := client.ApiClient().TagsAPI.
 			RetrieveTag(context.Background(), getTagId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

@@ -13,25 +13,21 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// ObjectStoragesApiService ObjectStoragesApi service
-type ObjectStoragesApiService service
+// ObjectStoragesAPIService ObjectStoragesAPI service
+type ObjectStoragesAPIService service
 
 type ApiCancelObjectStorageRequest struct {
-	ctx _context.Context
-	ApiService *ObjectStoragesApiService
+	ctx context.Context
+	ApiService *ObjectStoragesAPIService
 	xRequestId *string
 	objectStorageId string
 	cancelObjectStorageRequest *CancelObjectStorageRequest
@@ -43,17 +39,19 @@ func (r ApiCancelObjectStorageRequest) XRequestId(xRequestId string) ApiCancelOb
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCancelObjectStorageRequest) CancelObjectStorageRequest(cancelObjectStorageRequest CancelObjectStorageRequest) ApiCancelObjectStorageRequest {
 	r.cancelObjectStorageRequest = &cancelObjectStorageRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCancelObjectStorageRequest) XTraceId(xTraceId string) ApiCancelObjectStorageRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCancelObjectStorageRequest) Execute() (CancelObjectStorageResponse, *_nethttp.Response, error) {
+func (r ApiCancelObjectStorageRequest) Execute() (*CancelObjectStorageResponse, *http.Response, error) {
 	return r.ApiService.CancelObjectStorageExecute(r)
 }
 
@@ -62,11 +60,11 @@ CancelObjectStorage Cancels the specified object storage at the next possible da
 
 Cancels the specified object storage at the next possible date. Please be aware of your contract periods.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param objectStorageId The identifier of the object storage.
  @return ApiCancelObjectStorageRequest
 */
-func (a *ObjectStoragesApiService) CancelObjectStorage(ctx _context.Context, objectStorageId string) ApiCancelObjectStorageRequest {
+func (a *ObjectStoragesAPIService) CancelObjectStorage(ctx context.Context, objectStorageId string) ApiCancelObjectStorageRequest {
 	return ApiCancelObjectStorageRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -76,27 +74,25 @@ func (a *ObjectStoragesApiService) CancelObjectStorage(ctx _context.Context, obj
 
 // Execute executes the request
 //  @return CancelObjectStorageResponse
-func (a *ObjectStoragesApiService) CancelObjectStorageExecute(r ApiCancelObjectStorageRequest) (CancelObjectStorageResponse, *_nethttp.Response, error) {
+func (a *ObjectStoragesAPIService) CancelObjectStorageExecute(r ApiCancelObjectStorageRequest) (*CancelObjectStorageResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPatch
+		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  CancelObjectStorageResponse
+		formFiles            []formFile
+		localVarReturnValue  *CancelObjectStorageResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesApiService.CancelObjectStorage")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesAPIService.CancelObjectStorage")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/object-storages/{objectStorageId}/cancel"
-	localVarPath = strings.Replace(localVarPath, "{"+"objectStorageId"+"}", _neturl.PathEscape(parameterToString(r.objectStorageId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"objectStorageId"+"}", url.PathEscape(parameterValueToString(r.objectStorageId, "objectStorageId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -121,13 +117,13 @@ func (a *ObjectStoragesApiService) CancelObjectStorageExecute(r ApiCancelObjectS
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.cancelObjectStorageRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -137,15 +133,15 @@ func (a *ObjectStoragesApiService) CancelObjectStorageExecute(r ApiCancelObjectS
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -154,7 +150,7 @@ func (a *ObjectStoragesApiService) CancelObjectStorageExecute(r ApiCancelObjectS
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -165,8 +161,8 @@ func (a *ObjectStoragesApiService) CancelObjectStorageExecute(r ApiCancelObjectS
 }
 
 type ApiCreateObjectStorageRequest struct {
-	ctx _context.Context
-	ApiService *ObjectStoragesApiService
+	ctx context.Context
+	ApiService *ObjectStoragesAPIService
 	xRequestId *string
 	createObjectStorageRequest *CreateObjectStorageRequest
 	xTraceId *string
@@ -177,17 +173,19 @@ func (r ApiCreateObjectStorageRequest) XRequestId(xRequestId string) ApiCreateOb
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCreateObjectStorageRequest) CreateObjectStorageRequest(createObjectStorageRequest CreateObjectStorageRequest) ApiCreateObjectStorageRequest {
 	r.createObjectStorageRequest = &createObjectStorageRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCreateObjectStorageRequest) XTraceId(xTraceId string) ApiCreateObjectStorageRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCreateObjectStorageRequest) Execute() (CreateObjectStorageResponse, *_nethttp.Response, error) {
+func (r ApiCreateObjectStorageRequest) Execute() (*CreateObjectStorageResponse, *http.Response, error) {
 	return r.ApiService.CreateObjectStorageExecute(r)
 }
 
@@ -196,10 +194,10 @@ CreateObjectStorage Create a new object storage
 
 Create / purchase a new object storage in your account. Please note that you can only buy one object storage per location. You can actually increase the object storage space via `POST` to `/v1/object-storages/{objectStorageId}/resize`
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiCreateObjectStorageRequest
 */
-func (a *ObjectStoragesApiService) CreateObjectStorage(ctx _context.Context) ApiCreateObjectStorageRequest {
+func (a *ObjectStoragesAPIService) CreateObjectStorage(ctx context.Context) ApiCreateObjectStorageRequest {
 	return ApiCreateObjectStorageRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -208,26 +206,24 @@ func (a *ObjectStoragesApiService) CreateObjectStorage(ctx _context.Context) Api
 
 // Execute executes the request
 //  @return CreateObjectStorageResponse
-func (a *ObjectStoragesApiService) CreateObjectStorageExecute(r ApiCreateObjectStorageRequest) (CreateObjectStorageResponse, *_nethttp.Response, error) {
+func (a *ObjectStoragesAPIService) CreateObjectStorageExecute(r ApiCreateObjectStorageRequest) (*CreateObjectStorageResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  CreateObjectStorageResponse
+		formFiles            []formFile
+		localVarReturnValue  *CreateObjectStorageResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesApiService.CreateObjectStorage")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesAPIService.CreateObjectStorage")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/object-storages"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -252,13 +248,13 @@ func (a *ObjectStoragesApiService) CreateObjectStorageExecute(r ApiCreateObjectS
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.createObjectStorageRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -268,15 +264,15 @@ func (a *ObjectStoragesApiService) CreateObjectStorageExecute(r ApiCreateObjectS
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -285,7 +281,7 @@ func (a *ObjectStoragesApiService) CreateObjectStorageExecute(r ApiCreateObjectS
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -296,8 +292,8 @@ func (a *ObjectStoragesApiService) CreateObjectStorageExecute(r ApiCreateObjectS
 }
 
 type ApiRetrieveDataCenterListRequest struct {
-	ctx _context.Context
-	ApiService *ObjectStoragesApiService
+	ctx context.Context
+	ApiService *ObjectStoragesAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -314,48 +310,56 @@ func (r ApiRetrieveDataCenterListRequest) XRequestId(xRequestId string) ApiRetri
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveDataCenterListRequest) XTraceId(xTraceId string) ApiRetrieveDataCenterListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveDataCenterListRequest) Page(page int64) ApiRetrieveDataCenterListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveDataCenterListRequest) Size(size int64) ApiRetrieveDataCenterListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveDataCenterListRequest) OrderBy(orderBy []string) ApiRetrieveDataCenterListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // Filter as match for data centers.
 func (r ApiRetrieveDataCenterListRequest) Slug(slug string) ApiRetrieveDataCenterListRequest {
 	r.slug = &slug
 	return r
 }
+
 // Filter for Object Storages regions.
 func (r ApiRetrieveDataCenterListRequest) Name(name string) ApiRetrieveDataCenterListRequest {
 	r.name = &name
 	return r
 }
+
 // Filter for Object Storage region names.
 func (r ApiRetrieveDataCenterListRequest) RegionName(regionName string) ApiRetrieveDataCenterListRequest {
 	r.regionName = &regionName
 	return r
 }
+
 // Filter for Object Storage region slugs.
 func (r ApiRetrieveDataCenterListRequest) RegionSlug(regionSlug string) ApiRetrieveDataCenterListRequest {
 	r.regionSlug = &regionSlug
 	return r
 }
 
-func (r ApiRetrieveDataCenterListRequest) Execute() (ListDataCenterResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveDataCenterListRequest) Execute() (*ListDataCenterResponse, *http.Response, error) {
 	return r.ApiService.RetrieveDataCenterListExecute(r)
 }
 
@@ -364,10 +368,10 @@ RetrieveDataCenterList List data centers
 
 List all data centers and their corresponding regions.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveDataCenterListRequest
 */
-func (a *ObjectStoragesApiService) RetrieveDataCenterList(ctx _context.Context) ApiRetrieveDataCenterListRequest {
+func (a *ObjectStoragesAPIService) RetrieveDataCenterList(ctx context.Context) ApiRetrieveDataCenterListRequest {
 	return ApiRetrieveDataCenterListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -376,58 +380,56 @@ func (a *ObjectStoragesApiService) RetrieveDataCenterList(ctx _context.Context) 
 
 // Execute executes the request
 //  @return ListDataCenterResponse
-func (a *ObjectStoragesApiService) RetrieveDataCenterListExecute(r ApiRetrieveDataCenterListRequest) (ListDataCenterResponse, *_nethttp.Response, error) {
+func (a *ObjectStoragesAPIService) RetrieveDataCenterListExecute(r ApiRetrieveDataCenterListRequest) (*ListDataCenterResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListDataCenterResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListDataCenterResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesApiService.RetrieveDataCenterList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesAPIService.RetrieveDataCenterList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/data-centers"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.slug != nil {
-		localVarQueryParams.Add("slug", parameterToString(*r.slug, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "slug", r.slug, "form", "")
 	}
 	if r.name != nil {
-		localVarQueryParams.Add("name", parameterToString(*r.name, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "name", r.name, "form", "")
 	}
 	if r.regionName != nil {
-		localVarQueryParams.Add("regionName", parameterToString(*r.regionName, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "regionName", r.regionName, "form", "")
 	}
 	if r.regionSlug != nil {
-		localVarQueryParams.Add("regionSlug", parameterToString(*r.regionSlug, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "regionSlug", r.regionSlug, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -446,11 +448,11 @@ func (a *ObjectStoragesApiService) RetrieveDataCenterListExecute(r ApiRetrieveDa
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -460,15 +462,15 @@ func (a *ObjectStoragesApiService) RetrieveDataCenterListExecute(r ApiRetrieveDa
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -477,7 +479,7 @@ func (a *ObjectStoragesApiService) RetrieveDataCenterListExecute(r ApiRetrieveDa
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -488,8 +490,8 @@ func (a *ObjectStoragesApiService) RetrieveDataCenterListExecute(r ApiRetrieveDa
 }
 
 type ApiRetrieveObjectStorageRequest struct {
-	ctx _context.Context
-	ApiService *ObjectStoragesApiService
+	ctx context.Context
+	ApiService *ObjectStoragesAPIService
 	xRequestId *string
 	objectStorageId string
 	xTraceId *string
@@ -500,13 +502,14 @@ func (r ApiRetrieveObjectStorageRequest) XRequestId(xRequestId string) ApiRetrie
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveObjectStorageRequest) XTraceId(xTraceId string) ApiRetrieveObjectStorageRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveObjectStorageRequest) Execute() (FindObjectStorageResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveObjectStorageRequest) Execute() (*FindObjectStorageResponse, *http.Response, error) {
 	return r.ApiService.RetrieveObjectStorageExecute(r)
 }
 
@@ -515,11 +518,11 @@ RetrieveObjectStorage Get specific object storage by its id
 
 Get data for a specific object storage on your account.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param objectStorageId The identifier of the object storage.
  @return ApiRetrieveObjectStorageRequest
 */
-func (a *ObjectStoragesApiService) RetrieveObjectStorage(ctx _context.Context, objectStorageId string) ApiRetrieveObjectStorageRequest {
+func (a *ObjectStoragesAPIService) RetrieveObjectStorage(ctx context.Context, objectStorageId string) ApiRetrieveObjectStorageRequest {
 	return ApiRetrieveObjectStorageRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -529,27 +532,25 @@ func (a *ObjectStoragesApiService) RetrieveObjectStorage(ctx _context.Context, o
 
 // Execute executes the request
 //  @return FindObjectStorageResponse
-func (a *ObjectStoragesApiService) RetrieveObjectStorageExecute(r ApiRetrieveObjectStorageRequest) (FindObjectStorageResponse, *_nethttp.Response, error) {
+func (a *ObjectStoragesAPIService) RetrieveObjectStorageExecute(r ApiRetrieveObjectStorageRequest) (*FindObjectStorageResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  FindObjectStorageResponse
+		formFiles            []formFile
+		localVarReturnValue  *FindObjectStorageResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesApiService.RetrieveObjectStorage")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesAPIService.RetrieveObjectStorage")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/object-storages/{objectStorageId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"objectStorageId"+"}", _neturl.PathEscape(parameterToString(r.objectStorageId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"objectStorageId"+"}", url.PathEscape(parameterValueToString(r.objectStorageId, "objectStorageId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -571,11 +572,11 @@ func (a *ObjectStoragesApiService) RetrieveObjectStorageExecute(r ApiRetrieveObj
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -585,15 +586,15 @@ func (a *ObjectStoragesApiService) RetrieveObjectStorageExecute(r ApiRetrieveObj
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -602,7 +603,7 @@ func (a *ObjectStoragesApiService) RetrieveObjectStorageExecute(r ApiRetrieveObj
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -613,8 +614,8 @@ func (a *ObjectStoragesApiService) RetrieveObjectStorageExecute(r ApiRetrieveObj
 }
 
 type ApiRetrieveObjectStorageListRequest struct {
-	ctx _context.Context
-	ApiService *ObjectStoragesApiService
+	ctx context.Context
+	ApiService *ObjectStoragesAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -631,48 +632,56 @@ func (r ApiRetrieveObjectStorageListRequest) XRequestId(xRequestId string) ApiRe
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveObjectStorageListRequest) XTraceId(xTraceId string) ApiRetrieveObjectStorageListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveObjectStorageListRequest) Page(page int64) ApiRetrieveObjectStorageListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveObjectStorageListRequest) Size(size int64) ApiRetrieveObjectStorageListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveObjectStorageListRequest) OrderBy(orderBy []string) ApiRetrieveObjectStorageListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // Filter for Object Storage locations.
 func (r ApiRetrieveObjectStorageListRequest) DataCenterName(dataCenterName string) ApiRetrieveObjectStorageListRequest {
 	r.dataCenterName = &dataCenterName
 	return r
 }
+
 // Filter for Object Storage S3 tenantId.
 func (r ApiRetrieveObjectStorageListRequest) S3TenantId(s3TenantId string) ApiRetrieveObjectStorageListRequest {
 	r.s3TenantId = &s3TenantId
 	return r
 }
+
 // Filter for Object Storage by regions. Available regions: EU, US-central, SIN
 func (r ApiRetrieveObjectStorageListRequest) Region(region string) ApiRetrieveObjectStorageListRequest {
 	r.region = &region
 	return r
 }
+
 // Filter for Object Storage by display name.
 func (r ApiRetrieveObjectStorageListRequest) DisplayName(displayName string) ApiRetrieveObjectStorageListRequest {
 	r.displayName = &displayName
 	return r
 }
 
-func (r ApiRetrieveObjectStorageListRequest) Execute() (ListObjectStorageResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveObjectStorageListRequest) Execute() (*ListObjectStorageResponse, *http.Response, error) {
 	return r.ApiService.RetrieveObjectStorageListExecute(r)
 }
 
@@ -681,10 +690,10 @@ RetrieveObjectStorageList List all your object storages
 
 List and filter all object storages in your account
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveObjectStorageListRequest
 */
-func (a *ObjectStoragesApiService) RetrieveObjectStorageList(ctx _context.Context) ApiRetrieveObjectStorageListRequest {
+func (a *ObjectStoragesAPIService) RetrieveObjectStorageList(ctx context.Context) ApiRetrieveObjectStorageListRequest {
 	return ApiRetrieveObjectStorageListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -693,58 +702,56 @@ func (a *ObjectStoragesApiService) RetrieveObjectStorageList(ctx _context.Contex
 
 // Execute executes the request
 //  @return ListObjectStorageResponse
-func (a *ObjectStoragesApiService) RetrieveObjectStorageListExecute(r ApiRetrieveObjectStorageListRequest) (ListObjectStorageResponse, *_nethttp.Response, error) {
+func (a *ObjectStoragesAPIService) RetrieveObjectStorageListExecute(r ApiRetrieveObjectStorageListRequest) (*ListObjectStorageResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListObjectStorageResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListObjectStorageResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesApiService.RetrieveObjectStorageList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesAPIService.RetrieveObjectStorageList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/object-storages"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.dataCenterName != nil {
-		localVarQueryParams.Add("dataCenterName", parameterToString(*r.dataCenterName, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "dataCenterName", r.dataCenterName, "form", "")
 	}
 	if r.s3TenantId != nil {
-		localVarQueryParams.Add("s3TenantId", parameterToString(*r.s3TenantId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "s3TenantId", r.s3TenantId, "form", "")
 	}
 	if r.region != nil {
-		localVarQueryParams.Add("region", parameterToString(*r.region, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "region", r.region, "form", "")
 	}
 	if r.displayName != nil {
-		localVarQueryParams.Add("displayName", parameterToString(*r.displayName, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "displayName", r.displayName, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -763,11 +770,11 @@ func (a *ObjectStoragesApiService) RetrieveObjectStorageListExecute(r ApiRetriev
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -777,15 +784,15 @@ func (a *ObjectStoragesApiService) RetrieveObjectStorageListExecute(r ApiRetriev
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -794,7 +801,7 @@ func (a *ObjectStoragesApiService) RetrieveObjectStorageListExecute(r ApiRetriev
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -805,8 +812,8 @@ func (a *ObjectStoragesApiService) RetrieveObjectStorageListExecute(r ApiRetriev
 }
 
 type ApiRetrieveObjectStoragesStatsRequest struct {
-	ctx _context.Context
-	ApiService *ObjectStoragesApiService
+	ctx context.Context
+	ApiService *ObjectStoragesAPIService
 	xRequestId *string
 	objectStorageId string
 	xTraceId *string
@@ -817,13 +824,14 @@ func (r ApiRetrieveObjectStoragesStatsRequest) XRequestId(xRequestId string) Api
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveObjectStoragesStatsRequest) XTraceId(xTraceId string) ApiRetrieveObjectStoragesStatsRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveObjectStoragesStatsRequest) Execute() (ObjectStoragesStatsResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveObjectStoragesStatsRequest) Execute() (*ObjectStoragesStatsResponse, *http.Response, error) {
 	return r.ApiService.RetrieveObjectStoragesStatsExecute(r)
 }
 
@@ -832,11 +840,11 @@ RetrieveObjectStoragesStats List usage statistics about the specified object sto
 
 List usage statistics about the specified object storage such as the number of objects uploaded / created, used object storage space. Please note that the usage statistics are updated regularly and are not live usage statistics.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param objectStorageId The identifier of the object storage.
  @return ApiRetrieveObjectStoragesStatsRequest
 */
-func (a *ObjectStoragesApiService) RetrieveObjectStoragesStats(ctx _context.Context, objectStorageId string) ApiRetrieveObjectStoragesStatsRequest {
+func (a *ObjectStoragesAPIService) RetrieveObjectStoragesStats(ctx context.Context, objectStorageId string) ApiRetrieveObjectStoragesStatsRequest {
 	return ApiRetrieveObjectStoragesStatsRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -846,27 +854,25 @@ func (a *ObjectStoragesApiService) RetrieveObjectStoragesStats(ctx _context.Cont
 
 // Execute executes the request
 //  @return ObjectStoragesStatsResponse
-func (a *ObjectStoragesApiService) RetrieveObjectStoragesStatsExecute(r ApiRetrieveObjectStoragesStatsRequest) (ObjectStoragesStatsResponse, *_nethttp.Response, error) {
+func (a *ObjectStoragesAPIService) RetrieveObjectStoragesStatsExecute(r ApiRetrieveObjectStoragesStatsRequest) (*ObjectStoragesStatsResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ObjectStoragesStatsResponse
+		formFiles            []formFile
+		localVarReturnValue  *ObjectStoragesStatsResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesApiService.RetrieveObjectStoragesStats")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesAPIService.RetrieveObjectStoragesStats")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/object-storages/{objectStorageId}/stats"
-	localVarPath = strings.Replace(localVarPath, "{"+"objectStorageId"+"}", _neturl.PathEscape(parameterToString(r.objectStorageId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"objectStorageId"+"}", url.PathEscape(parameterValueToString(r.objectStorageId, "objectStorageId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -888,11 +894,11 @@ func (a *ObjectStoragesApiService) RetrieveObjectStoragesStatsExecute(r ApiRetri
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -902,15 +908,15 @@ func (a *ObjectStoragesApiService) RetrieveObjectStoragesStatsExecute(r ApiRetri
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -919,7 +925,7 @@ func (a *ObjectStoragesApiService) RetrieveObjectStoragesStatsExecute(r ApiRetri
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -930,8 +936,8 @@ func (a *ObjectStoragesApiService) RetrieveObjectStoragesStatsExecute(r ApiRetri
 }
 
 type ApiUpdateObjectStorageRequest struct {
-	ctx _context.Context
-	ApiService *ObjectStoragesApiService
+	ctx context.Context
+	ApiService *ObjectStoragesAPIService
 	xRequestId *string
 	objectStorageId string
 	patchObjectStorageRequest *PatchObjectStorageRequest
@@ -943,17 +949,19 @@ func (r ApiUpdateObjectStorageRequest) XRequestId(xRequestId string) ApiUpdateOb
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiUpdateObjectStorageRequest) PatchObjectStorageRequest(patchObjectStorageRequest PatchObjectStorageRequest) ApiUpdateObjectStorageRequest {
 	r.patchObjectStorageRequest = &patchObjectStorageRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiUpdateObjectStorageRequest) XTraceId(xTraceId string) ApiUpdateObjectStorageRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiUpdateObjectStorageRequest) Execute() (CancelObjectStorageResponse, *_nethttp.Response, error) {
+func (r ApiUpdateObjectStorageRequest) Execute() (*CancelObjectStorageResponse, *http.Response, error) {
 	return r.ApiService.UpdateObjectStorageExecute(r)
 }
 
@@ -962,11 +970,11 @@ UpdateObjectStorage Modifies the display name of object storage
 
 Modifies the display name of object storage. Display name must be unique.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param objectStorageId The identifier of the object storage.
  @return ApiUpdateObjectStorageRequest
 */
-func (a *ObjectStoragesApiService) UpdateObjectStorage(ctx _context.Context, objectStorageId string) ApiUpdateObjectStorageRequest {
+func (a *ObjectStoragesAPIService) UpdateObjectStorage(ctx context.Context, objectStorageId string) ApiUpdateObjectStorageRequest {
 	return ApiUpdateObjectStorageRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -976,27 +984,25 @@ func (a *ObjectStoragesApiService) UpdateObjectStorage(ctx _context.Context, obj
 
 // Execute executes the request
 //  @return CancelObjectStorageResponse
-func (a *ObjectStoragesApiService) UpdateObjectStorageExecute(r ApiUpdateObjectStorageRequest) (CancelObjectStorageResponse, *_nethttp.Response, error) {
+func (a *ObjectStoragesAPIService) UpdateObjectStorageExecute(r ApiUpdateObjectStorageRequest) (*CancelObjectStorageResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPatch
+		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  CancelObjectStorageResponse
+		formFiles            []formFile
+		localVarReturnValue  *CancelObjectStorageResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesApiService.UpdateObjectStorage")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesAPIService.UpdateObjectStorage")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/object-storages/{objectStorageId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"objectStorageId"+"}", _neturl.PathEscape(parameterToString(r.objectStorageId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"objectStorageId"+"}", url.PathEscape(parameterValueToString(r.objectStorageId, "objectStorageId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -1021,13 +1027,13 @@ func (a *ObjectStoragesApiService) UpdateObjectStorageExecute(r ApiUpdateObjectS
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.patchObjectStorageRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -1037,15 +1043,15 @@ func (a *ObjectStoragesApiService) UpdateObjectStorageExecute(r ApiUpdateObjectS
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1054,7 +1060,7 @@ func (a *ObjectStoragesApiService) UpdateObjectStorageExecute(r ApiUpdateObjectS
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -1065,8 +1071,8 @@ func (a *ObjectStoragesApiService) UpdateObjectStorageExecute(r ApiUpdateObjectS
 }
 
 type ApiUpgradeObjectStorageRequest struct {
-	ctx _context.Context
-	ApiService *ObjectStoragesApiService
+	ctx context.Context
+	ApiService *ObjectStoragesAPIService
 	xRequestId *string
 	objectStorageId string
 	upgradeObjectStorageRequest *UpgradeObjectStorageRequest
@@ -1078,17 +1084,19 @@ func (r ApiUpgradeObjectStorageRequest) XRequestId(xRequestId string) ApiUpgrade
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiUpgradeObjectStorageRequest) UpgradeObjectStorageRequest(upgradeObjectStorageRequest UpgradeObjectStorageRequest) ApiUpgradeObjectStorageRequest {
 	r.upgradeObjectStorageRequest = &upgradeObjectStorageRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiUpgradeObjectStorageRequest) XTraceId(xTraceId string) ApiUpgradeObjectStorageRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiUpgradeObjectStorageRequest) Execute() (UpgradeObjectStorageResponse, *_nethttp.Response, error) {
+func (r ApiUpgradeObjectStorageRequest) Execute() (*UpgradeObjectStorageResponse, *http.Response, error) {
 	return r.ApiService.UpgradeObjectStorageExecute(r)
 }
 
@@ -1097,11 +1105,11 @@ UpgradeObjectStorage Upgrade object storage size resp. update autoscaling settin
 
 Upgrade object storage size. You can also adjust the autoscaling settings for your object storage. Autoscaling allows you to automatically purchase storage capacity on a monthly basis up to the specified limit.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param objectStorageId The identifier of the object storage.
  @return ApiUpgradeObjectStorageRequest
 */
-func (a *ObjectStoragesApiService) UpgradeObjectStorage(ctx _context.Context, objectStorageId string) ApiUpgradeObjectStorageRequest {
+func (a *ObjectStoragesAPIService) UpgradeObjectStorage(ctx context.Context, objectStorageId string) ApiUpgradeObjectStorageRequest {
 	return ApiUpgradeObjectStorageRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -1111,27 +1119,25 @@ func (a *ObjectStoragesApiService) UpgradeObjectStorage(ctx _context.Context, ob
 
 // Execute executes the request
 //  @return UpgradeObjectStorageResponse
-func (a *ObjectStoragesApiService) UpgradeObjectStorageExecute(r ApiUpgradeObjectStorageRequest) (UpgradeObjectStorageResponse, *_nethttp.Response, error) {
+func (a *ObjectStoragesAPIService) UpgradeObjectStorageExecute(r ApiUpgradeObjectStorageRequest) (*UpgradeObjectStorageResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  UpgradeObjectStorageResponse
+		formFiles            []formFile
+		localVarReturnValue  *UpgradeObjectStorageResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesApiService.UpgradeObjectStorage")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesAPIService.UpgradeObjectStorage")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/object-storages/{objectStorageId}/resize"
-	localVarPath = strings.Replace(localVarPath, "{"+"objectStorageId"+"}", _neturl.PathEscape(parameterToString(r.objectStorageId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"objectStorageId"+"}", url.PathEscape(parameterValueToString(r.objectStorageId, "objectStorageId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -1156,13 +1162,13 @@ func (a *ObjectStoragesApiService) UpgradeObjectStorageExecute(r ApiUpgradeObjec
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.upgradeObjectStorageRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -1172,15 +1178,15 @@ func (a *ObjectStoragesApiService) UpgradeObjectStorageExecute(r ApiUpgradeObjec
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1189,7 +1195,7 @@ func (a *ObjectStoragesApiService) UpgradeObjectStorageExecute(r ApiUpgradeObjec
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

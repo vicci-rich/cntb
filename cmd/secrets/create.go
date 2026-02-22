@@ -46,7 +46,7 @@ var secretCreateCmd = &cobra.Command{
 				Decode(&createSecretRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().SecretsApi.
+		resp, httpResp, err := client.ApiClient().SecretsAPI.
 			CreateSecret(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			CreateSecretRequest(createSecretRequest).Execute()

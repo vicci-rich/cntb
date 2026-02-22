@@ -25,7 +25,7 @@ var secretEditCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		// get original content
 		resp, httpResp, err := client.ApiClient().
-			SecretsApi.RetrieveSecret(context.Background(), editSecretId).
+			SecretsAPI.RetrieveSecret(context.Background(), editSecretId).
 			XRequestId(uuid.NewV4().String()).
 			Execute()
 
@@ -62,7 +62,7 @@ var secretEditCmd = &cobra.Command{
 			// merge createTagRequest with one from file to have the defaults there
 			json.NewDecoder(strings.NewReader(string(newContent))).Decode(&updateSecretRequest)
 
-			resp, httpResp, err := client.ApiClient().SecretsApi.
+			resp, httpResp, err := client.ApiClient().SecretsAPI.
 				UpdateSecret(context.Background(), editSecretId).
 				UpdateSecretRequest(updateSecretRequest).
 				XRequestId(uuid.NewV4().String()).

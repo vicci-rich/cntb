@@ -29,10 +29,10 @@ var instanceUpgradeCmd = &cobra.Command{
 		switch content {
 		case nil:
 			if privateNetworking == "true" {
-				upgradeInstanceRequest.PrivateNetworking = &map[string]interface{}{}
+				upgradeInstanceRequest.PrivateNetworking = map[string]interface{}{}
 			}
 			if backup == "true" {
-				upgradeInstanceRequest.Backup = &map[string]interface{}{}
+				upgradeInstanceRequest.Backup = map[string]interface{}{}
 			}
 		default:
 			// from file / stdin
@@ -46,7 +46,7 @@ var instanceUpgradeCmd = &cobra.Command{
 				Decode(&upgradeInstanceRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().InstancesApi.
+		resp, httpResp, err := client.ApiClient().InstancesAPI.
 			UpgradeInstance(context.Background(), upgradeInstanceId).
 			UpgradeInstanceRequest(upgradeInstanceRequest).
 			XRequestId(uuid.NewV4().String()).Execute()

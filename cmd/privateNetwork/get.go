@@ -20,7 +20,7 @@ var privateNetworkGetCmd = &cobra.Command{
 	Long:    `Retrieves information about one privateNetwork identified by id.`,
 	Example: `cntb get privateNetwork 12`,
 	Run: func(cmd *cobra.Command, args []string) {
-		resp, httpResp, err := client.ApiClient().PrivateNetworksApi.
+		resp, httpResp, err := client.ApiClient().PrivateNetworksAPI.
 			RetrievePrivateNetwork(context.Background(), getPrivateNetworkId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

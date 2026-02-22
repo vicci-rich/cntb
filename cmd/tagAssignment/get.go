@@ -21,7 +21,7 @@ var tagAssignmentGetCmd = &cobra.Command{
 	Long: `Retrives information about assignments of a specifu identified by
 	tag assignment id, resource type and resource id`,
 	Run: func(cmd *cobra.Command, args []string) {
-		resp, httpResp, err := client.ApiClient().TagAssignmentsApi.
+		resp, httpResp, err := client.ApiClient().TagAssignmentsAPI.
 			RetrieveAssignment(context.Background(), tagId, resourceType, resourceId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

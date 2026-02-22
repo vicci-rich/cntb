@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the Links type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &Links{}
 
 // Links struct for Links
 type Links struct {
@@ -28,6 +33,8 @@ type Links struct {
 	// Link to last page, if applicable.
 	Last string `json:"last"`
 }
+
+type _Links Links
 
 // NewLinks instantiates a new Links object
 // This constructor will assign default values to properties that have it defined,
@@ -62,7 +69,7 @@ func (o *Links) GetSelf() string {
 // GetSelfOk returns a tuple with the Self field value
 // and a boolean to check if the value has been set.
 func (o *Links) GetSelfOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Self, true
@@ -86,7 +93,7 @@ func (o *Links) GetFirst() string {
 // GetFirstOk returns a tuple with the First field value
 // and a boolean to check if the value has been set.
 func (o *Links) GetFirstOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.First, true
@@ -99,7 +106,7 @@ func (o *Links) SetFirst(v string) {
 
 // GetPrevious returns the Previous field value if set, zero value otherwise.
 func (o *Links) GetPrevious() string {
-	if o == nil || o.Previous == nil {
+	if o == nil || IsNil(o.Previous) {
 		var ret string
 		return ret
 	}
@@ -109,7 +116,7 @@ func (o *Links) GetPrevious() string {
 // GetPreviousOk returns a tuple with the Previous field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *Links) GetPreviousOk() (*string, bool) {
-	if o == nil || o.Previous == nil {
+	if o == nil || IsNil(o.Previous) {
 		return nil, false
 	}
 	return o.Previous, true
@@ -117,7 +124,7 @@ func (o *Links) GetPreviousOk() (*string, bool) {
 
 // HasPrevious returns a boolean if a field has been set.
 func (o *Links) HasPrevious() bool {
-	if o != nil && o.Previous != nil {
+	if o != nil && !IsNil(o.Previous) {
 		return true
 	}
 
@@ -131,7 +138,7 @@ func (o *Links) SetPrevious(v string) {
 
 // GetNext returns the Next field value if set, zero value otherwise.
 func (o *Links) GetNext() string {
-	if o == nil || o.Next == nil {
+	if o == nil || IsNil(o.Next) {
 		var ret string
 		return ret
 	}
@@ -141,7 +148,7 @@ func (o *Links) GetNext() string {
 // GetNextOk returns a tuple with the Next field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *Links) GetNextOk() (*string, bool) {
-	if o == nil || o.Next == nil {
+	if o == nil || IsNil(o.Next) {
 		return nil, false
 	}
 	return o.Next, true
@@ -149,7 +156,7 @@ func (o *Links) GetNextOk() (*string, bool) {
 
 // HasNext returns a boolean if a field has been set.
 func (o *Links) HasNext() bool {
-	if o != nil && o.Next != nil {
+	if o != nil && !IsNil(o.Next) {
 		return true
 	}
 
@@ -174,7 +181,7 @@ func (o *Links) GetLast() string {
 // GetLastOk returns a tuple with the Last field value
 // and a boolean to check if the value has been set.
 func (o *Links) GetLastOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Last, true
@@ -186,23 +193,64 @@ func (o *Links) SetLast(v string) {
 }
 
 func (o Links) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["self"] = o.Self
-	}
-	if true {
-		toSerialize["first"] = o.First
-	}
-	if o.Previous != nil {
-		toSerialize["previous"] = o.Previous
-	}
-	if o.Next != nil {
-		toSerialize["next"] = o.Next
-	}
-	if true {
-		toSerialize["last"] = o.Last
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o Links) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["self"] = o.Self
+	toSerialize["first"] = o.First
+	if !IsNil(o.Previous) {
+		toSerialize["previous"] = o.Previous
+	}
+	if !IsNil(o.Next) {
+		toSerialize["next"] = o.Next
+	}
+	toSerialize["last"] = o.Last
+	return toSerialize, nil
+}
+
+func (o *Links) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"self",
+		"first",
+		"last",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varLinks := _Links{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varLinks)
+
+	if err != nil {
+		return err
+	}
+
+	*o = Links(varLinks)
+
+	return err
 }
 
 type NullableLinks struct {

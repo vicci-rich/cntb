@@ -47,15 +47,15 @@ var roleUpdateCmd = &cobra.Command{
 					// add empty array to resources list if it is not given
 					if permission.Resources == nil {
 						resources := make([]int64, 0)
-						permissionsRequest[index].Resources = &resources
+						permissionsRequest[index].Resources = resources
 					}
 				}
 
-				roleUpdateRequest.Permissions = &permissionsRequest
+				roleUpdateRequest.Permissions = permissionsRequest
 			} else if updateAdmin {
 				// make permissions empty array if admin is set
 				updatedAdmin := make([]userManagementClient.PermissionRequest, 0)
-				roleUpdateRequest.Permissions = &updatedAdmin
+				roleUpdateRequest.Permissions = updatedAdmin
 			}
 		default:
 			// from file / stdin
@@ -68,7 +68,7 @@ var roleUpdateCmd = &cobra.Command{
 			json.NewDecoder(strings.NewReader(string(content))).Decode(&roleUpdateRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().RolesApi.
+		resp, httpResp, err := client.ApiClient().RolesAPI.
 			UpdateRole(context.Background(), updateRoleId).XRequestId(uuid.NewV4().String()).
 			UpdateRoleRequest(roleUpdateRequest).Execute()
 

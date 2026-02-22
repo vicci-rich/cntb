@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the RoleResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &RoleResponse{}
 
 // RoleResponse struct for RoleResponse
 type RoleResponse struct {
@@ -31,8 +36,10 @@ type RoleResponse struct {
 	AccessAllResources bool `json:"accessAllResources"`
 	// Role type can be either `default` or `custom`. The `default` roles cannot be modified or deleted.
 	Type string `json:"type"`
-	Permissions *[]PermissionResponse `json:"permissions,omitempty"`
+	Permissions []PermissionResponse `json:"permissions,omitempty"`
 }
+
+type _RoleResponse RoleResponse
 
 // NewRoleResponse instantiates a new RoleResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -71,7 +78,7 @@ func (o *RoleResponse) GetRoleId() int64 {
 // GetRoleIdOk returns a tuple with the RoleId field value
 // and a boolean to check if the value has been set.
 func (o *RoleResponse) GetRoleIdOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.RoleId, true
@@ -95,7 +102,7 @@ func (o *RoleResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *RoleResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -119,7 +126,7 @@ func (o *RoleResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *RoleResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -143,7 +150,7 @@ func (o *RoleResponse) GetName() string {
 // GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *RoleResponse) GetNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Name, true
@@ -167,7 +174,7 @@ func (o *RoleResponse) GetAdmin() bool {
 // GetAdminOk returns a tuple with the Admin field value
 // and a boolean to check if the value has been set.
 func (o *RoleResponse) GetAdminOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Admin, true
@@ -191,7 +198,7 @@ func (o *RoleResponse) GetAccessAllResources() bool {
 // GetAccessAllResourcesOk returns a tuple with the AccessAllResources field value
 // and a boolean to check if the value has been set.
 func (o *RoleResponse) GetAccessAllResourcesOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.AccessAllResources, true
@@ -215,7 +222,7 @@ func (o *RoleResponse) GetType() string {
 // GetTypeOk returns a tuple with the Type field value
 // and a boolean to check if the value has been set.
 func (o *RoleResponse) GetTypeOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Type, true
@@ -228,17 +235,17 @@ func (o *RoleResponse) SetType(v string) {
 
 // GetPermissions returns the Permissions field value if set, zero value otherwise.
 func (o *RoleResponse) GetPermissions() []PermissionResponse {
-	if o == nil || o.Permissions == nil {
+	if o == nil || IsNil(o.Permissions) {
 		var ret []PermissionResponse
 		return ret
 	}
-	return *o.Permissions
+	return o.Permissions
 }
 
 // GetPermissionsOk returns a tuple with the Permissions field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *RoleResponse) GetPermissionsOk() (*[]PermissionResponse, bool) {
-	if o == nil || o.Permissions == nil {
+func (o *RoleResponse) GetPermissionsOk() ([]PermissionResponse, bool) {
+	if o == nil || IsNil(o.Permissions) {
 		return nil, false
 	}
 	return o.Permissions, true
@@ -246,7 +253,7 @@ func (o *RoleResponse) GetPermissionsOk() (*[]PermissionResponse, bool) {
 
 // HasPermissions returns a boolean if a field has been set.
 func (o *RoleResponse) HasPermissions() bool {
-	if o != nil && o.Permissions != nil {
+	if o != nil && !IsNil(o.Permissions) {
 		return true
 	}
 
@@ -255,36 +262,73 @@ func (o *RoleResponse) HasPermissions() bool {
 
 // SetPermissions gets a reference to the given []PermissionResponse and assigns it to the Permissions field.
 func (o *RoleResponse) SetPermissions(v []PermissionResponse) {
-	o.Permissions = &v
+	o.Permissions = v
 }
 
 func (o RoleResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["roleId"] = o.RoleId
-	}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["name"] = o.Name
-	}
-	if true {
-		toSerialize["admin"] = o.Admin
-	}
-	if true {
-		toSerialize["accessAllResources"] = o.AccessAllResources
-	}
-	if true {
-		toSerialize["type"] = o.Type
-	}
-	if o.Permissions != nil {
-		toSerialize["permissions"] = o.Permissions
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o RoleResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["roleId"] = o.RoleId
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["name"] = o.Name
+	toSerialize["admin"] = o.Admin
+	toSerialize["accessAllResources"] = o.AccessAllResources
+	toSerialize["type"] = o.Type
+	if !IsNil(o.Permissions) {
+		toSerialize["permissions"] = o.Permissions
+	}
+	return toSerialize, nil
+}
+
+func (o *RoleResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"roleId",
+		"tenantId",
+		"customerId",
+		"name",
+		"admin",
+		"accessAllResources",
+		"type",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varRoleResponse := _RoleResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varRoleResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RoleResponse(varRoleResponse)
+
+	return err
 }
 
 type NullableRoleResponse struct {

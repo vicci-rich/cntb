@@ -35,7 +35,7 @@ var instanceReinstallCmd = &cobra.Command{
 				instanceReinstallRequest.ImageId = reinstallInstanceImageId
 			}
 			if reinstallInstanceSshKeys != nil {
-				instanceReinstallRequest.SshKeys = &reinstallInstanceSshKeys
+				instanceReinstallRequest.SshKeys = reinstallInstanceSshKeys
 			}
 			if reinstallInstanceRootPassword != 0 {
 				instanceReinstallRequest.RootPassword = &reinstallInstanceRootPassword
@@ -59,7 +59,7 @@ var instanceReinstallCmd = &cobra.Command{
 				Decode(&instanceReinstallRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().InstancesApi.
+		resp, httpResp, err := client.ApiClient().InstancesAPI.
 			ReinstallInstance(context.Background(), reinstallInstanceId).
 			XRequestId(uuid.NewV4().String()).
 			ReinstallInstanceRequest(instanceReinstallRequest).Execute()

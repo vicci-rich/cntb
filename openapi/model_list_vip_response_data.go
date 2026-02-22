@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the ListVipResponseData type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ListVipResponseData{}
 
 // ListVipResponseData struct for ListVipResponseData
 type ListVipResponseData struct {
@@ -41,6 +46,8 @@ type ListVipResponseData struct {
 	Type *string `json:"type,omitempty"`
 	V4 *IpV4 `json:"v4,omitempty"`
 }
+
+type _ListVipResponseData ListVipResponseData
 
 // NewListVipResponseData instantiates a new ListVipResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -81,7 +88,7 @@ func (o *ListVipResponseData) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *ListVipResponseData) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -105,7 +112,7 @@ func (o *ListVipResponseData) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *ListVipResponseData) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -129,7 +136,7 @@ func (o *ListVipResponseData) GetVipId() string {
 // GetVipIdOk returns a tuple with the VipId field value
 // and a boolean to check if the value has been set.
 func (o *ListVipResponseData) GetVipIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.VipId, true
@@ -153,7 +160,7 @@ func (o *ListVipResponseData) GetDataCenter() string {
 // GetDataCenterOk returns a tuple with the DataCenter field value
 // and a boolean to check if the value has been set.
 func (o *ListVipResponseData) GetDataCenterOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.DataCenter, true
@@ -177,7 +184,7 @@ func (o *ListVipResponseData) GetRegion() string {
 // GetRegionOk returns a tuple with the Region field value
 // and a boolean to check if the value has been set.
 func (o *ListVipResponseData) GetRegionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Region, true
@@ -201,7 +208,7 @@ func (o *ListVipResponseData) GetResourceId() string {
 // GetResourceIdOk returns a tuple with the ResourceId field value
 // and a boolean to check if the value has been set.
 func (o *ListVipResponseData) GetResourceIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ResourceId, true
@@ -214,7 +221,7 @@ func (o *ListVipResponseData) SetResourceId(v string) {
 
 // GetResourceType returns the ResourceType field value if set, zero value otherwise.
 func (o *ListVipResponseData) GetResourceType() string {
-	if o == nil || o.ResourceType == nil {
+	if o == nil || IsNil(o.ResourceType) {
 		var ret string
 		return ret
 	}
@@ -224,7 +231,7 @@ func (o *ListVipResponseData) GetResourceType() string {
 // GetResourceTypeOk returns a tuple with the ResourceType field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ListVipResponseData) GetResourceTypeOk() (*string, bool) {
-	if o == nil || o.ResourceType == nil {
+	if o == nil || IsNil(o.ResourceType) {
 		return nil, false
 	}
 	return o.ResourceType, true
@@ -232,7 +239,7 @@ func (o *ListVipResponseData) GetResourceTypeOk() (*string, bool) {
 
 // HasResourceType returns a boolean if a field has been set.
 func (o *ListVipResponseData) HasResourceType() bool {
-	if o != nil && o.ResourceType != nil {
+	if o != nil && !IsNil(o.ResourceType) {
 		return true
 	}
 
@@ -257,7 +264,7 @@ func (o *ListVipResponseData) GetResourceName() string {
 // GetResourceNameOk returns a tuple with the ResourceName field value
 // and a boolean to check if the value has been set.
 func (o *ListVipResponseData) GetResourceNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ResourceName, true
@@ -281,7 +288,7 @@ func (o *ListVipResponseData) GetResourceDisplayName() string {
 // GetResourceDisplayNameOk returns a tuple with the ResourceDisplayName field value
 // and a boolean to check if the value has been set.
 func (o *ListVipResponseData) GetResourceDisplayNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ResourceDisplayName, true
@@ -305,7 +312,7 @@ func (o *ListVipResponseData) GetIpVersion() string {
 // GetIpVersionOk returns a tuple with the IpVersion field value
 // and a boolean to check if the value has been set.
 func (o *ListVipResponseData) GetIpVersionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.IpVersion, true
@@ -318,7 +325,7 @@ func (o *ListVipResponseData) SetIpVersion(v string) {
 
 // GetType returns the Type field value if set, zero value otherwise.
 func (o *ListVipResponseData) GetType() string {
-	if o == nil || o.Type == nil {
+	if o == nil || IsNil(o.Type) {
 		var ret string
 		return ret
 	}
@@ -328,7 +335,7 @@ func (o *ListVipResponseData) GetType() string {
 // GetTypeOk returns a tuple with the Type field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ListVipResponseData) GetTypeOk() (*string, bool) {
-	if o == nil || o.Type == nil {
+	if o == nil || IsNil(o.Type) {
 		return nil, false
 	}
 	return o.Type, true
@@ -336,7 +343,7 @@ func (o *ListVipResponseData) GetTypeOk() (*string, bool) {
 
 // HasType returns a boolean if a field has been set.
 func (o *ListVipResponseData) HasType() bool {
-	if o != nil && o.Type != nil {
+	if o != nil && !IsNil(o.Type) {
 		return true
 	}
 
@@ -350,7 +357,7 @@ func (o *ListVipResponseData) SetType(v string) {
 
 // GetV4 returns the V4 field value if set, zero value otherwise.
 func (o *ListVipResponseData) GetV4() IpV4 {
-	if o == nil || o.V4 == nil {
+	if o == nil || IsNil(o.V4) {
 		var ret IpV4
 		return ret
 	}
@@ -360,7 +367,7 @@ func (o *ListVipResponseData) GetV4() IpV4 {
 // GetV4Ok returns a tuple with the V4 field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ListVipResponseData) GetV4Ok() (*IpV4, bool) {
-	if o == nil || o.V4 == nil {
+	if o == nil || IsNil(o.V4) {
 		return nil, false
 	}
 	return o.V4, true
@@ -368,7 +375,7 @@ func (o *ListVipResponseData) GetV4Ok() (*IpV4, bool) {
 
 // HasV4 returns a boolean if a field has been set.
 func (o *ListVipResponseData) HasV4() bool {
-	if o != nil && o.V4 != nil {
+	if o != nil && !IsNil(o.V4) {
 		return true
 	}
 
@@ -381,44 +388,79 @@ func (o *ListVipResponseData) SetV4(v IpV4) {
 }
 
 func (o ListVipResponseData) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["vipId"] = o.VipId
-	}
-	if true {
-		toSerialize["dataCenter"] = o.DataCenter
-	}
-	if true {
-		toSerialize["region"] = o.Region
-	}
-	if true {
-		toSerialize["resourceId"] = o.ResourceId
-	}
-	if o.ResourceType != nil {
-		toSerialize["resourceType"] = o.ResourceType
-	}
-	if true {
-		toSerialize["resourceName"] = o.ResourceName
-	}
-	if true {
-		toSerialize["resourceDisplayName"] = o.ResourceDisplayName
-	}
-	if true {
-		toSerialize["ipVersion"] = o.IpVersion
-	}
-	if o.Type != nil {
-		toSerialize["type"] = o.Type
-	}
-	if o.V4 != nil {
-		toSerialize["v4"] = o.V4
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o ListVipResponseData) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["vipId"] = o.VipId
+	toSerialize["dataCenter"] = o.DataCenter
+	toSerialize["region"] = o.Region
+	toSerialize["resourceId"] = o.ResourceId
+	if !IsNil(o.ResourceType) {
+		toSerialize["resourceType"] = o.ResourceType
+	}
+	toSerialize["resourceName"] = o.ResourceName
+	toSerialize["resourceDisplayName"] = o.ResourceDisplayName
+	toSerialize["ipVersion"] = o.IpVersion
+	if !IsNil(o.Type) {
+		toSerialize["type"] = o.Type
+	}
+	if !IsNil(o.V4) {
+		toSerialize["v4"] = o.V4
+	}
+	return toSerialize, nil
+}
+
+func (o *ListVipResponseData) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"vipId",
+		"dataCenter",
+		"region",
+		"resourceId",
+		"resourceName",
+		"resourceDisplayName",
+		"ipVersion",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varListVipResponseData := _ListVipResponseData{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varListVipResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListVipResponseData(varListVipResponseData)
+
+	return err
 }
 
 type NullableListVipResponseData struct {

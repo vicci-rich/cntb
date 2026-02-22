@@ -13,25 +13,21 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// InstancesApiService InstancesApi service
-type InstancesApiService service
+// InstancesAPIService InstancesAPI service
+type InstancesAPIService service
 
 type ApiCancelInstanceRequest struct {
-	ctx _context.Context
-	ApiService *InstancesApiService
+	ctx context.Context
+	ApiService *InstancesAPIService
 	xRequestId *string
 	instanceId int64
 	cancelInstanceRequest *CancelInstanceRequest
@@ -43,17 +39,19 @@ func (r ApiCancelInstanceRequest) XRequestId(xRequestId string) ApiCancelInstanc
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCancelInstanceRequest) CancelInstanceRequest(cancelInstanceRequest CancelInstanceRequest) ApiCancelInstanceRequest {
 	r.cancelInstanceRequest = &cancelInstanceRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCancelInstanceRequest) XTraceId(xTraceId string) ApiCancelInstanceRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCancelInstanceRequest) Execute() (CancelInstanceResponse, *_nethttp.Response, error) {
+func (r ApiCancelInstanceRequest) Execute() (*CancelInstanceResponse, *http.Response, error) {
 	return r.ApiService.CancelInstanceExecute(r)
 }
 
@@ -62,11 +60,11 @@ CancelInstance Cancel specific instance by id
 
 Your are free to cancel a previously created instance at any time.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the instance
  @return ApiCancelInstanceRequest
 */
-func (a *InstancesApiService) CancelInstance(ctx _context.Context, instanceId int64) ApiCancelInstanceRequest {
+func (a *InstancesAPIService) CancelInstance(ctx context.Context, instanceId int64) ApiCancelInstanceRequest {
 	return ApiCancelInstanceRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -76,27 +74,25 @@ func (a *InstancesApiService) CancelInstance(ctx _context.Context, instanceId in
 
 // Execute executes the request
 //  @return CancelInstanceResponse
-func (a *InstancesApiService) CancelInstanceExecute(r ApiCancelInstanceRequest) (CancelInstanceResponse, *_nethttp.Response, error) {
+func (a *InstancesAPIService) CancelInstanceExecute(r ApiCancelInstanceRequest) (*CancelInstanceResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  CancelInstanceResponse
+		formFiles            []formFile
+		localVarReturnValue  *CancelInstanceResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstancesApiService.CancelInstance")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstancesAPIService.CancelInstance")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}/cancel"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -121,13 +117,13 @@ func (a *InstancesApiService) CancelInstanceExecute(r ApiCancelInstanceRequest) 
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.cancelInstanceRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -137,15 +133,15 @@ func (a *InstancesApiService) CancelInstanceExecute(r ApiCancelInstanceRequest) 
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -154,7 +150,7 @@ func (a *InstancesApiService) CancelInstanceExecute(r ApiCancelInstanceRequest) 
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -165,8 +161,8 @@ func (a *InstancesApiService) CancelInstanceExecute(r ApiCancelInstanceRequest) 
 }
 
 type ApiCreateInstanceRequest struct {
-	ctx _context.Context
-	ApiService *InstancesApiService
+	ctx context.Context
+	ApiService *InstancesAPIService
 	xRequestId *string
 	createInstanceRequest *CreateInstanceRequest
 	xTraceId *string
@@ -177,17 +173,19 @@ func (r ApiCreateInstanceRequest) XRequestId(xRequestId string) ApiCreateInstanc
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCreateInstanceRequest) CreateInstanceRequest(createInstanceRequest CreateInstanceRequest) ApiCreateInstanceRequest {
 	r.createInstanceRequest = &createInstanceRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCreateInstanceRequest) XTraceId(xTraceId string) ApiCreateInstanceRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCreateInstanceRequest) Execute() (CreateInstanceResponse, *_nethttp.Response, error) {
+func (r ApiCreateInstanceRequest) Execute() (*CreateInstanceResponse, *http.Response, error) {
 	return r.ApiService.CreateInstanceExecute(r)
 }
 
@@ -196,10 +194,10 @@ CreateInstance Create a new instance
 
 Create a new instance for your account with the provided parameters.         <table>           <tr><th>ProductId</th><th>Product</th><th>Disk Size</th></tr>           <tr><td>V91</td><td>VPS 10 NVMe</td><td>75 GB NVMe</td></tr>           <tr><td>V92</td><td>VPS 10 SSD</td><td>150 GB SSD</td></tr>          <tr><td>V93</td><td>VPS 10 Storage</td><td>300 GB SSD</td></tr>          <tr><td>V94</td><td>VPS 20 NVMe</td><td>100 GB NVMe</td></tr>           <tr><td>V95</td><td>VPS 20 SSD</td><td>200 GB SSD</td></tr>          <tr><td>V96</td><td>VPS 20 Storage</td><td>400 GB SSD</td></tr>           <tr><td>V97</td><td>VPS 30 NVMe</td><td>200 GB NVMe</td></tr>           <tr><td>V98</td><td>VPS 30 SSD</td><td>400 GB SSD</td></tr>          <tr><td>V99</td><td>VPS 30 Storage</td><td>1000 GB NVMe</td></tr>           <tr><td>V100</td><td>VPS 40 NVMe</td><td>250 GB NVMe</td></tr>           <tr><td>V101</td><td>VPS 40 SSD</td><td>500 GB SSD</td></tr>           <tr><td>V102</td><td>VPS 40 Storage</td><td>1200 GB NVMe</td></tr>           <tr><td>V103</td><td>VPS 50 NVMe</td><td>300 GB NVMe</td></tr>           <tr><td>V104</td><td>VPS 50 SSD</td><td>600 GB SSD</td></tr>           <tr><td>V105</td><td>VPS 50 Storage</td><td>1400 GB SSD</td></tr>           <tr><td>V106</td><td>VPS 60 NVMe</td><td>350 GB NVMe</td></tr>           <tr><td>V107</td><td>VPS 60 SSD</td><td>700 GB SSD</td></tr>           <tr><td>V8</td><td>VDS S</td><td>180 GB NVMe</td></tr>           <tr><td>V9</td><td>VDS M</td><td>240 GB NVMe</td></tr>           <tr><td>V10</td><td>VDS L</td><td>360 GB NVMe</td></tr>           <tr><td>V11</td><td>VDS XL</td><td>480 GB NVMe</td></tr>           <tr><td>V16</td><td>VDS XXL</td><td>720 GB NVMe</td></tr>           </table>
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiCreateInstanceRequest
 */
-func (a *InstancesApiService) CreateInstance(ctx _context.Context) ApiCreateInstanceRequest {
+func (a *InstancesAPIService) CreateInstance(ctx context.Context) ApiCreateInstanceRequest {
 	return ApiCreateInstanceRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -208,26 +206,24 @@ func (a *InstancesApiService) CreateInstance(ctx _context.Context) ApiCreateInst
 
 // Execute executes the request
 //  @return CreateInstanceResponse
-func (a *InstancesApiService) CreateInstanceExecute(r ApiCreateInstanceRequest) (CreateInstanceResponse, *_nethttp.Response, error) {
+func (a *InstancesAPIService) CreateInstanceExecute(r ApiCreateInstanceRequest) (*CreateInstanceResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  CreateInstanceResponse
+		formFiles            []formFile
+		localVarReturnValue  *CreateInstanceResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstancesApiService.CreateInstance")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstancesAPIService.CreateInstance")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -252,13 +248,13 @@ func (a *InstancesApiService) CreateInstanceExecute(r ApiCreateInstanceRequest) 
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.createInstanceRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -268,15 +264,15 @@ func (a *InstancesApiService) CreateInstanceExecute(r ApiCreateInstanceRequest) 
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -285,7 +281,7 @@ func (a *InstancesApiService) CreateInstanceExecute(r ApiCreateInstanceRequest) 
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -296,8 +292,8 @@ func (a *InstancesApiService) CreateInstanceExecute(r ApiCreateInstanceRequest) 
 }
 
 type ApiPatchInstanceRequest struct {
-	ctx _context.Context
-	ApiService *InstancesApiService
+	ctx context.Context
+	ApiService *InstancesAPIService
 	xRequestId *string
 	instanceId int64
 	patchInstanceRequest *PatchInstanceRequest
@@ -309,17 +305,19 @@ func (r ApiPatchInstanceRequest) XRequestId(xRequestId string) ApiPatchInstanceR
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiPatchInstanceRequest) PatchInstanceRequest(patchInstanceRequest PatchInstanceRequest) ApiPatchInstanceRequest {
 	r.patchInstanceRequest = &patchInstanceRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiPatchInstanceRequest) XTraceId(xTraceId string) ApiPatchInstanceRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiPatchInstanceRequest) Execute() (PatchInstanceResponse, *_nethttp.Response, error) {
+func (r ApiPatchInstanceRequest) Execute() (*PatchInstanceResponse, *http.Response, error) {
 	return r.ApiService.PatchInstanceExecute(r)
 }
 
@@ -328,11 +326,11 @@ PatchInstance Update specific instance
 
 Update specific instance by instanceId.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the instance
  @return ApiPatchInstanceRequest
 */
-func (a *InstancesApiService) PatchInstance(ctx _context.Context, instanceId int64) ApiPatchInstanceRequest {
+func (a *InstancesAPIService) PatchInstance(ctx context.Context, instanceId int64) ApiPatchInstanceRequest {
 	return ApiPatchInstanceRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -342,27 +340,25 @@ func (a *InstancesApiService) PatchInstance(ctx _context.Context, instanceId int
 
 // Execute executes the request
 //  @return PatchInstanceResponse
-func (a *InstancesApiService) PatchInstanceExecute(r ApiPatchInstanceRequest) (PatchInstanceResponse, *_nethttp.Response, error) {
+func (a *InstancesAPIService) PatchInstanceExecute(r ApiPatchInstanceRequest) (*PatchInstanceResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPatch
+		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  PatchInstanceResponse
+		formFiles            []formFile
+		localVarReturnValue  *PatchInstanceResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstancesApiService.PatchInstance")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstancesAPIService.PatchInstance")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -387,13 +383,13 @@ func (a *InstancesApiService) PatchInstanceExecute(r ApiPatchInstanceRequest) (P
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.patchInstanceRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -403,15 +399,15 @@ func (a *InstancesApiService) PatchInstanceExecute(r ApiPatchInstanceRequest) (P
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -420,7 +416,7 @@ func (a *InstancesApiService) PatchInstanceExecute(r ApiPatchInstanceRequest) (P
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -431,8 +427,8 @@ func (a *InstancesApiService) PatchInstanceExecute(r ApiPatchInstanceRequest) (P
 }
 
 type ApiReinstallInstanceRequest struct {
-	ctx _context.Context
-	ApiService *InstancesApiService
+	ctx context.Context
+	ApiService *InstancesAPIService
 	xRequestId *string
 	instanceId int64
 	reinstallInstanceRequest *ReinstallInstanceRequest
@@ -444,17 +440,19 @@ func (r ApiReinstallInstanceRequest) XRequestId(xRequestId string) ApiReinstallI
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiReinstallInstanceRequest) ReinstallInstanceRequest(reinstallInstanceRequest ReinstallInstanceRequest) ApiReinstallInstanceRequest {
 	r.reinstallInstanceRequest = &reinstallInstanceRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiReinstallInstanceRequest) XTraceId(xTraceId string) ApiReinstallInstanceRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiReinstallInstanceRequest) Execute() (ReinstallInstanceResponse, *_nethttp.Response, error) {
+func (r ApiReinstallInstanceRequest) Execute() (*ReinstallInstanceResponse, *http.Response, error) {
 	return r.ApiService.ReinstallInstanceExecute(r)
 }
 
@@ -463,11 +461,11 @@ ReinstallInstance Reinstall specific instance
 
 You can reinstall a specific instance with a new image and optionally add ssh keys, a root password or cloud-init.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the instance
  @return ApiReinstallInstanceRequest
 */
-func (a *InstancesApiService) ReinstallInstance(ctx _context.Context, instanceId int64) ApiReinstallInstanceRequest {
+func (a *InstancesAPIService) ReinstallInstance(ctx context.Context, instanceId int64) ApiReinstallInstanceRequest {
 	return ApiReinstallInstanceRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -477,27 +475,25 @@ func (a *InstancesApiService) ReinstallInstance(ctx _context.Context, instanceId
 
 // Execute executes the request
 //  @return ReinstallInstanceResponse
-func (a *InstancesApiService) ReinstallInstanceExecute(r ApiReinstallInstanceRequest) (ReinstallInstanceResponse, *_nethttp.Response, error) {
+func (a *InstancesAPIService) ReinstallInstanceExecute(r ApiReinstallInstanceRequest) (*ReinstallInstanceResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPut
+		localVarHTTPMethod   = http.MethodPut
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ReinstallInstanceResponse
+		formFiles            []formFile
+		localVarReturnValue  *ReinstallInstanceResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstancesApiService.ReinstallInstance")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstancesAPIService.ReinstallInstance")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -522,13 +518,13 @@ func (a *InstancesApiService) ReinstallInstanceExecute(r ApiReinstallInstanceReq
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.reinstallInstanceRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -538,15 +534,15 @@ func (a *InstancesApiService) ReinstallInstanceExecute(r ApiReinstallInstanceReq
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -555,7 +551,7 @@ func (a *InstancesApiService) ReinstallInstanceExecute(r ApiReinstallInstanceReq
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -566,8 +562,8 @@ func (a *InstancesApiService) ReinstallInstanceExecute(r ApiReinstallInstanceReq
 }
 
 type ApiRetrieveInstanceRequest struct {
-	ctx _context.Context
-	ApiService *InstancesApiService
+	ctx context.Context
+	ApiService *InstancesAPIService
 	xRequestId *string
 	instanceId int64
 	xTraceId *string
@@ -578,13 +574,14 @@ func (r ApiRetrieveInstanceRequest) XRequestId(xRequestId string) ApiRetrieveIns
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveInstanceRequest) XTraceId(xTraceId string) ApiRetrieveInstanceRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveInstanceRequest) Execute() (FindInstanceResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveInstanceRequest) Execute() (*FindInstanceResponse, *http.Response, error) {
 	return r.ApiService.RetrieveInstanceExecute(r)
 }
 
@@ -593,11 +590,11 @@ RetrieveInstance Get specific instance by id
 
 Get attributes values to a specific instance on your account.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the instance
  @return ApiRetrieveInstanceRequest
 */
-func (a *InstancesApiService) RetrieveInstance(ctx _context.Context, instanceId int64) ApiRetrieveInstanceRequest {
+func (a *InstancesAPIService) RetrieveInstance(ctx context.Context, instanceId int64) ApiRetrieveInstanceRequest {
 	return ApiRetrieveInstanceRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -607,27 +604,25 @@ func (a *InstancesApiService) RetrieveInstance(ctx _context.Context, instanceId 
 
 // Execute executes the request
 //  @return FindInstanceResponse
-func (a *InstancesApiService) RetrieveInstanceExecute(r ApiRetrieveInstanceRequest) (FindInstanceResponse, *_nethttp.Response, error) {
+func (a *InstancesAPIService) RetrieveInstanceExecute(r ApiRetrieveInstanceRequest) (*FindInstanceResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  FindInstanceResponse
+		formFiles            []formFile
+		localVarReturnValue  *FindInstanceResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstancesApiService.RetrieveInstance")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstancesAPIService.RetrieveInstance")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -649,11 +644,11 @@ func (a *InstancesApiService) RetrieveInstanceExecute(r ApiRetrieveInstanceReque
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -663,15 +658,15 @@ func (a *InstancesApiService) RetrieveInstanceExecute(r ApiRetrieveInstanceReque
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -680,7 +675,7 @@ func (a *InstancesApiService) RetrieveInstanceExecute(r ApiRetrieveInstanceReque
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -691,8 +686,8 @@ func (a *InstancesApiService) RetrieveInstanceExecute(r ApiRetrieveInstanceReque
 }
 
 type ApiRetrieveInstancesListRequest struct {
-	ctx _context.Context
-	ApiService *InstancesApiService
+	ctx context.Context
+	ApiService *InstancesAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -719,99 +714,117 @@ func (r ApiRetrieveInstancesListRequest) XRequestId(xRequestId string) ApiRetrie
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveInstancesListRequest) XTraceId(xTraceId string) ApiRetrieveInstancesListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveInstancesListRequest) Page(page int64) ApiRetrieveInstancesListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveInstancesListRequest) Size(size int64) ApiRetrieveInstancesListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveInstancesListRequest) OrderBy(orderBy []string) ApiRetrieveInstancesListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // The name of the instance
 func (r ApiRetrieveInstancesListRequest) Name(name string) ApiRetrieveInstancesListRequest {
 	r.name = &name
 	return r
 }
+
 // The display name of the instance
 func (r ApiRetrieveInstancesListRequest) DisplayName(displayName string) ApiRetrieveInstancesListRequest {
 	r.displayName = &displayName
 	return r
 }
+
 // The data center of the instance
 func (r ApiRetrieveInstancesListRequest) DataCenter(dataCenter string) ApiRetrieveInstancesListRequest {
 	r.dataCenter = &dataCenter
 	return r
 }
+
 // The Region of the instance
 func (r ApiRetrieveInstancesListRequest) Region(region string) ApiRetrieveInstancesListRequest {
 	r.region = &region
 	return r
 }
+
 // The identifier of the instance (deprecated)
 // Deprecated
 func (r ApiRetrieveInstancesListRequest) InstanceId(instanceId int64) ApiRetrieveInstancesListRequest {
 	r.instanceId = &instanceId
 	return r
 }
+
 // Comma separated instances identifiers
 func (r ApiRetrieveInstancesListRequest) InstanceIds(instanceIds string) ApiRetrieveInstancesListRequest {
 	r.instanceIds = &instanceIds
 	return r
 }
+
 // The status of the instance
 func (r ApiRetrieveInstancesListRequest) Status(status string) ApiRetrieveInstancesListRequest {
 	r.status = &status
 	return r
 }
+
 // Identifiers of the instance products
 func (r ApiRetrieveInstancesListRequest) ProductIds(productIds string) ApiRetrieveInstancesListRequest {
 	r.productIds = &productIds
 	return r
 }
+
 // Identifiers of Addons the instances have
 func (r ApiRetrieveInstancesListRequest) AddOnIds(addOnIds string) ApiRetrieveInstancesListRequest {
 	r.addOnIds = &addOnIds
 	return r
 }
+
 // Comma separated instance&#39;s category depending on Product Id
 func (r ApiRetrieveInstancesListRequest) ProductTypes(productTypes string) ApiRetrieveInstancesListRequest {
 	r.productTypes = &productTypes
 	return r
 }
+
 // Filter instances that have an ip config
 func (r ApiRetrieveInstancesListRequest) IpConfig(ipConfig bool) ApiRetrieveInstancesListRequest {
 	r.ipConfig = &ipConfig
 	return r
 }
+
 // Full text search when listing the instances. Can be searched by &#x60;name&#x60;, &#x60;displayName&#x60;, &#x60;ipAddress&#x60;
 func (r ApiRetrieveInstancesListRequest) Search(search string) ApiRetrieveInstancesListRequest {
 	r.search = &search
 	return r
 }
+
 // Filter by customer ID
 func (r ApiRetrieveInstancesListRequest) CustomerId(customerId string) ApiRetrieveInstancesListRequest {
 	r.customerId = &customerId
 	return r
 }
+
 // Filter by tenant ID
 func (r ApiRetrieveInstancesListRequest) TenantId(tenantId string) ApiRetrieveInstancesListRequest {
 	r.tenantId = &tenantId
 	return r
 }
 
-func (r ApiRetrieveInstancesListRequest) Execute() (ListInstancesResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveInstancesListRequest) Execute() (*ListInstancesResponse, *http.Response, error) {
 	return r.ApiService.RetrieveInstancesListExecute(r)
 }
 
@@ -820,10 +833,10 @@ RetrieveInstancesList List instances
 
 List and filter all instances in your account
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveInstancesListRequest
 */
-func (a *InstancesApiService) RetrieveInstancesList(ctx _context.Context) ApiRetrieveInstancesListRequest {
+func (a *InstancesAPIService) RetrieveInstancesList(ctx context.Context) ApiRetrieveInstancesListRequest {
 	return ApiRetrieveInstancesListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -832,88 +845,86 @@ func (a *InstancesApiService) RetrieveInstancesList(ctx _context.Context) ApiRet
 
 // Execute executes the request
 //  @return ListInstancesResponse
-func (a *InstancesApiService) RetrieveInstancesListExecute(r ApiRetrieveInstancesListRequest) (ListInstancesResponse, *_nethttp.Response, error) {
+func (a *InstancesAPIService) RetrieveInstancesListExecute(r ApiRetrieveInstancesListRequest) (*ListInstancesResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListInstancesResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListInstancesResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstancesApiService.RetrieveInstancesList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstancesAPIService.RetrieveInstancesList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.name != nil {
-		localVarQueryParams.Add("name", parameterToString(*r.name, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "name", r.name, "form", "")
 	}
 	if r.displayName != nil {
-		localVarQueryParams.Add("displayName", parameterToString(*r.displayName, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "displayName", r.displayName, "form", "")
 	}
 	if r.dataCenter != nil {
-		localVarQueryParams.Add("dataCenter", parameterToString(*r.dataCenter, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "dataCenter", r.dataCenter, "form", "")
 	}
 	if r.region != nil {
-		localVarQueryParams.Add("region", parameterToString(*r.region, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "region", r.region, "form", "")
 	}
 	if r.instanceId != nil {
-		localVarQueryParams.Add("instanceId", parameterToString(*r.instanceId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "instanceId", r.instanceId, "form", "")
 	}
 	if r.instanceIds != nil {
-		localVarQueryParams.Add("instanceIds", parameterToString(*r.instanceIds, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "instanceIds", r.instanceIds, "form", "")
 	}
 	if r.status != nil {
-		localVarQueryParams.Add("status", parameterToString(*r.status, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "status", r.status, "form", "")
 	}
 	if r.productIds != nil {
-		localVarQueryParams.Add("productIds", parameterToString(*r.productIds, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "productIds", r.productIds, "form", "")
 	}
 	if r.addOnIds != nil {
-		localVarQueryParams.Add("addOnIds", parameterToString(*r.addOnIds, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "addOnIds", r.addOnIds, "form", "")
 	}
 	if r.productTypes != nil {
-		localVarQueryParams.Add("productTypes", parameterToString(*r.productTypes, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "productTypes", r.productTypes, "form", "")
 	}
 	if r.ipConfig != nil {
-		localVarQueryParams.Add("ipConfig", parameterToString(*r.ipConfig, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "ipConfig", r.ipConfig, "form", "")
 	}
 	if r.search != nil {
-		localVarQueryParams.Add("search", parameterToString(*r.search, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "search", r.search, "form", "")
 	}
 	if r.customerId != nil {
-		localVarQueryParams.Add("customerId", parameterToString(*r.customerId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "customerId", r.customerId, "form", "")
 	}
 	if r.tenantId != nil {
-		localVarQueryParams.Add("tenantId", parameterToString(*r.tenantId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "tenantId", r.tenantId, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -932,11 +943,11 @@ func (a *InstancesApiService) RetrieveInstancesListExecute(r ApiRetrieveInstance
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -946,15 +957,15 @@ func (a *InstancesApiService) RetrieveInstancesListExecute(r ApiRetrieveInstance
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -963,7 +974,7 @@ func (a *InstancesApiService) RetrieveInstancesListExecute(r ApiRetrieveInstance
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -974,8 +985,8 @@ func (a *InstancesApiService) RetrieveInstancesListExecute(r ApiRetrieveInstance
 }
 
 type ApiUpgradeInstanceRequest struct {
-	ctx _context.Context
-	ApiService *InstancesApiService
+	ctx context.Context
+	ApiService *InstancesAPIService
 	xRequestId *string
 	instanceId int64
 	upgradeInstanceRequest *UpgradeInstanceRequest
@@ -987,17 +998,19 @@ func (r ApiUpgradeInstanceRequest) XRequestId(xRequestId string) ApiUpgradeInsta
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiUpgradeInstanceRequest) UpgradeInstanceRequest(upgradeInstanceRequest UpgradeInstanceRequest) ApiUpgradeInstanceRequest {
 	r.upgradeInstanceRequest = &upgradeInstanceRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiUpgradeInstanceRequest) XTraceId(xTraceId string) ApiUpgradeInstanceRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiUpgradeInstanceRequest) Execute() (PatchInstanceResponse, *_nethttp.Response, error) {
+func (r ApiUpgradeInstanceRequest) Execute() (*PatchInstanceResponse, *http.Response, error) {
 	return r.ApiService.UpgradeInstanceExecute(r)
 }
 
@@ -1006,11 +1019,11 @@ UpgradeInstance Upgrading instance capabilities
 
 In order to enhance your instance with additional features you can purchase add-ons.   Currently only firewalling and private network addon is allowed.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the instance
  @return ApiUpgradeInstanceRequest
 */
-func (a *InstancesApiService) UpgradeInstance(ctx _context.Context, instanceId int64) ApiUpgradeInstanceRequest {
+func (a *InstancesAPIService) UpgradeInstance(ctx context.Context, instanceId int64) ApiUpgradeInstanceRequest {
 	return ApiUpgradeInstanceRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -1020,27 +1033,25 @@ func (a *InstancesApiService) UpgradeInstance(ctx _context.Context, instanceId i
 
 // Execute executes the request
 //  @return PatchInstanceResponse
-func (a *InstancesApiService) UpgradeInstanceExecute(r ApiUpgradeInstanceRequest) (PatchInstanceResponse, *_nethttp.Response, error) {
+func (a *InstancesAPIService) UpgradeInstanceExecute(r ApiUpgradeInstanceRequest) (*PatchInstanceResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  PatchInstanceResponse
+		formFiles            []formFile
+		localVarReturnValue  *PatchInstanceResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstancesApiService.UpgradeInstance")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstancesAPIService.UpgradeInstance")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}/upgrade"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -1065,13 +1076,13 @@ func (a *InstancesApiService) UpgradeInstanceExecute(r ApiUpgradeInstanceRequest
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.upgradeInstanceRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -1081,15 +1092,15 @@ func (a *InstancesApiService) UpgradeInstanceExecute(r ApiUpgradeInstanceRequest
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1098,7 +1109,7 @@ func (a *InstancesApiService) UpgradeInstanceExecute(r ApiUpgradeInstanceRequest
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

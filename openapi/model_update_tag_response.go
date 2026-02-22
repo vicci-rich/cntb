@@ -13,13 +13,20 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the UpdateTagResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &UpdateTagResponse{}
 
 // UpdateTagResponse struct for UpdateTagResponse
 type UpdateTagResponse struct {
 	// Links for easy navigation.
 	Links SelfLinks `json:"_links"`
 }
+
+type _UpdateTagResponse UpdateTagResponse
 
 // NewUpdateTagResponse instantiates a new UpdateTagResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -52,7 +59,7 @@ func (o *UpdateTagResponse) GetLinks() SelfLinks {
 // GetLinksOk returns a tuple with the Links field value
 // and a boolean to check if the value has been set.
 func (o *UpdateTagResponse) GetLinksOk() (*SelfLinks, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Links, true
@@ -64,11 +71,54 @@ func (o *UpdateTagResponse) SetLinks(v SelfLinks) {
 }
 
 func (o UpdateTagResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["_links"] = o.Links
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o UpdateTagResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["_links"] = o.Links
+	return toSerialize, nil
+}
+
+func (o *UpdateTagResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"_links",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varUpdateTagResponse := _UpdateTagResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varUpdateTagResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateTagResponse(varUpdateTagResponse)
+
+	return err
 }
 
 type NullableUpdateTagResponse struct {

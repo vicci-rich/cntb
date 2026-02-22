@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the TagResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &TagResponse{}
 
 // TagResponse struct for TagResponse
 type TagResponse struct {
@@ -30,6 +35,8 @@ type TagResponse struct {
 	// The description of the Tag
 	Description string `json:"description"`
 }
+
+type _TagResponse TagResponse
 
 // NewTagResponse instantiates a new TagResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -67,7 +74,7 @@ func (o *TagResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *TagResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -91,7 +98,7 @@ func (o *TagResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *TagResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -115,7 +122,7 @@ func (o *TagResponse) GetTagId() int64 {
 // GetTagIdOk returns a tuple with the TagId field value
 // and a boolean to check if the value has been set.
 func (o *TagResponse) GetTagIdOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TagId, true
@@ -139,7 +146,7 @@ func (o *TagResponse) GetName() string {
 // GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *TagResponse) GetNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Name, true
@@ -163,7 +170,7 @@ func (o *TagResponse) GetColor() string {
 // GetColorOk returns a tuple with the Color field value
 // and a boolean to check if the value has been set.
 func (o *TagResponse) GetColorOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Color, true
@@ -187,7 +194,7 @@ func (o *TagResponse) GetDescription() string {
 // GetDescriptionOk returns a tuple with the Description field value
 // and a boolean to check if the value has been set.
 func (o *TagResponse) GetDescriptionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Description, true
@@ -199,26 +206,64 @@ func (o *TagResponse) SetDescription(v string) {
 }
 
 func (o TagResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["tagId"] = o.TagId
-	}
-	if true {
-		toSerialize["name"] = o.Name
-	}
-	if true {
-		toSerialize["color"] = o.Color
-	}
-	if true {
-		toSerialize["description"] = o.Description
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o TagResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["tagId"] = o.TagId
+	toSerialize["name"] = o.Name
+	toSerialize["color"] = o.Color
+	toSerialize["description"] = o.Description
+	return toSerialize, nil
+}
+
+func (o *TagResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"tagId",
+		"name",
+		"color",
+		"description",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varTagResponse := _TagResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varTagResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TagResponse(varTagResponse)
+
+	return err
 }
 
 type NullableTagResponse struct {

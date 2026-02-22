@@ -21,7 +21,7 @@ var usersGetCmd = &cobra.Command{
 	Long:  `Retrieves information about all the users of the customer`,
 	Run: func(cmd *cobra.Command, args []string) {
 		apiRetrieveUserListRequest := client.ApiClient().
-			UsersApi.RetrieveUserList(context.Background()).
+			UsersAPI.RetrieveUserList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).
 			Size(contaboCmd.Size).

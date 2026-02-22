@@ -15,19 +15,22 @@ import (
 	"encoding/json"
 )
 
+// checks if the CreateInstanceAddons type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CreateInstanceAddons{}
+
 // CreateInstanceAddons struct for CreateInstanceAddons
 type CreateInstanceAddons struct {
 	// Set this attribute if you want to upgrade your instance with the Private Networking addon.   Please provide an empty object for the time being as value. There will be more configuration possible   in the future.
-	PrivateNetworking *map[string]map[string]interface{} `json:"privateNetworking,omitempty"`
+	PrivateNetworking map[string]interface{} `json:"privateNetworking,omitempty"`
 	// Set this attribute if you want to upgrade your instance with the Additional IPs addon. Please provide an empty object for the time being as value. There will be more configuration possible in the future.
-	AdditionalIps *map[string]map[string]interface{} `json:"additionalIps,omitempty"`
+	AdditionalIps map[string]interface{} `json:"additionalIps,omitempty"`
 	// Set this attribute if you want to upgrade your instance with the Automated backup addon.     Please provide an empty object for the time being as value. There will be more configuration possible     in the future.
-	Backup *map[string]map[string]interface{} `json:"backup,omitempty"`
+	Backup map[string]interface{} `json:"backup,omitempty"`
 	// Set this attribute if you want to upgrade your instance with the Extra Storage addon.
 	ExtraStorage *ExtraStorageRequest `json:"extraStorage,omitempty"`
 	// Set this attribute if you want to upgrade your instance with the Custom Images addon.   Please provide an empty object for the time being as value. There will be more configuration possible   in the future.
-	CustomImage *map[string]map[string]interface{} `json:"customImage,omitempty"`
-	AddonsIds *[]AddOnRequest `json:"addonsIds,omitempty"`
+	CustomImage map[string]interface{} `json:"customImage,omitempty"`
+	AddonsIds []AddOnRequest `json:"addonsIds,omitempty"`
 }
 
 // NewCreateInstanceAddons instantiates a new CreateInstanceAddons object
@@ -48,104 +51,104 @@ func NewCreateInstanceAddonsWithDefaults() *CreateInstanceAddons {
 }
 
 // GetPrivateNetworking returns the PrivateNetworking field value if set, zero value otherwise.
-func (o *CreateInstanceAddons) GetPrivateNetworking() map[string]map[string]interface{} {
-	if o == nil || o.PrivateNetworking == nil {
-		var ret map[string]map[string]interface{}
+func (o *CreateInstanceAddons) GetPrivateNetworking() map[string]interface{} {
+	if o == nil || IsNil(o.PrivateNetworking) {
+		var ret map[string]interface{}
 		return ret
 	}
-	return *o.PrivateNetworking
+	return o.PrivateNetworking
 }
 
 // GetPrivateNetworkingOk returns a tuple with the PrivateNetworking field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *CreateInstanceAddons) GetPrivateNetworkingOk() (*map[string]map[string]interface{}, bool) {
-	if o == nil || o.PrivateNetworking == nil {
-		return nil, false
+func (o *CreateInstanceAddons) GetPrivateNetworkingOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.PrivateNetworking) {
+		return map[string]interface{}{}, false
 	}
 	return o.PrivateNetworking, true
 }
 
 // HasPrivateNetworking returns a boolean if a field has been set.
 func (o *CreateInstanceAddons) HasPrivateNetworking() bool {
-	if o != nil && o.PrivateNetworking != nil {
+	if o != nil && !IsNil(o.PrivateNetworking) {
 		return true
 	}
 
 	return false
 }
 
-// SetPrivateNetworking gets a reference to the given map[string]map[string]interface{} and assigns it to the PrivateNetworking field.
-func (o *CreateInstanceAddons) SetPrivateNetworking(v map[string]map[string]interface{}) {
-	o.PrivateNetworking = &v
+// SetPrivateNetworking gets a reference to the given map[string]interface{} and assigns it to the PrivateNetworking field.
+func (o *CreateInstanceAddons) SetPrivateNetworking(v map[string]interface{}) {
+	o.PrivateNetworking = v
 }
 
 // GetAdditionalIps returns the AdditionalIps field value if set, zero value otherwise.
-func (o *CreateInstanceAddons) GetAdditionalIps() map[string]map[string]interface{} {
-	if o == nil || o.AdditionalIps == nil {
-		var ret map[string]map[string]interface{}
+func (o *CreateInstanceAddons) GetAdditionalIps() map[string]interface{} {
+	if o == nil || IsNil(o.AdditionalIps) {
+		var ret map[string]interface{}
 		return ret
 	}
-	return *o.AdditionalIps
+	return o.AdditionalIps
 }
 
 // GetAdditionalIpsOk returns a tuple with the AdditionalIps field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *CreateInstanceAddons) GetAdditionalIpsOk() (*map[string]map[string]interface{}, bool) {
-	if o == nil || o.AdditionalIps == nil {
-		return nil, false
+func (o *CreateInstanceAddons) GetAdditionalIpsOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.AdditionalIps) {
+		return map[string]interface{}{}, false
 	}
 	return o.AdditionalIps, true
 }
 
 // HasAdditionalIps returns a boolean if a field has been set.
 func (o *CreateInstanceAddons) HasAdditionalIps() bool {
-	if o != nil && o.AdditionalIps != nil {
+	if o != nil && !IsNil(o.AdditionalIps) {
 		return true
 	}
 
 	return false
 }
 
-// SetAdditionalIps gets a reference to the given map[string]map[string]interface{} and assigns it to the AdditionalIps field.
-func (o *CreateInstanceAddons) SetAdditionalIps(v map[string]map[string]interface{}) {
-	o.AdditionalIps = &v
+// SetAdditionalIps gets a reference to the given map[string]interface{} and assigns it to the AdditionalIps field.
+func (o *CreateInstanceAddons) SetAdditionalIps(v map[string]interface{}) {
+	o.AdditionalIps = v
 }
 
 // GetBackup returns the Backup field value if set, zero value otherwise.
-func (o *CreateInstanceAddons) GetBackup() map[string]map[string]interface{} {
-	if o == nil || o.Backup == nil {
-		var ret map[string]map[string]interface{}
+func (o *CreateInstanceAddons) GetBackup() map[string]interface{} {
+	if o == nil || IsNil(o.Backup) {
+		var ret map[string]interface{}
 		return ret
 	}
-	return *o.Backup
+	return o.Backup
 }
 
 // GetBackupOk returns a tuple with the Backup field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *CreateInstanceAddons) GetBackupOk() (*map[string]map[string]interface{}, bool) {
-	if o == nil || o.Backup == nil {
-		return nil, false
+func (o *CreateInstanceAddons) GetBackupOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.Backup) {
+		return map[string]interface{}{}, false
 	}
 	return o.Backup, true
 }
 
 // HasBackup returns a boolean if a field has been set.
 func (o *CreateInstanceAddons) HasBackup() bool {
-	if o != nil && o.Backup != nil {
+	if o != nil && !IsNil(o.Backup) {
 		return true
 	}
 
 	return false
 }
 
-// SetBackup gets a reference to the given map[string]map[string]interface{} and assigns it to the Backup field.
-func (o *CreateInstanceAddons) SetBackup(v map[string]map[string]interface{}) {
-	o.Backup = &v
+// SetBackup gets a reference to the given map[string]interface{} and assigns it to the Backup field.
+func (o *CreateInstanceAddons) SetBackup(v map[string]interface{}) {
+	o.Backup = v
 }
 
 // GetExtraStorage returns the ExtraStorage field value if set, zero value otherwise.
 func (o *CreateInstanceAddons) GetExtraStorage() ExtraStorageRequest {
-	if o == nil || o.ExtraStorage == nil {
+	if o == nil || IsNil(o.ExtraStorage) {
 		var ret ExtraStorageRequest
 		return ret
 	}
@@ -155,7 +158,7 @@ func (o *CreateInstanceAddons) GetExtraStorage() ExtraStorageRequest {
 // GetExtraStorageOk returns a tuple with the ExtraStorage field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceAddons) GetExtraStorageOk() (*ExtraStorageRequest, bool) {
-	if o == nil || o.ExtraStorage == nil {
+	if o == nil || IsNil(o.ExtraStorage) {
 		return nil, false
 	}
 	return o.ExtraStorage, true
@@ -163,7 +166,7 @@ func (o *CreateInstanceAddons) GetExtraStorageOk() (*ExtraStorageRequest, bool) 
 
 // HasExtraStorage returns a boolean if a field has been set.
 func (o *CreateInstanceAddons) HasExtraStorage() bool {
-	if o != nil && o.ExtraStorage != nil {
+	if o != nil && !IsNil(o.ExtraStorage) {
 		return true
 	}
 
@@ -176,50 +179,50 @@ func (o *CreateInstanceAddons) SetExtraStorage(v ExtraStorageRequest) {
 }
 
 // GetCustomImage returns the CustomImage field value if set, zero value otherwise.
-func (o *CreateInstanceAddons) GetCustomImage() map[string]map[string]interface{} {
-	if o == nil || o.CustomImage == nil {
-		var ret map[string]map[string]interface{}
+func (o *CreateInstanceAddons) GetCustomImage() map[string]interface{} {
+	if o == nil || IsNil(o.CustomImage) {
+		var ret map[string]interface{}
 		return ret
 	}
-	return *o.CustomImage
+	return o.CustomImage
 }
 
 // GetCustomImageOk returns a tuple with the CustomImage field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *CreateInstanceAddons) GetCustomImageOk() (*map[string]map[string]interface{}, bool) {
-	if o == nil || o.CustomImage == nil {
-		return nil, false
+func (o *CreateInstanceAddons) GetCustomImageOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.CustomImage) {
+		return map[string]interface{}{}, false
 	}
 	return o.CustomImage, true
 }
 
 // HasCustomImage returns a boolean if a field has been set.
 func (o *CreateInstanceAddons) HasCustomImage() bool {
-	if o != nil && o.CustomImage != nil {
+	if o != nil && !IsNil(o.CustomImage) {
 		return true
 	}
 
 	return false
 }
 
-// SetCustomImage gets a reference to the given map[string]map[string]interface{} and assigns it to the CustomImage field.
-func (o *CreateInstanceAddons) SetCustomImage(v map[string]map[string]interface{}) {
-	o.CustomImage = &v
+// SetCustomImage gets a reference to the given map[string]interface{} and assigns it to the CustomImage field.
+func (o *CreateInstanceAddons) SetCustomImage(v map[string]interface{}) {
+	o.CustomImage = v
 }
 
 // GetAddonsIds returns the AddonsIds field value if set, zero value otherwise.
 func (o *CreateInstanceAddons) GetAddonsIds() []AddOnRequest {
-	if o == nil || o.AddonsIds == nil {
+	if o == nil || IsNil(o.AddonsIds) {
 		var ret []AddOnRequest
 		return ret
 	}
-	return *o.AddonsIds
+	return o.AddonsIds
 }
 
 // GetAddonsIdsOk returns a tuple with the AddonsIds field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *CreateInstanceAddons) GetAddonsIdsOk() (*[]AddOnRequest, bool) {
-	if o == nil || o.AddonsIds == nil {
+func (o *CreateInstanceAddons) GetAddonsIdsOk() ([]AddOnRequest, bool) {
+	if o == nil || IsNil(o.AddonsIds) {
 		return nil, false
 	}
 	return o.AddonsIds, true
@@ -227,7 +230,7 @@ func (o *CreateInstanceAddons) GetAddonsIdsOk() (*[]AddOnRequest, bool) {
 
 // HasAddonsIds returns a boolean if a field has been set.
 func (o *CreateInstanceAddons) HasAddonsIds() bool {
-	if o != nil && o.AddonsIds != nil {
+	if o != nil && !IsNil(o.AddonsIds) {
 		return true
 	}
 
@@ -236,30 +239,38 @@ func (o *CreateInstanceAddons) HasAddonsIds() bool {
 
 // SetAddonsIds gets a reference to the given []AddOnRequest and assigns it to the AddonsIds field.
 func (o *CreateInstanceAddons) SetAddonsIds(v []AddOnRequest) {
-	o.AddonsIds = &v
+	o.AddonsIds = v
 }
 
 func (o CreateInstanceAddons) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.PrivateNetworking != nil {
-		toSerialize["privateNetworking"] = o.PrivateNetworking
-	}
-	if o.AdditionalIps != nil {
-		toSerialize["additionalIps"] = o.AdditionalIps
-	}
-	if o.Backup != nil {
-		toSerialize["backup"] = o.Backup
-	}
-	if o.ExtraStorage != nil {
-		toSerialize["extraStorage"] = o.ExtraStorage
-	}
-	if o.CustomImage != nil {
-		toSerialize["customImage"] = o.CustomImage
-	}
-	if o.AddonsIds != nil {
-		toSerialize["addonsIds"] = o.AddonsIds
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CreateInstanceAddons) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.PrivateNetworking) {
+		toSerialize["privateNetworking"] = o.PrivateNetworking
+	}
+	if !IsNil(o.AdditionalIps) {
+		toSerialize["additionalIps"] = o.AdditionalIps
+	}
+	if !IsNil(o.Backup) {
+		toSerialize["backup"] = o.Backup
+	}
+	if !IsNil(o.ExtraStorage) {
+		toSerialize["extraStorage"] = o.ExtraStorage
+	}
+	if !IsNil(o.CustomImage) {
+		toSerialize["customImage"] = o.CustomImage
+	}
+	if !IsNil(o.AddonsIds) {
+		toSerialize["addonsIds"] = o.AddonsIds
+	}
+	return toSerialize, nil
 }
 
 type NullableCreateInstanceAddons struct {

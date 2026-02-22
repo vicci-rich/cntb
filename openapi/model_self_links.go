@@ -13,13 +13,20 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the SelfLinks type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &SelfLinks{}
 
 // SelfLinks struct for SelfLinks
 type SelfLinks struct {
 	// Link to current resource.
 	Self string `json:"self"`
 }
+
+type _SelfLinks SelfLinks
 
 // NewSelfLinks instantiates a new SelfLinks object
 // This constructor will assign default values to properties that have it defined,
@@ -52,7 +59,7 @@ func (o *SelfLinks) GetSelf() string {
 // GetSelfOk returns a tuple with the Self field value
 // and a boolean to check if the value has been set.
 func (o *SelfLinks) GetSelfOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Self, true
@@ -64,11 +71,54 @@ func (o *SelfLinks) SetSelf(v string) {
 }
 
 func (o SelfLinks) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["self"] = o.Self
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o SelfLinks) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["self"] = o.Self
+	return toSerialize, nil
+}
+
+func (o *SelfLinks) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"self",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varSelfLinks := _SelfLinks{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varSelfLinks)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelfLinks(varSelfLinks)
+
+	return err
 }
 
 type NullableSelfLinks struct {

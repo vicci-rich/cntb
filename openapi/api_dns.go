@@ -13,25 +13,21 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// DNSApiService DNSApi service
-type DNSApiService service
+// DNSAPIService DNSAPI service
+type DNSAPIService service
 
 type ApiBulkDeleteDnsZoneRecordsRequest struct {
-	ctx _context.Context
-	ApiService *DNSApiService
+	ctx context.Context
+	ApiService *DNSAPIService
 	xRequestId *string
 	zoneName string
 	bulkDeleteDnsZoneRecordsRequest *BulkDeleteDnsZoneRecordsRequest
@@ -43,17 +39,19 @@ func (r ApiBulkDeleteDnsZoneRecordsRequest) XRequestId(xRequestId string) ApiBul
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiBulkDeleteDnsZoneRecordsRequest) BulkDeleteDnsZoneRecordsRequest(bulkDeleteDnsZoneRecordsRequest BulkDeleteDnsZoneRecordsRequest) ApiBulkDeleteDnsZoneRecordsRequest {
 	r.bulkDeleteDnsZoneRecordsRequest = &bulkDeleteDnsZoneRecordsRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiBulkDeleteDnsZoneRecordsRequest) XTraceId(xTraceId string) ApiBulkDeleteDnsZoneRecordsRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiBulkDeleteDnsZoneRecordsRequest) Execute() (ApiBulkDeleteDnsZoneRecordsResponse, *_nethttp.Response, error) {
+func (r ApiBulkDeleteDnsZoneRecordsRequest) Execute() (*ApiBulkDeleteDnsZoneRecordsResponse, *http.Response, error) {
 	return r.ApiService.BulkDeleteDnsZoneRecordsExecute(r)
 }
 
@@ -62,11 +60,11 @@ BulkDeleteDnsZoneRecords Bulk delete DNS zone records
 
 Delete multiple zone records from a DNS Zone
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param zoneName Zone name
  @return ApiBulkDeleteDnsZoneRecordsRequest
 */
-func (a *DNSApiService) BulkDeleteDnsZoneRecords(ctx _context.Context, zoneName string) ApiBulkDeleteDnsZoneRecordsRequest {
+func (a *DNSAPIService) BulkDeleteDnsZoneRecords(ctx context.Context, zoneName string) ApiBulkDeleteDnsZoneRecordsRequest {
 	return ApiBulkDeleteDnsZoneRecordsRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -76,27 +74,25 @@ func (a *DNSApiService) BulkDeleteDnsZoneRecords(ctx _context.Context, zoneName 
 
 // Execute executes the request
 //  @return ApiBulkDeleteDnsZoneRecordsResponse
-func (a *DNSApiService) BulkDeleteDnsZoneRecordsExecute(r ApiBulkDeleteDnsZoneRecordsRequest) (ApiBulkDeleteDnsZoneRecordsResponse, *_nethttp.Response, error) {
+func (a *DNSAPIService) BulkDeleteDnsZoneRecordsExecute(r ApiBulkDeleteDnsZoneRecordsRequest) (*ApiBulkDeleteDnsZoneRecordsResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ApiBulkDeleteDnsZoneRecordsResponse
+		formFiles            []formFile
+		localVarReturnValue  *ApiBulkDeleteDnsZoneRecordsResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSApiService.BulkDeleteDnsZoneRecords")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.BulkDeleteDnsZoneRecords")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/zones/{zoneName}/records/bulk"
-	localVarPath = strings.Replace(localVarPath, "{"+"zoneName"+"}", _neturl.PathEscape(parameterToString(r.zoneName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"zoneName"+"}", url.PathEscape(parameterValueToString(r.zoneName, "zoneName")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -121,13 +117,13 @@ func (a *DNSApiService) BulkDeleteDnsZoneRecordsExecute(r ApiBulkDeleteDnsZoneRe
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.bulkDeleteDnsZoneRecordsRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -137,15 +133,15 @@ func (a *DNSApiService) BulkDeleteDnsZoneRecordsExecute(r ApiBulkDeleteDnsZoneRe
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -154,7 +150,7 @@ func (a *DNSApiService) BulkDeleteDnsZoneRecordsExecute(r ApiBulkDeleteDnsZoneRe
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -165,8 +161,8 @@ func (a *DNSApiService) BulkDeleteDnsZoneRecordsExecute(r ApiBulkDeleteDnsZoneRe
 }
 
 type ApiCreateDnsZoneRequest struct {
-	ctx _context.Context
-	ApiService *DNSApiService
+	ctx context.Context
+	ApiService *DNSAPIService
 	xRequestId *string
 	createDnsZoneRequest *CreateDnsZoneRequest
 	xTraceId *string
@@ -177,17 +173,19 @@ func (r ApiCreateDnsZoneRequest) XRequestId(xRequestId string) ApiCreateDnsZoneR
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCreateDnsZoneRequest) CreateDnsZoneRequest(createDnsZoneRequest CreateDnsZoneRequest) ApiCreateDnsZoneRequest {
 	r.createDnsZoneRequest = &createDnsZoneRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCreateDnsZoneRequest) XTraceId(xTraceId string) ApiCreateDnsZoneRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCreateDnsZoneRequest) Execute() (ApiDnsZoneResponse, *_nethttp.Response, error) {
+func (r ApiCreateDnsZoneRequest) Execute() (*ApiDnsZoneResponse, *http.Response, error) {
 	return r.ApiService.CreateDnsZoneExecute(r)
 }
 
@@ -196,10 +194,10 @@ CreateDnsZone Create DNS zone
 
 Creates a new DNS zone for a customer
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiCreateDnsZoneRequest
 */
-func (a *DNSApiService) CreateDnsZone(ctx _context.Context) ApiCreateDnsZoneRequest {
+func (a *DNSAPIService) CreateDnsZone(ctx context.Context) ApiCreateDnsZoneRequest {
 	return ApiCreateDnsZoneRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -208,26 +206,24 @@ func (a *DNSApiService) CreateDnsZone(ctx _context.Context) ApiCreateDnsZoneRequ
 
 // Execute executes the request
 //  @return ApiDnsZoneResponse
-func (a *DNSApiService) CreateDnsZoneExecute(r ApiCreateDnsZoneRequest) (ApiDnsZoneResponse, *_nethttp.Response, error) {
+func (a *DNSAPIService) CreateDnsZoneExecute(r ApiCreateDnsZoneRequest) (*ApiDnsZoneResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ApiDnsZoneResponse
+		formFiles            []formFile
+		localVarReturnValue  *ApiDnsZoneResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSApiService.CreateDnsZone")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.CreateDnsZone")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/zones"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -252,13 +248,13 @@ func (a *DNSApiService) CreateDnsZoneExecute(r ApiCreateDnsZoneRequest) (ApiDnsZ
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.createDnsZoneRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -268,15 +264,15 @@ func (a *DNSApiService) CreateDnsZoneExecute(r ApiCreateDnsZoneRequest) (ApiDnsZ
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -285,7 +281,7 @@ func (a *DNSApiService) CreateDnsZoneExecute(r ApiCreateDnsZoneRequest) (ApiDnsZ
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -296,8 +292,8 @@ func (a *DNSApiService) CreateDnsZoneExecute(r ApiCreateDnsZoneRequest) (ApiDnsZ
 }
 
 type ApiCreateDnsZoneRecordRequest struct {
-	ctx _context.Context
-	ApiService *DNSApiService
+	ctx context.Context
+	ApiService *DNSAPIService
 	xRequestId *string
 	zoneName string
 	createDnsZoneRecordRequest *CreateDnsZoneRecordRequest
@@ -309,17 +305,19 @@ func (r ApiCreateDnsZoneRecordRequest) XRequestId(xRequestId string) ApiCreateDn
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCreateDnsZoneRecordRequest) CreateDnsZoneRecordRequest(createDnsZoneRecordRequest CreateDnsZoneRecordRequest) ApiCreateDnsZoneRecordRequest {
 	r.createDnsZoneRecordRequest = &createDnsZoneRecordRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCreateDnsZoneRecordRequest) XTraceId(xTraceId string) ApiCreateDnsZoneRecordRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCreateDnsZoneRecordRequest) Execute() (ApiDnsZoneRecordResponse, *_nethttp.Response, error) {
+func (r ApiCreateDnsZoneRecordRequest) Execute() (*ApiDnsZoneRecordResponse, *http.Response, error) {
 	return r.ApiService.CreateDnsZoneRecordExecute(r)
 }
 
@@ -328,11 +326,11 @@ CreateDnsZoneRecord Create DNS zone record
 
 Create resource record in a zone
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param zoneName Zone name
  @return ApiCreateDnsZoneRecordRequest
 */
-func (a *DNSApiService) CreateDnsZoneRecord(ctx _context.Context, zoneName string) ApiCreateDnsZoneRecordRequest {
+func (a *DNSAPIService) CreateDnsZoneRecord(ctx context.Context, zoneName string) ApiCreateDnsZoneRecordRequest {
 	return ApiCreateDnsZoneRecordRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -342,27 +340,25 @@ func (a *DNSApiService) CreateDnsZoneRecord(ctx _context.Context, zoneName strin
 
 // Execute executes the request
 //  @return ApiDnsZoneRecordResponse
-func (a *DNSApiService) CreateDnsZoneRecordExecute(r ApiCreateDnsZoneRecordRequest) (ApiDnsZoneRecordResponse, *_nethttp.Response, error) {
+func (a *DNSAPIService) CreateDnsZoneRecordExecute(r ApiCreateDnsZoneRecordRequest) (*ApiDnsZoneRecordResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ApiDnsZoneRecordResponse
+		formFiles            []formFile
+		localVarReturnValue  *ApiDnsZoneRecordResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSApiService.CreateDnsZoneRecord")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.CreateDnsZoneRecord")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/zones/{zoneName}/records"
-	localVarPath = strings.Replace(localVarPath, "{"+"zoneName"+"}", _neturl.PathEscape(parameterToString(r.zoneName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"zoneName"+"}", url.PathEscape(parameterValueToString(r.zoneName, "zoneName")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -387,13 +383,13 @@ func (a *DNSApiService) CreateDnsZoneRecordExecute(r ApiCreateDnsZoneRecordReque
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.createDnsZoneRecordRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -403,15 +399,15 @@ func (a *DNSApiService) CreateDnsZoneRecordExecute(r ApiCreateDnsZoneRecordReque
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -420,7 +416,7 @@ func (a *DNSApiService) CreateDnsZoneRecordExecute(r ApiCreateDnsZoneRecordReque
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -431,8 +427,8 @@ func (a *DNSApiService) CreateDnsZoneRecordExecute(r ApiCreateDnsZoneRecordReque
 }
 
 type ApiCreatePtrRecordRequest struct {
-	ctx _context.Context
-	ApiService *DNSApiService
+	ctx context.Context
+	ApiService *DNSAPIService
 	xRequestId *string
 	createPtrRecordRequest *CreatePtrRecordRequest
 	xTraceId *string
@@ -443,17 +439,19 @@ func (r ApiCreatePtrRecordRequest) XRequestId(xRequestId string) ApiCreatePtrRec
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCreatePtrRecordRequest) CreatePtrRecordRequest(createPtrRecordRequest CreatePtrRecordRequest) ApiCreatePtrRecordRequest {
 	r.createPtrRecordRequest = &createPtrRecordRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCreatePtrRecordRequest) XTraceId(xTraceId string) ApiCreatePtrRecordRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCreatePtrRecordRequest) Execute() (ApiPtrRecordResponse, *_nethttp.Response, error) {
+func (r ApiCreatePtrRecordRequest) Execute() (*ApiPtrRecordResponse, *http.Response, error) {
 	return r.ApiService.CreatePtrRecordExecute(r)
 }
 
@@ -462,10 +460,10 @@ CreatePtrRecord Create a new PTR Record using ip address
 
 Create a new PTR Record using ip address. Only IPv6 can be created
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiCreatePtrRecordRequest
 */
-func (a *DNSApiService) CreatePtrRecord(ctx _context.Context) ApiCreatePtrRecordRequest {
+func (a *DNSAPIService) CreatePtrRecord(ctx context.Context) ApiCreatePtrRecordRequest {
 	return ApiCreatePtrRecordRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -474,26 +472,24 @@ func (a *DNSApiService) CreatePtrRecord(ctx _context.Context) ApiCreatePtrRecord
 
 // Execute executes the request
 //  @return ApiPtrRecordResponse
-func (a *DNSApiService) CreatePtrRecordExecute(r ApiCreatePtrRecordRequest) (ApiPtrRecordResponse, *_nethttp.Response, error) {
+func (a *DNSAPIService) CreatePtrRecordExecute(r ApiCreatePtrRecordRequest) (*ApiPtrRecordResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ApiPtrRecordResponse
+		formFiles            []formFile
+		localVarReturnValue  *ApiPtrRecordResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSApiService.CreatePtrRecord")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.CreatePtrRecord")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/ptrs"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -518,13 +514,13 @@ func (a *DNSApiService) CreatePtrRecordExecute(r ApiCreatePtrRecordRequest) (Api
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.createPtrRecordRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -534,15 +530,15 @@ func (a *DNSApiService) CreatePtrRecordExecute(r ApiCreatePtrRecordRequest) (Api
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -551,7 +547,7 @@ func (a *DNSApiService) CreatePtrRecordExecute(r ApiCreatePtrRecordRequest) (Api
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -562,8 +558,8 @@ func (a *DNSApiService) CreatePtrRecordExecute(r ApiCreatePtrRecordRequest) (Api
 }
 
 type ApiDeleteDnsZoneRequest struct {
-	ctx _context.Context
-	ApiService *DNSApiService
+	ctx context.Context
+	ApiService *DNSAPIService
 	xRequestId *string
 	zoneName string
 	xTraceId *string
@@ -574,13 +570,14 @@ func (r ApiDeleteDnsZoneRequest) XRequestId(xRequestId string) ApiDeleteDnsZoneR
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiDeleteDnsZoneRequest) XTraceId(xTraceId string) ApiDeleteDnsZoneRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiDeleteDnsZoneRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiDeleteDnsZoneRequest) Execute() (*http.Response, error) {
 	return r.ApiService.DeleteDnsZoneExecute(r)
 }
 
@@ -589,11 +586,11 @@ DeleteDnsZone Delete a DNS zone.
 
 Delete a DNS Zone using zone name.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param zoneName Zone name
  @return ApiDeleteDnsZoneRequest
 */
-func (a *DNSApiService) DeleteDnsZone(ctx _context.Context, zoneName string) ApiDeleteDnsZoneRequest {
+func (a *DNSAPIService) DeleteDnsZone(ctx context.Context, zoneName string) ApiDeleteDnsZoneRequest {
 	return ApiDeleteDnsZoneRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -602,26 +599,24 @@ func (a *DNSApiService) DeleteDnsZone(ctx _context.Context, zoneName string) Api
 }
 
 // Execute executes the request
-func (a *DNSApiService) DeleteDnsZoneExecute(r ApiDeleteDnsZoneRequest) (*_nethttp.Response, error) {
+func (a *DNSAPIService) DeleteDnsZoneExecute(r ApiDeleteDnsZoneRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSApiService.DeleteDnsZone")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.DeleteDnsZone")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/zones/{zoneName}"
-	localVarPath = strings.Replace(localVarPath, "{"+"zoneName"+"}", _neturl.PathEscape(parameterToString(r.zoneName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"zoneName"+"}", url.PathEscape(parameterValueToString(r.zoneName, "zoneName")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -643,11 +638,11 @@ func (a *DNSApiService) DeleteDnsZoneExecute(r ApiDeleteDnsZoneRequest) (*_netht
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -657,15 +652,15 @@ func (a *DNSApiService) DeleteDnsZoneExecute(r ApiDeleteDnsZoneRequest) (*_netht
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -676,8 +671,8 @@ func (a *DNSApiService) DeleteDnsZoneExecute(r ApiDeleteDnsZoneRequest) (*_netht
 }
 
 type ApiDeleteDnsZoneRecordRequest struct {
-	ctx _context.Context
-	ApiService *DNSApiService
+	ctx context.Context
+	ApiService *DNSAPIService
 	xRequestId *string
 	recordId int64
 	zoneName string
@@ -689,13 +684,14 @@ func (r ApiDeleteDnsZoneRecordRequest) XRequestId(xRequestId string) ApiDeleteDn
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiDeleteDnsZoneRecordRequest) XTraceId(xTraceId string) ApiDeleteDnsZoneRecordRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiDeleteDnsZoneRecordRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiDeleteDnsZoneRecordRequest) Execute() (*http.Response, error) {
 	return r.ApiService.DeleteDnsZoneRecordExecute(r)
 }
 
@@ -704,12 +700,12 @@ DeleteDnsZoneRecord Delete a DNS zone record
 
 Delete a DNZ Zone's record
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param recordId The identifier of the DNS record
  @param zoneName Zone name
  @return ApiDeleteDnsZoneRecordRequest
 */
-func (a *DNSApiService) DeleteDnsZoneRecord(ctx _context.Context, recordId int64, zoneName string) ApiDeleteDnsZoneRecordRequest {
+func (a *DNSAPIService) DeleteDnsZoneRecord(ctx context.Context, recordId int64, zoneName string) ApiDeleteDnsZoneRecordRequest {
 	return ApiDeleteDnsZoneRecordRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -719,27 +715,25 @@ func (a *DNSApiService) DeleteDnsZoneRecord(ctx _context.Context, recordId int64
 }
 
 // Execute executes the request
-func (a *DNSApiService) DeleteDnsZoneRecordExecute(r ApiDeleteDnsZoneRecordRequest) (*_nethttp.Response, error) {
+func (a *DNSAPIService) DeleteDnsZoneRecordExecute(r ApiDeleteDnsZoneRecordRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSApiService.DeleteDnsZoneRecord")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.DeleteDnsZoneRecord")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/zones/{zoneName}/records/{recordId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"recordId"+"}", _neturl.PathEscape(parameterToString(r.recordId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"zoneName"+"}", _neturl.PathEscape(parameterToString(r.zoneName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"recordId"+"}", url.PathEscape(parameterValueToString(r.recordId, "recordId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"zoneName"+"}", url.PathEscape(parameterValueToString(r.zoneName, "zoneName")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -761,11 +755,11 @@ func (a *DNSApiService) DeleteDnsZoneRecordExecute(r ApiDeleteDnsZoneRecordReque
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -775,15 +769,15 @@ func (a *DNSApiService) DeleteDnsZoneRecordExecute(r ApiDeleteDnsZoneRecordReque
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -794,8 +788,8 @@ func (a *DNSApiService) DeleteDnsZoneRecordExecute(r ApiDeleteDnsZoneRecordReque
 }
 
 type ApiDeletePtrRecordRequest struct {
-	ctx _context.Context
-	ApiService *DNSApiService
+	ctx context.Context
+	ApiService *DNSAPIService
 	xRequestId *string
 	ipAddress string
 	xTraceId *string
@@ -806,13 +800,14 @@ func (r ApiDeletePtrRecordRequest) XRequestId(xRequestId string) ApiDeletePtrRec
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiDeletePtrRecordRequest) XTraceId(xTraceId string) ApiDeletePtrRecordRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiDeletePtrRecordRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiDeletePtrRecordRequest) Execute() (*http.Response, error) {
 	return r.ApiService.DeletePtrRecordExecute(r)
 }
 
@@ -821,11 +816,11 @@ DeletePtrRecord Delete a PTR Record using ip address
 
 Delete a PTR Record using ip address. Only IPv6 can be deleted
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param ipAddress Ip Address
  @return ApiDeletePtrRecordRequest
 */
-func (a *DNSApiService) DeletePtrRecord(ctx _context.Context, ipAddress string) ApiDeletePtrRecordRequest {
+func (a *DNSAPIService) DeletePtrRecord(ctx context.Context, ipAddress string) ApiDeletePtrRecordRequest {
 	return ApiDeletePtrRecordRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -834,26 +829,24 @@ func (a *DNSApiService) DeletePtrRecord(ctx _context.Context, ipAddress string) 
 }
 
 // Execute executes the request
-func (a *DNSApiService) DeletePtrRecordExecute(r ApiDeletePtrRecordRequest) (*_nethttp.Response, error) {
+func (a *DNSAPIService) DeletePtrRecordExecute(r ApiDeletePtrRecordRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSApiService.DeletePtrRecord")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.DeletePtrRecord")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/ptrs/{ipAddress}"
-	localVarPath = strings.Replace(localVarPath, "{"+"ipAddress"+"}", _neturl.PathEscape(parameterToString(r.ipAddress, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"ipAddress"+"}", url.PathEscape(parameterValueToString(r.ipAddress, "ipAddress")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -875,11 +868,11 @@ func (a *DNSApiService) DeletePtrRecordExecute(r ApiDeletePtrRecordRequest) (*_n
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -889,15 +882,15 @@ func (a *DNSApiService) DeletePtrRecordExecute(r ApiDeletePtrRecordRequest) (*_n
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -908,8 +901,8 @@ func (a *DNSApiService) DeletePtrRecordExecute(r ApiDeletePtrRecordRequest) (*_n
 }
 
 type ApiRetrieveDnsZoneRequest struct {
-	ctx _context.Context
-	ApiService *DNSApiService
+	ctx context.Context
+	ApiService *DNSAPIService
 	xRequestId *string
 	zoneName string
 	xTraceId *string
@@ -920,13 +913,14 @@ func (r ApiRetrieveDnsZoneRequest) XRequestId(xRequestId string) ApiRetrieveDnsZ
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveDnsZoneRequest) XTraceId(xTraceId string) ApiRetrieveDnsZoneRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveDnsZoneRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiRetrieveDnsZoneRequest) Execute() (*http.Response, error) {
 	return r.ApiService.RetrieveDnsZoneExecute(r)
 }
 
@@ -935,11 +929,11 @@ RetrieveDnsZone Retrieve a DNS Zone by zone name
 
 Get all attributes for a specific DNS Zone
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param zoneName Zone name
  @return ApiRetrieveDnsZoneRequest
 */
-func (a *DNSApiService) RetrieveDnsZone(ctx _context.Context, zoneName string) ApiRetrieveDnsZoneRequest {
+func (a *DNSAPIService) RetrieveDnsZone(ctx context.Context, zoneName string) ApiRetrieveDnsZoneRequest {
 	return ApiRetrieveDnsZoneRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -948,26 +942,24 @@ func (a *DNSApiService) RetrieveDnsZone(ctx _context.Context, zoneName string) A
 }
 
 // Execute executes the request
-func (a *DNSApiService) RetrieveDnsZoneExecute(r ApiRetrieveDnsZoneRequest) (*_nethttp.Response, error) {
+func (a *DNSAPIService) RetrieveDnsZoneExecute(r ApiRetrieveDnsZoneRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSApiService.RetrieveDnsZone")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.RetrieveDnsZone")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/zones/{zoneName}"
-	localVarPath = strings.Replace(localVarPath, "{"+"zoneName"+"}", _neturl.PathEscape(parameterToString(r.zoneName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"zoneName"+"}", url.PathEscape(parameterValueToString(r.zoneName, "zoneName")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -989,11 +981,11 @@ func (a *DNSApiService) RetrieveDnsZoneExecute(r ApiRetrieveDnsZoneRequest) (*_n
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -1003,15 +995,15 @@ func (a *DNSApiService) RetrieveDnsZoneExecute(r ApiRetrieveDnsZoneRequest) (*_n
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1022,8 +1014,8 @@ func (a *DNSApiService) RetrieveDnsZoneExecute(r ApiRetrieveDnsZoneRequest) (*_n
 }
 
 type ApiRetrieveDnsZoneRecordsListRequest struct {
-	ctx _context.Context
-	ApiService *DNSApiService
+	ctx context.Context
+	ApiService *DNSAPIService
 	xRequestId *string
 	zoneName string
 	xTraceId *string
@@ -1038,33 +1030,38 @@ func (r ApiRetrieveDnsZoneRecordsListRequest) XRequestId(xRequestId string) ApiR
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveDnsZoneRecordsListRequest) XTraceId(xTraceId string) ApiRetrieveDnsZoneRecordsListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveDnsZoneRecordsListRequest) Page(page int64) ApiRetrieveDnsZoneRecordsListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveDnsZoneRecordsListRequest) Size(size int64) ApiRetrieveDnsZoneRecordsListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveDnsZoneRecordsListRequest) OrderBy(orderBy []string) ApiRetrieveDnsZoneRecordsListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // Search DNS records by name, type or data
 func (r ApiRetrieveDnsZoneRecordsListRequest) Search(search string) ApiRetrieveDnsZoneRecordsListRequest {
 	r.search = &search
 	return r
 }
 
-func (r ApiRetrieveDnsZoneRecordsListRequest) Execute() (ListDnsZoneRecordsResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveDnsZoneRecordsListRequest) Execute() (*ListDnsZoneRecordsResponse, *http.Response, error) {
 	return r.ApiService.RetrieveDnsZoneRecordsListExecute(r)
 }
 
@@ -1073,11 +1070,11 @@ RetrieveDnsZoneRecordsList List a DNS Zone's records
 
 Get all the records of a DNS Zone
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param zoneName Zone name
  @return ApiRetrieveDnsZoneRecordsListRequest
 */
-func (a *DNSApiService) RetrieveDnsZoneRecordsList(ctx _context.Context, zoneName string) ApiRetrieveDnsZoneRecordsListRequest {
+func (a *DNSAPIService) RetrieveDnsZoneRecordsList(ctx context.Context, zoneName string) ApiRetrieveDnsZoneRecordsListRequest {
 	return ApiRetrieveDnsZoneRecordsListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -1087,50 +1084,48 @@ func (a *DNSApiService) RetrieveDnsZoneRecordsList(ctx _context.Context, zoneNam
 
 // Execute executes the request
 //  @return ListDnsZoneRecordsResponse
-func (a *DNSApiService) RetrieveDnsZoneRecordsListExecute(r ApiRetrieveDnsZoneRecordsListRequest) (ListDnsZoneRecordsResponse, *_nethttp.Response, error) {
+func (a *DNSAPIService) RetrieveDnsZoneRecordsListExecute(r ApiRetrieveDnsZoneRecordsListRequest) (*ListDnsZoneRecordsResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListDnsZoneRecordsResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListDnsZoneRecordsResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSApiService.RetrieveDnsZoneRecordsList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.RetrieveDnsZoneRecordsList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/zones/{zoneName}/records"
-	localVarPath = strings.Replace(localVarPath, "{"+"zoneName"+"}", _neturl.PathEscape(parameterToString(r.zoneName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"zoneName"+"}", url.PathEscape(parameterValueToString(r.zoneName, "zoneName")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.search != nil {
-		localVarQueryParams.Add("search", parameterToString(*r.search, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "search", r.search, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -1149,11 +1144,11 @@ func (a *DNSApiService) RetrieveDnsZoneRecordsListExecute(r ApiRetrieveDnsZoneRe
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -1163,15 +1158,15 @@ func (a *DNSApiService) RetrieveDnsZoneRecordsListExecute(r ApiRetrieveDnsZoneRe
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1180,7 +1175,7 @@ func (a *DNSApiService) RetrieveDnsZoneRecordsListExecute(r ApiRetrieveDnsZoneRe
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -1191,8 +1186,8 @@ func (a *DNSApiService) RetrieveDnsZoneRecordsListExecute(r ApiRetrieveDnsZoneRe
 }
 
 type ApiRetrieveDnsZonesListRequest struct {
-	ctx _context.Context
-	ApiService *DNSApiService
+	ctx context.Context
+	ApiService *DNSAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -1208,43 +1203,50 @@ func (r ApiRetrieveDnsZonesListRequest) XRequestId(xRequestId string) ApiRetriev
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveDnsZonesListRequest) XTraceId(xTraceId string) ApiRetrieveDnsZonesListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveDnsZonesListRequest) Page(page int64) ApiRetrieveDnsZonesListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveDnsZonesListRequest) Size(size int64) ApiRetrieveDnsZonesListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveDnsZonesListRequest) OrderBy(orderBy []string) ApiRetrieveDnsZonesListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // Customer ID
 func (r ApiRetrieveDnsZonesListRequest) CustomerId(customerId string) ApiRetrieveDnsZonesListRequest {
 	r.customerId = &customerId
 	return r
 }
+
 // Tenant ID
 func (r ApiRetrieveDnsZonesListRequest) TenantId(tenantId string) ApiRetrieveDnsZonesListRequest {
 	r.tenantId = &tenantId
 	return r
 }
+
 // Seach by zone name
 func (r ApiRetrieveDnsZonesListRequest) ZoneName(zoneName string) ApiRetrieveDnsZonesListRequest {
 	r.zoneName = &zoneName
 	return r
 }
 
-func (r ApiRetrieveDnsZonesListRequest) Execute() (ListDnsZonesResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveDnsZonesListRequest) Execute() (*ListDnsZonesResponse, *http.Response, error) {
 	return r.ApiService.RetrieveDnsZonesListExecute(r)
 }
 
@@ -1253,10 +1255,10 @@ RetrieveDnsZonesList List DNS zones
 
 Get a list of all zones
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveDnsZonesListRequest
 */
-func (a *DNSApiService) RetrieveDnsZonesList(ctx _context.Context) ApiRetrieveDnsZonesListRequest {
+func (a *DNSAPIService) RetrieveDnsZonesList(ctx context.Context) ApiRetrieveDnsZonesListRequest {
 	return ApiRetrieveDnsZonesListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -1265,55 +1267,53 @@ func (a *DNSApiService) RetrieveDnsZonesList(ctx _context.Context) ApiRetrieveDn
 
 // Execute executes the request
 //  @return ListDnsZonesResponse
-func (a *DNSApiService) RetrieveDnsZonesListExecute(r ApiRetrieveDnsZonesListRequest) (ListDnsZonesResponse, *_nethttp.Response, error) {
+func (a *DNSAPIService) RetrieveDnsZonesListExecute(r ApiRetrieveDnsZonesListRequest) (*ListDnsZonesResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListDnsZonesResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListDnsZonesResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSApiService.RetrieveDnsZonesList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.RetrieveDnsZonesList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/zones"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.customerId != nil {
-		localVarQueryParams.Add("customerId", parameterToString(*r.customerId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "customerId", r.customerId, "form", "")
 	}
 	if r.tenantId != nil {
-		localVarQueryParams.Add("tenantId", parameterToString(*r.tenantId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "tenantId", r.tenantId, "form", "")
 	}
 	if r.zoneName != nil {
-		localVarQueryParams.Add("zoneName", parameterToString(*r.zoneName, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "zoneName", r.zoneName, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -1332,11 +1332,11 @@ func (a *DNSApiService) RetrieveDnsZonesListExecute(r ApiRetrieveDnsZonesListReq
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -1346,15 +1346,15 @@ func (a *DNSApiService) RetrieveDnsZonesListExecute(r ApiRetrieveDnsZonesListReq
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1363,7 +1363,7 @@ func (a *DNSApiService) RetrieveDnsZonesListExecute(r ApiRetrieveDnsZonesListReq
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -1374,8 +1374,8 @@ func (a *DNSApiService) RetrieveDnsZonesListExecute(r ApiRetrieveDnsZonesListReq
 }
 
 type ApiRetrievePtrRecordRequest struct {
-	ctx _context.Context
-	ApiService *DNSApiService
+	ctx context.Context
+	ApiService *DNSAPIService
 	xRequestId *string
 	ipAddress string
 	xTraceId *string
@@ -1386,13 +1386,14 @@ func (r ApiRetrievePtrRecordRequest) XRequestId(xRequestId string) ApiRetrievePt
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrievePtrRecordRequest) XTraceId(xTraceId string) ApiRetrievePtrRecordRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrievePtrRecordRequest) Execute() (ApiPtrRecordResponse, *_nethttp.Response, error) {
+func (r ApiRetrievePtrRecordRequest) Execute() (*ApiPtrRecordResponse, *http.Response, error) {
 	return r.ApiService.RetrievePtrRecordExecute(r)
 }
 
@@ -1401,11 +1402,11 @@ RetrievePtrRecord Retrieve a PTR Record by ip address
 
 Get all attributes for a specific PTR Record
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param ipAddress Ip Address
  @return ApiRetrievePtrRecordRequest
 */
-func (a *DNSApiService) RetrievePtrRecord(ctx _context.Context, ipAddress string) ApiRetrievePtrRecordRequest {
+func (a *DNSAPIService) RetrievePtrRecord(ctx context.Context, ipAddress string) ApiRetrievePtrRecordRequest {
 	return ApiRetrievePtrRecordRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -1415,27 +1416,25 @@ func (a *DNSApiService) RetrievePtrRecord(ctx _context.Context, ipAddress string
 
 // Execute executes the request
 //  @return ApiPtrRecordResponse
-func (a *DNSApiService) RetrievePtrRecordExecute(r ApiRetrievePtrRecordRequest) (ApiPtrRecordResponse, *_nethttp.Response, error) {
+func (a *DNSAPIService) RetrievePtrRecordExecute(r ApiRetrievePtrRecordRequest) (*ApiPtrRecordResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ApiPtrRecordResponse
+		formFiles            []formFile
+		localVarReturnValue  *ApiPtrRecordResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSApiService.RetrievePtrRecord")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.RetrievePtrRecord")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/ptrs/{ipAddress}"
-	localVarPath = strings.Replace(localVarPath, "{"+"ipAddress"+"}", _neturl.PathEscape(parameterToString(r.ipAddress, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"ipAddress"+"}", url.PathEscape(parameterValueToString(r.ipAddress, "ipAddress")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -1457,11 +1456,11 @@ func (a *DNSApiService) RetrievePtrRecordExecute(r ApiRetrievePtrRecordRequest) 
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -1471,15 +1470,15 @@ func (a *DNSApiService) RetrievePtrRecordExecute(r ApiRetrievePtrRecordRequest) 
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1488,7 +1487,7 @@ func (a *DNSApiService) RetrievePtrRecordExecute(r ApiRetrievePtrRecordRequest) 
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -1499,8 +1498,8 @@ func (a *DNSApiService) RetrievePtrRecordExecute(r ApiRetrievePtrRecordRequest) 
 }
 
 type ApiRetrievePtrRecordsListRequest struct {
-	ctx _context.Context
-	ApiService *DNSApiService
+	ctx context.Context
+	ApiService *DNSAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -1517,48 +1516,56 @@ func (r ApiRetrievePtrRecordsListRequest) XRequestId(xRequestId string) ApiRetri
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrievePtrRecordsListRequest) XTraceId(xTraceId string) ApiRetrievePtrRecordsListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrievePtrRecordsListRequest) Page(page int64) ApiRetrievePtrRecordsListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrievePtrRecordsListRequest) Size(size int64) ApiRetrievePtrRecordsListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrievePtrRecordsListRequest) OrderBy(orderBy []string) ApiRetrievePtrRecordsListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // Customer ID
 func (r ApiRetrievePtrRecordsListRequest) CustomerId(customerId string) ApiRetrievePtrRecordsListRequest {
 	r.customerId = &customerId
 	return r
 }
+
 // Tenant ID
 func (r ApiRetrievePtrRecordsListRequest) TenantId(tenantId string) ApiRetrievePtrRecordsListRequest {
 	r.tenantId = &tenantId
 	return r
 }
+
 // List of IPs, separated by commas
 func (r ApiRetrievePtrRecordsListRequest) Ips(ips []string) ApiRetrievePtrRecordsListRequest {
 	r.ips = &ips
 	return r
 }
+
 // Search PTR records by ip or data
 func (r ApiRetrievePtrRecordsListRequest) Search(search string) ApiRetrievePtrRecordsListRequest {
 	r.search = &search
 	return r
 }
 
-func (r ApiRetrievePtrRecordsListRequest) Execute() (ListPtrRecordsResponse, *_nethttp.Response, error) {
+func (r ApiRetrievePtrRecordsListRequest) Execute() (*ListPtrRecordsResponse, *http.Response, error) {
 	return r.ApiService.RetrievePtrRecordsListExecute(r)
 }
 
@@ -1567,10 +1574,10 @@ RetrievePtrRecordsList List PTR records
 
 Get a list of all PTR records, either customer or a list of IPs is required
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrievePtrRecordsListRequest
 */
-func (a *DNSApiService) RetrievePtrRecordsList(ctx _context.Context) ApiRetrievePtrRecordsListRequest {
+func (a *DNSAPIService) RetrievePtrRecordsList(ctx context.Context) ApiRetrievePtrRecordsListRequest {
 	return ApiRetrievePtrRecordsListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -1579,66 +1586,64 @@ func (a *DNSApiService) RetrievePtrRecordsList(ctx _context.Context) ApiRetrieve
 
 // Execute executes the request
 //  @return ListPtrRecordsResponse
-func (a *DNSApiService) RetrievePtrRecordsListExecute(r ApiRetrievePtrRecordsListRequest) (ListPtrRecordsResponse, *_nethttp.Response, error) {
+func (a *DNSAPIService) RetrievePtrRecordsListExecute(r ApiRetrievePtrRecordsListRequest) (*ListPtrRecordsResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListPtrRecordsResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListPtrRecordsResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSApiService.RetrievePtrRecordsList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.RetrievePtrRecordsList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/ptrs"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.customerId != nil {
-		localVarQueryParams.Add("customerId", parameterToString(*r.customerId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "customerId", r.customerId, "form", "")
 	}
 	if r.tenantId != nil {
-		localVarQueryParams.Add("tenantId", parameterToString(*r.tenantId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "tenantId", r.tenantId, "form", "")
 	}
 	if r.ips != nil {
 		t := *r.ips
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("ips", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "ips", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("ips", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "ips", t, "form", "multi")
 		}
 	}
 	if r.search != nil {
-		localVarQueryParams.Add("search", parameterToString(*r.search, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "search", r.search, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -1657,11 +1662,11 @@ func (a *DNSApiService) RetrievePtrRecordsListExecute(r ApiRetrievePtrRecordsLis
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -1671,15 +1676,15 @@ func (a *DNSApiService) RetrievePtrRecordsListExecute(r ApiRetrievePtrRecordsLis
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1688,7 +1693,7 @@ func (a *DNSApiService) RetrievePtrRecordsListExecute(r ApiRetrievePtrRecordsLis
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -1699,8 +1704,8 @@ func (a *DNSApiService) RetrievePtrRecordsListExecute(r ApiRetrievePtrRecordsLis
 }
 
 type ApiUpdateDnsZoneRecordRequest struct {
-	ctx _context.Context
-	ApiService *DNSApiService
+	ctx context.Context
+	ApiService *DNSAPIService
 	xRequestId *string
 	recordId int64
 	zoneName string
@@ -1713,17 +1718,19 @@ func (r ApiUpdateDnsZoneRecordRequest) XRequestId(xRequestId string) ApiUpdateDn
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiUpdateDnsZoneRecordRequest) UpdateDnsZoneRecordRequest(updateDnsZoneRecordRequest UpdateDnsZoneRecordRequest) ApiUpdateDnsZoneRecordRequest {
 	r.updateDnsZoneRecordRequest = &updateDnsZoneRecordRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiUpdateDnsZoneRecordRequest) XTraceId(xTraceId string) ApiUpdateDnsZoneRecordRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiUpdateDnsZoneRecordRequest) Execute() (ApiDnsZoneRecordResponse, *_nethttp.Response, error) {
+func (r ApiUpdateDnsZoneRecordRequest) Execute() (*ApiDnsZoneRecordResponse, *http.Response, error) {
 	return r.ApiService.UpdateDnsZoneRecordExecute(r)
 }
 
@@ -1732,12 +1739,12 @@ UpdateDnsZoneRecord Update DNS zone record
 
 Create resource record in a zone
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param recordId The identifier of the DNS record
  @param zoneName Zone name
  @return ApiUpdateDnsZoneRecordRequest
 */
-func (a *DNSApiService) UpdateDnsZoneRecord(ctx _context.Context, recordId int64, zoneName string) ApiUpdateDnsZoneRecordRequest {
+func (a *DNSAPIService) UpdateDnsZoneRecord(ctx context.Context, recordId int64, zoneName string) ApiUpdateDnsZoneRecordRequest {
 	return ApiUpdateDnsZoneRecordRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -1748,28 +1755,26 @@ func (a *DNSApiService) UpdateDnsZoneRecord(ctx _context.Context, recordId int64
 
 // Execute executes the request
 //  @return ApiDnsZoneRecordResponse
-func (a *DNSApiService) UpdateDnsZoneRecordExecute(r ApiUpdateDnsZoneRecordRequest) (ApiDnsZoneRecordResponse, *_nethttp.Response, error) {
+func (a *DNSAPIService) UpdateDnsZoneRecordExecute(r ApiUpdateDnsZoneRecordRequest) (*ApiDnsZoneRecordResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPatch
+		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ApiDnsZoneRecordResponse
+		formFiles            []formFile
+		localVarReturnValue  *ApiDnsZoneRecordResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSApiService.UpdateDnsZoneRecord")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.UpdateDnsZoneRecord")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/zones/{zoneName}/records/{recordId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"recordId"+"}", _neturl.PathEscape(parameterToString(r.recordId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"zoneName"+"}", _neturl.PathEscape(parameterToString(r.zoneName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"recordId"+"}", url.PathEscape(parameterValueToString(r.recordId, "recordId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"zoneName"+"}", url.PathEscape(parameterValueToString(r.zoneName, "zoneName")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -1794,13 +1799,13 @@ func (a *DNSApiService) UpdateDnsZoneRecordExecute(r ApiUpdateDnsZoneRecordReque
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.updateDnsZoneRecordRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -1810,15 +1815,15 @@ func (a *DNSApiService) UpdateDnsZoneRecordExecute(r ApiUpdateDnsZoneRecordReque
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1827,7 +1832,7 @@ func (a *DNSApiService) UpdateDnsZoneRecordExecute(r ApiUpdateDnsZoneRecordReque
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -1838,8 +1843,8 @@ func (a *DNSApiService) UpdateDnsZoneRecordExecute(r ApiUpdateDnsZoneRecordReque
 }
 
 type ApiUpdatePtrRecordRequest struct {
-	ctx _context.Context
-	ApiService *DNSApiService
+	ctx context.Context
+	ApiService *DNSAPIService
 	xRequestId *string
 	ipAddress string
 	updatePtrRecordRequest *UpdatePtrRecordRequest
@@ -1851,17 +1856,19 @@ func (r ApiUpdatePtrRecordRequest) XRequestId(xRequestId string) ApiUpdatePtrRec
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiUpdatePtrRecordRequest) UpdatePtrRecordRequest(updatePtrRecordRequest UpdatePtrRecordRequest) ApiUpdatePtrRecordRequest {
 	r.updatePtrRecordRequest = &updatePtrRecordRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiUpdatePtrRecordRequest) XTraceId(xTraceId string) ApiUpdatePtrRecordRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiUpdatePtrRecordRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiUpdatePtrRecordRequest) Execute() (*http.Response, error) {
 	return r.ApiService.UpdatePtrRecordExecute(r)
 }
 
@@ -1870,11 +1877,11 @@ UpdatePtrRecord Edit a PTR Record by ip address
 
 Edit attributes for a specific PTR Record
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param ipAddress Ip Address
  @return ApiUpdatePtrRecordRequest
 */
-func (a *DNSApiService) UpdatePtrRecord(ctx _context.Context, ipAddress string) ApiUpdatePtrRecordRequest {
+func (a *DNSAPIService) UpdatePtrRecord(ctx context.Context, ipAddress string) ApiUpdatePtrRecordRequest {
 	return ApiUpdatePtrRecordRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -1883,26 +1890,24 @@ func (a *DNSApiService) UpdatePtrRecord(ctx _context.Context, ipAddress string) 
 }
 
 // Execute executes the request
-func (a *DNSApiService) UpdatePtrRecordExecute(r ApiUpdatePtrRecordRequest) (*_nethttp.Response, error) {
+func (a *DNSAPIService) UpdatePtrRecordExecute(r ApiUpdatePtrRecordRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPut
+		localVarHTTPMethod   = http.MethodPut
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSApiService.UpdatePtrRecord")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.UpdatePtrRecord")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/ptrs/{ipAddress}"
-	localVarPath = strings.Replace(localVarPath, "{"+"ipAddress"+"}", _neturl.PathEscape(parameterToString(r.ipAddress, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"ipAddress"+"}", url.PathEscape(parameterValueToString(r.ipAddress, "ipAddress")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -1927,13 +1932,13 @@ func (a *DNSApiService) UpdatePtrRecordExecute(r ApiUpdatePtrRecordRequest) (*_n
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.updatePtrRecordRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -1943,15 +1948,15 @@ func (a *DNSApiService) UpdatePtrRecordExecute(r ApiUpdatePtrRecordRequest) (*_n
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}

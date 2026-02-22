@@ -13,13 +13,20 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CreateRoleResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CreateRoleResponse{}
 
 // CreateRoleResponse struct for CreateRoleResponse
 type CreateRoleResponse struct {
 	Data []CreateRoleResponseData `json:"data"`
 	Links SelfLinks `json:"_links"`
 }
+
+type _CreateRoleResponse CreateRoleResponse
 
 // NewCreateRoleResponse instantiates a new CreateRoleResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -52,11 +59,11 @@ func (o *CreateRoleResponse) GetData() []CreateRoleResponseData {
 
 // GetDataOk returns a tuple with the Data field value
 // and a boolean to check if the value has been set.
-func (o *CreateRoleResponse) GetDataOk() (*[]CreateRoleResponseData, bool) {
-	if o == nil  {
+func (o *CreateRoleResponse) GetDataOk() ([]CreateRoleResponseData, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.Data, true
+	return o.Data, true
 }
 
 // SetData sets field value
@@ -77,7 +84,7 @@ func (o *CreateRoleResponse) GetLinks() SelfLinks {
 // GetLinksOk returns a tuple with the Links field value
 // and a boolean to check if the value has been set.
 func (o *CreateRoleResponse) GetLinksOk() (*SelfLinks, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Links, true
@@ -89,14 +96,56 @@ func (o *CreateRoleResponse) SetLinks(v SelfLinks) {
 }
 
 func (o CreateRoleResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["data"] = o.Data
-	}
-	if true {
-		toSerialize["_links"] = o.Links
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CreateRoleResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["data"] = o.Data
+	toSerialize["_links"] = o.Links
+	return toSerialize, nil
+}
+
+func (o *CreateRoleResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"data",
+		"_links",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreateRoleResponse := _CreateRoleResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreateRoleResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateRoleResponse(varCreateRoleResponse)
+
+	return err
 }
 
 type NullableCreateRoleResponse struct {

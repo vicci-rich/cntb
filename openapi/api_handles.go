@@ -13,25 +13,21 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// HandlesApiService HandlesApi service
-type HandlesApiService service
+// HandlesAPIService HandlesAPI service
+type HandlesAPIService service
 
 type ApiCreateHandleRequest struct {
-	ctx _context.Context
-	ApiService *HandlesApiService
+	ctx context.Context
+	ApiService *HandlesAPIService
 	xRequestId *string
 	handleCreateRequest *HandleCreateRequest
 	xTraceId *string
@@ -42,17 +38,19 @@ func (r ApiCreateHandleRequest) XRequestId(xRequestId string) ApiCreateHandleReq
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCreateHandleRequest) HandleCreateRequest(handleCreateRequest HandleCreateRequest) ApiCreateHandleRequest {
 	r.handleCreateRequest = &handleCreateRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCreateHandleRequest) XTraceId(xTraceId string) ApiCreateHandleRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCreateHandleRequest) Execute() (HandleCreateResponse, *_nethttp.Response, error) {
+func (r ApiCreateHandleRequest) Execute() (*HandleCreateResponse, *http.Response, error) {
 	return r.ApiService.CreateHandleExecute(r)
 }
 
@@ -61,10 +59,10 @@ CreateHandle Create specific handle
 
 Create specific handle
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiCreateHandleRequest
 */
-func (a *HandlesApiService) CreateHandle(ctx _context.Context) ApiCreateHandleRequest {
+func (a *HandlesAPIService) CreateHandle(ctx context.Context) ApiCreateHandleRequest {
 	return ApiCreateHandleRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -73,26 +71,24 @@ func (a *HandlesApiService) CreateHandle(ctx _context.Context) ApiCreateHandleRe
 
 // Execute executes the request
 //  @return HandleCreateResponse
-func (a *HandlesApiService) CreateHandleExecute(r ApiCreateHandleRequest) (HandleCreateResponse, *_nethttp.Response, error) {
+func (a *HandlesAPIService) CreateHandleExecute(r ApiCreateHandleRequest) (*HandleCreateResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  HandleCreateResponse
+		formFiles            []formFile
+		localVarReturnValue  *HandleCreateResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "HandlesApiService.CreateHandle")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "HandlesAPIService.CreateHandle")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains/handles"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -117,13 +113,13 @@ func (a *HandlesApiService) CreateHandleExecute(r ApiCreateHandleRequest) (Handl
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.handleCreateRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -133,15 +129,15 @@ func (a *HandlesApiService) CreateHandleExecute(r ApiCreateHandleRequest) (Handl
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -150,7 +146,7 @@ func (a *HandlesApiService) CreateHandleExecute(r ApiCreateHandleRequest) (Handl
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -161,8 +157,8 @@ func (a *HandlesApiService) CreateHandleExecute(r ApiCreateHandleRequest) (Handl
 }
 
 type ApiListHandlesRequest struct {
-	ctx _context.Context
-	ApiService *HandlesApiService
+	ctx context.Context
+	ApiService *HandlesAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -182,63 +178,74 @@ func (r ApiListHandlesRequest) XRequestId(xRequestId string) ApiListHandlesReque
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiListHandlesRequest) XTraceId(xTraceId string) ApiListHandlesRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiListHandlesRequest) Page(page int64) ApiListHandlesRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiListHandlesRequest) Size(size int64) ApiListHandlesRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiListHandlesRequest) OrderBy(orderBy []string) ApiListHandlesRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // Filter as substring match for handle name.
 func (r ApiListHandlesRequest) Name(name string) ApiListHandlesRequest {
 	r.name = &name
 	return r
 }
+
 // Filter handles to show or not the public handles
 func (r ApiListHandlesRequest) ShowDefaults(showDefaults bool) ApiListHandlesRequest {
 	r.showDefaults = &showDefaults
 	return r
 }
+
 // full text search on handles on handleid, organization name, handlename 
 func (r ApiListHandlesRequest) Search(search string) ApiListHandlesRequest {
 	r.search = &search
 	return r
 }
+
 // list of country codes to filter handles that are available in these countries (comma separated)
 func (r ApiListHandlesRequest) Countries(countries string) ApiListHandlesRequest {
 	r.countries = &countries
 	return r
 }
+
 // Filter handles by type, e.g. person, organization.
 func (r ApiListHandlesRequest) HandleType(handleType string) ApiListHandlesRequest {
 	r.handleType = &handleType
 	return r
 }
+
 // Filter handles by first name.
 func (r ApiListHandlesRequest) FirstName(firstName string) ApiListHandlesRequest {
 	r.firstName = &firstName
 	return r
 }
+
 // Filter handles by last name.
 func (r ApiListHandlesRequest) LastName(lastName string) ApiListHandlesRequest {
 	r.lastName = &lastName
 	return r
 }
 
-func (r ApiListHandlesRequest) Execute() (HandleListResponse, *_nethttp.Response, error) {
+func (r ApiListHandlesRequest) Execute() (*HandleListResponse, *http.Response, error) {
 	return r.ApiService.ListHandlesExecute(r)
 }
 
@@ -247,10 +254,10 @@ ListHandles List all handles
 
 List and filter all your handles
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiListHandlesRequest
 */
-func (a *HandlesApiService) ListHandles(ctx _context.Context) ApiListHandlesRequest {
+func (a *HandlesAPIService) ListHandles(ctx context.Context) ApiListHandlesRequest {
 	return ApiListHandlesRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -259,67 +266,65 @@ func (a *HandlesApiService) ListHandles(ctx _context.Context) ApiListHandlesRequ
 
 // Execute executes the request
 //  @return HandleListResponse
-func (a *HandlesApiService) ListHandlesExecute(r ApiListHandlesRequest) (HandleListResponse, *_nethttp.Response, error) {
+func (a *HandlesAPIService) ListHandlesExecute(r ApiListHandlesRequest) (*HandleListResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  HandleListResponse
+		formFiles            []formFile
+		localVarReturnValue  *HandleListResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "HandlesApiService.ListHandles")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "HandlesAPIService.ListHandles")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains/handles"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.name != nil {
-		localVarQueryParams.Add("name", parameterToString(*r.name, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "name", r.name, "form", "")
 	}
 	if r.showDefaults != nil {
-		localVarQueryParams.Add("showDefaults", parameterToString(*r.showDefaults, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "showDefaults", r.showDefaults, "form", "")
 	}
 	if r.search != nil {
-		localVarQueryParams.Add("search", parameterToString(*r.search, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "search", r.search, "form", "")
 	}
 	if r.countries != nil {
-		localVarQueryParams.Add("countries", parameterToString(*r.countries, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "countries", r.countries, "form", "")
 	}
 	if r.handleType != nil {
-		localVarQueryParams.Add("handleType", parameterToString(*r.handleType, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "handleType", r.handleType, "form", "")
 	}
 	if r.firstName != nil {
-		localVarQueryParams.Add("firstName", parameterToString(*r.firstName, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "firstName", r.firstName, "form", "")
 	}
 	if r.lastName != nil {
-		localVarQueryParams.Add("lastName", parameterToString(*r.lastName, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "lastName", r.lastName, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -338,11 +343,11 @@ func (a *HandlesApiService) ListHandlesExecute(r ApiListHandlesRequest) (HandleL
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -352,15 +357,15 @@ func (a *HandlesApiService) ListHandlesExecute(r ApiListHandlesRequest) (HandleL
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -369,7 +374,7 @@ func (a *HandlesApiService) ListHandlesExecute(r ApiListHandlesRequest) (HandleL
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -380,8 +385,8 @@ func (a *HandlesApiService) ListHandlesExecute(r ApiListHandlesRequest) (HandleL
 }
 
 type ApiRemoveHandleRequest struct {
-	ctx _context.Context
-	ApiService *HandlesApiService
+	ctx context.Context
+	ApiService *HandlesAPIService
 	xRequestId *string
 	handleId string
 	xTraceId *string
@@ -392,13 +397,14 @@ func (r ApiRemoveHandleRequest) XRequestId(xRequestId string) ApiRemoveHandleReq
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRemoveHandleRequest) XTraceId(xTraceId string) ApiRemoveHandleRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRemoveHandleRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiRemoveHandleRequest) Execute() (*http.Response, error) {
 	return r.ApiService.RemoveHandleExecute(r)
 }
 
@@ -407,11 +413,11 @@ RemoveHandle Remove specific handle
 
 Remove specific handle
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param handleId The identifier of the handle
  @return ApiRemoveHandleRequest
 */
-func (a *HandlesApiService) RemoveHandle(ctx _context.Context, handleId string) ApiRemoveHandleRequest {
+func (a *HandlesAPIService) RemoveHandle(ctx context.Context, handleId string) ApiRemoveHandleRequest {
 	return ApiRemoveHandleRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -420,26 +426,24 @@ func (a *HandlesApiService) RemoveHandle(ctx _context.Context, handleId string) 
 }
 
 // Execute executes the request
-func (a *HandlesApiService) RemoveHandleExecute(r ApiRemoveHandleRequest) (*_nethttp.Response, error) {
+func (a *HandlesAPIService) RemoveHandleExecute(r ApiRemoveHandleRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "HandlesApiService.RemoveHandle")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "HandlesAPIService.RemoveHandle")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains/handles/{handleId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"handleId"+"}", _neturl.PathEscape(parameterToString(r.handleId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"handleId"+"}", url.PathEscape(parameterValueToString(r.handleId, "handleId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -461,11 +465,11 @@ func (a *HandlesApiService) RemoveHandleExecute(r ApiRemoveHandleRequest) (*_net
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -475,15 +479,15 @@ func (a *HandlesApiService) RemoveHandleExecute(r ApiRemoveHandleRequest) (*_net
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -494,8 +498,8 @@ func (a *HandlesApiService) RemoveHandleExecute(r ApiRemoveHandleRequest) (*_net
 }
 
 type ApiRetrieveHandleRequest struct {
-	ctx _context.Context
-	ApiService *HandlesApiService
+	ctx context.Context
+	ApiService *HandlesAPIService
 	xRequestId *string
 	handleId string
 	xTraceId *string
@@ -506,13 +510,14 @@ func (r ApiRetrieveHandleRequest) XRequestId(xRequestId string) ApiRetrieveHandl
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveHandleRequest) XTraceId(xTraceId string) ApiRetrieveHandleRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveHandleRequest) Execute() (HandleFindResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveHandleRequest) Execute() (*HandleFindResponse, *http.Response, error) {
 	return r.ApiService.RetrieveHandleExecute(r)
 }
 
@@ -521,11 +526,11 @@ RetrieveHandle Get specific handle
 
 Get specific handle
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param handleId The identifier of the handle
  @return ApiRetrieveHandleRequest
 */
-func (a *HandlesApiService) RetrieveHandle(ctx _context.Context, handleId string) ApiRetrieveHandleRequest {
+func (a *HandlesAPIService) RetrieveHandle(ctx context.Context, handleId string) ApiRetrieveHandleRequest {
 	return ApiRetrieveHandleRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -535,27 +540,25 @@ func (a *HandlesApiService) RetrieveHandle(ctx _context.Context, handleId string
 
 // Execute executes the request
 //  @return HandleFindResponse
-func (a *HandlesApiService) RetrieveHandleExecute(r ApiRetrieveHandleRequest) (HandleFindResponse, *_nethttp.Response, error) {
+func (a *HandlesAPIService) RetrieveHandleExecute(r ApiRetrieveHandleRequest) (*HandleFindResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  HandleFindResponse
+		formFiles            []formFile
+		localVarReturnValue  *HandleFindResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "HandlesApiService.RetrieveHandle")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "HandlesAPIService.RetrieveHandle")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains/handles/{handleId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"handleId"+"}", _neturl.PathEscape(parameterToString(r.handleId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"handleId"+"}", url.PathEscape(parameterValueToString(r.handleId, "handleId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -577,11 +580,11 @@ func (a *HandlesApiService) RetrieveHandleExecute(r ApiRetrieveHandleRequest) (H
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -591,15 +594,15 @@ func (a *HandlesApiService) RetrieveHandleExecute(r ApiRetrieveHandleRequest) (H
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -608,7 +611,7 @@ func (a *HandlesApiService) RetrieveHandleExecute(r ApiRetrieveHandleRequest) (H
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -619,8 +622,8 @@ func (a *HandlesApiService) RetrieveHandleExecute(r ApiRetrieveHandleRequest) (H
 }
 
 type ApiSetDefaultHandleRequest struct {
-	ctx _context.Context
-	ApiService *HandlesApiService
+	ctx context.Context
+	ApiService *HandlesAPIService
 	xRequestId *string
 	handleId string
 	xTraceId *string
@@ -631,13 +634,14 @@ func (r ApiSetDefaultHandleRequest) XRequestId(xRequestId string) ApiSetDefaultH
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiSetDefaultHandleRequest) XTraceId(xTraceId string) ApiSetDefaultHandleRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiSetDefaultHandleRequest) Execute() (SetDefaultHandleResponse, *_nethttp.Response, error) {
+func (r ApiSetDefaultHandleRequest) Execute() (*SetDefaultHandleResponse, *http.Response, error) {
 	return r.ApiService.SetDefaultHandleExecute(r)
 }
 
@@ -646,11 +650,11 @@ SetDefaultHandle Set default handle
 
 Set default handle
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param handleId The identifier of the handle
  @return ApiSetDefaultHandleRequest
 */
-func (a *HandlesApiService) SetDefaultHandle(ctx _context.Context, handleId string) ApiSetDefaultHandleRequest {
+func (a *HandlesAPIService) SetDefaultHandle(ctx context.Context, handleId string) ApiSetDefaultHandleRequest {
 	return ApiSetDefaultHandleRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -660,27 +664,25 @@ func (a *HandlesApiService) SetDefaultHandle(ctx _context.Context, handleId stri
 
 // Execute executes the request
 //  @return SetDefaultHandleResponse
-func (a *HandlesApiService) SetDefaultHandleExecute(r ApiSetDefaultHandleRequest) (SetDefaultHandleResponse, *_nethttp.Response, error) {
+func (a *HandlesAPIService) SetDefaultHandleExecute(r ApiSetDefaultHandleRequest) (*SetDefaultHandleResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPatch
+		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  SetDefaultHandleResponse
+		formFiles            []formFile
+		localVarReturnValue  *SetDefaultHandleResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "HandlesApiService.SetDefaultHandle")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "HandlesAPIService.SetDefaultHandle")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains/handles/{handleId}/default"
-	localVarPath = strings.Replace(localVarPath, "{"+"handleId"+"}", _neturl.PathEscape(parameterToString(r.handleId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"handleId"+"}", url.PathEscape(parameterValueToString(r.handleId, "handleId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -702,11 +704,11 @@ func (a *HandlesApiService) SetDefaultHandleExecute(r ApiSetDefaultHandleRequest
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -716,15 +718,15 @@ func (a *HandlesApiService) SetDefaultHandleExecute(r ApiSetDefaultHandleRequest
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -733,7 +735,7 @@ func (a *HandlesApiService) SetDefaultHandleExecute(r ApiSetDefaultHandleRequest
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -744,8 +746,8 @@ func (a *HandlesApiService) SetDefaultHandleExecute(r ApiSetDefaultHandleRequest
 }
 
 type ApiUpdateHandleRequest struct {
-	ctx _context.Context
-	ApiService *HandlesApiService
+	ctx context.Context
+	ApiService *HandlesAPIService
 	xRequestId *string
 	handleId string
 	handlePatchRequest *HandlePatchRequest
@@ -757,17 +759,19 @@ func (r ApiUpdateHandleRequest) XRequestId(xRequestId string) ApiUpdateHandleReq
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiUpdateHandleRequest) HandlePatchRequest(handlePatchRequest HandlePatchRequest) ApiUpdateHandleRequest {
 	r.handlePatchRequest = &handlePatchRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiUpdateHandleRequest) XTraceId(xTraceId string) ApiUpdateHandleRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiUpdateHandleRequest) Execute() (HandlePatchResponse, *_nethttp.Response, error) {
+func (r ApiUpdateHandleRequest) Execute() (*HandlePatchResponse, *http.Response, error) {
 	return r.ApiService.UpdateHandleExecute(r)
 }
 
@@ -776,11 +780,11 @@ UpdateHandle Update specific handle
 
 Update specific handle
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param handleId The identifier of the handle
  @return ApiUpdateHandleRequest
 */
-func (a *HandlesApiService) UpdateHandle(ctx _context.Context, handleId string) ApiUpdateHandleRequest {
+func (a *HandlesAPIService) UpdateHandle(ctx context.Context, handleId string) ApiUpdateHandleRequest {
 	return ApiUpdateHandleRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -790,27 +794,25 @@ func (a *HandlesApiService) UpdateHandle(ctx _context.Context, handleId string) 
 
 // Execute executes the request
 //  @return HandlePatchResponse
-func (a *HandlesApiService) UpdateHandleExecute(r ApiUpdateHandleRequest) (HandlePatchResponse, *_nethttp.Response, error) {
+func (a *HandlesAPIService) UpdateHandleExecute(r ApiUpdateHandleRequest) (*HandlePatchResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPut
+		localVarHTTPMethod   = http.MethodPut
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  HandlePatchResponse
+		formFiles            []formFile
+		localVarReturnValue  *HandlePatchResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "HandlesApiService.UpdateHandle")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "HandlesAPIService.UpdateHandle")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains/handles/{handleId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"handleId"+"}", _neturl.PathEscape(parameterToString(r.handleId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"handleId"+"}", url.PathEscape(parameterValueToString(r.handleId, "handleId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -835,13 +837,13 @@ func (a *HandlesApiService) UpdateHandleExecute(r ApiUpdateHandleRequest) (Handl
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.handlePatchRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -851,15 +853,15 @@ func (a *HandlesApiService) UpdateHandleExecute(r ApiUpdateHandleRequest) (Handl
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -868,7 +870,7 @@ func (a *HandlesApiService) UpdateHandleExecute(r ApiUpdateHandleRequest) (Handl
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

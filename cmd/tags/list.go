@@ -20,7 +20,7 @@ var tagsGetCmd = &cobra.Command{
 	Long:  `Retrieves information about one or multiple tags. Filter by name.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		ApiRetrieveTagListRequest := client.ApiClient().
-			TagsApi.RetrieveTagList(context.Background()).
+			TagsAPI.RetrieveTagList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).
 			Size(contaboCmd.Size).

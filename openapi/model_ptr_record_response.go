@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the PtrRecordResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &PtrRecordResponse{}
 
 // PtrRecordResponse struct for PtrRecordResponse
 type PtrRecordResponse struct {
@@ -28,6 +33,8 @@ type PtrRecordResponse struct {
 	// PTR
 	Ptr string `json:"ptr"`
 }
+
+type _PtrRecordResponse PtrRecordResponse
 
 // NewPtrRecordResponse instantiates a new PtrRecordResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -64,7 +71,7 @@ func (o *PtrRecordResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *PtrRecordResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -88,7 +95,7 @@ func (o *PtrRecordResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *PtrRecordResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -112,7 +119,7 @@ func (o *PtrRecordResponse) GetIp() string {
 // GetIpOk returns a tuple with the Ip field value
 // and a boolean to check if the value has been set.
 func (o *PtrRecordResponse) GetIpOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Ip, true
@@ -136,7 +143,7 @@ func (o *PtrRecordResponse) GetTtl() int64 {
 // GetTtlOk returns a tuple with the Ttl field value
 // and a boolean to check if the value has been set.
 func (o *PtrRecordResponse) GetTtlOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Ttl, true
@@ -160,7 +167,7 @@ func (o *PtrRecordResponse) GetPtr() string {
 // GetPtrOk returns a tuple with the Ptr field value
 // and a boolean to check if the value has been set.
 func (o *PtrRecordResponse) GetPtrOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Ptr, true
@@ -172,23 +179,62 @@ func (o *PtrRecordResponse) SetPtr(v string) {
 }
 
 func (o PtrRecordResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["ip"] = o.Ip
-	}
-	if true {
-		toSerialize["ttl"] = o.Ttl
-	}
-	if true {
-		toSerialize["ptr"] = o.Ptr
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o PtrRecordResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["ip"] = o.Ip
+	toSerialize["ttl"] = o.Ttl
+	toSerialize["ptr"] = o.Ptr
+	return toSerialize, nil
+}
+
+func (o *PtrRecordResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"ip",
+		"ttl",
+		"ptr",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varPtrRecordResponse := _PtrRecordResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varPtrRecordResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PtrRecordResponse(varPtrRecordResponse)
+
+	return err
 }
 
 type NullablePtrRecordResponse struct {

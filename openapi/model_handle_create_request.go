@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the HandleCreateRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &HandleCreateRequest{}
 
 // HandleCreateRequest struct for HandleCreateRequest
 type HandleCreateRequest struct {
@@ -38,6 +43,8 @@ type HandleCreateRequest struct {
 	// Handle fax
 	Fax *HandlePhone `json:"fax,omitempty"`
 }
+
+type _HandleCreateRequest HandleCreateRequest
 
 // NewHandleCreateRequest instantiates a new HandleCreateRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -76,7 +83,7 @@ func (o *HandleCreateRequest) GetHandleType() string {
 // GetHandleTypeOk returns a tuple with the HandleType field value
 // and a boolean to check if the value has been set.
 func (o *HandleCreateRequest) GetHandleTypeOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.HandleType, true
@@ -100,7 +107,7 @@ func (o *HandleCreateRequest) GetFirstName() string {
 // GetFirstNameOk returns a tuple with the FirstName field value
 // and a boolean to check if the value has been set.
 func (o *HandleCreateRequest) GetFirstNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.FirstName, true
@@ -124,7 +131,7 @@ func (o *HandleCreateRequest) GetLastName() string {
 // GetLastNameOk returns a tuple with the LastName field value
 // and a boolean to check if the value has been set.
 func (o *HandleCreateRequest) GetLastNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.LastName, true
@@ -137,7 +144,7 @@ func (o *HandleCreateRequest) SetLastName(v string) {
 
 // GetOrganization returns the Organization field value if set, zero value otherwise.
 func (o *HandleCreateRequest) GetOrganization() string {
-	if o == nil || o.Organization == nil {
+	if o == nil || IsNil(o.Organization) {
 		var ret string
 		return ret
 	}
@@ -147,7 +154,7 @@ func (o *HandleCreateRequest) GetOrganization() string {
 // GetOrganizationOk returns a tuple with the Organization field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *HandleCreateRequest) GetOrganizationOk() (*string, bool) {
-	if o == nil || o.Organization == nil {
+	if o == nil || IsNil(o.Organization) {
 		return nil, false
 	}
 	return o.Organization, true
@@ -155,7 +162,7 @@ func (o *HandleCreateRequest) GetOrganizationOk() (*string, bool) {
 
 // HasOrganization returns a boolean if a field has been set.
 func (o *HandleCreateRequest) HasOrganization() bool {
-	if o != nil && o.Organization != nil {
+	if o != nil && !IsNil(o.Organization) {
 		return true
 	}
 
@@ -180,7 +187,7 @@ func (o *HandleCreateRequest) GetEmail() string {
 // GetEmailOk returns a tuple with the Email field value
 // and a boolean to check if the value has been set.
 func (o *HandleCreateRequest) GetEmailOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Email, true
@@ -204,7 +211,7 @@ func (o *HandleCreateRequest) GetGender() string {
 // GetGenderOk returns a tuple with the Gender field value
 // and a boolean to check if the value has been set.
 func (o *HandleCreateRequest) GetGenderOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Gender, true
@@ -217,7 +224,7 @@ func (o *HandleCreateRequest) SetGender(v string) {
 
 // GetBirthInfo returns the BirthInfo field value if set, zero value otherwise.
 func (o *HandleCreateRequest) GetBirthInfo() HandleBirthInfo {
-	if o == nil || o.BirthInfo == nil {
+	if o == nil || IsNil(o.BirthInfo) {
 		var ret HandleBirthInfo
 		return ret
 	}
@@ -227,7 +234,7 @@ func (o *HandleCreateRequest) GetBirthInfo() HandleBirthInfo {
 // GetBirthInfoOk returns a tuple with the BirthInfo field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *HandleCreateRequest) GetBirthInfoOk() (*HandleBirthInfo, bool) {
-	if o == nil || o.BirthInfo == nil {
+	if o == nil || IsNil(o.BirthInfo) {
 		return nil, false
 	}
 	return o.BirthInfo, true
@@ -235,7 +242,7 @@ func (o *HandleCreateRequest) GetBirthInfoOk() (*HandleBirthInfo, bool) {
 
 // HasBirthInfo returns a boolean if a field has been set.
 func (o *HandleCreateRequest) HasBirthInfo() bool {
-	if o != nil && o.BirthInfo != nil {
+	if o != nil && !IsNil(o.BirthInfo) {
 		return true
 	}
 
@@ -260,7 +267,7 @@ func (o *HandleCreateRequest) GetAddress() HandleAddress {
 // GetAddressOk returns a tuple with the Address field value
 // and a boolean to check if the value has been set.
 func (o *HandleCreateRequest) GetAddressOk() (*HandleAddress, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Address, true
@@ -284,7 +291,7 @@ func (o *HandleCreateRequest) GetPhone() HandlePhone {
 // GetPhoneOk returns a tuple with the Phone field value
 // and a boolean to check if the value has been set.
 func (o *HandleCreateRequest) GetPhoneOk() (*HandlePhone, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Phone, true
@@ -297,7 +304,7 @@ func (o *HandleCreateRequest) SetPhone(v HandlePhone) {
 
 // GetFax returns the Fax field value if set, zero value otherwise.
 func (o *HandleCreateRequest) GetFax() HandlePhone {
-	if o == nil || o.Fax == nil {
+	if o == nil || IsNil(o.Fax) {
 		var ret HandlePhone
 		return ret
 	}
@@ -307,7 +314,7 @@ func (o *HandleCreateRequest) GetFax() HandlePhone {
 // GetFaxOk returns a tuple with the Fax field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *HandleCreateRequest) GetFaxOk() (*HandlePhone, bool) {
-	if o == nil || o.Fax == nil {
+	if o == nil || IsNil(o.Fax) {
 		return nil, false
 	}
 	return o.Fax, true
@@ -315,7 +322,7 @@ func (o *HandleCreateRequest) GetFaxOk() (*HandlePhone, bool) {
 
 // HasFax returns a boolean if a field has been set.
 func (o *HandleCreateRequest) HasFax() bool {
-	if o != nil && o.Fax != nil {
+	if o != nil && !IsNil(o.Fax) {
 		return true
 	}
 
@@ -328,38 +335,75 @@ func (o *HandleCreateRequest) SetFax(v HandlePhone) {
 }
 
 func (o HandleCreateRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["handleType"] = o.HandleType
-	}
-	if true {
-		toSerialize["firstName"] = o.FirstName
-	}
-	if true {
-		toSerialize["lastName"] = o.LastName
-	}
-	if o.Organization != nil {
-		toSerialize["organization"] = o.Organization
-	}
-	if true {
-		toSerialize["email"] = o.Email
-	}
-	if true {
-		toSerialize["gender"] = o.Gender
-	}
-	if o.BirthInfo != nil {
-		toSerialize["birthInfo"] = o.BirthInfo
-	}
-	if true {
-		toSerialize["address"] = o.Address
-	}
-	if true {
-		toSerialize["phone"] = o.Phone
-	}
-	if o.Fax != nil {
-		toSerialize["fax"] = o.Fax
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o HandleCreateRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["handleType"] = o.HandleType
+	toSerialize["firstName"] = o.FirstName
+	toSerialize["lastName"] = o.LastName
+	if !IsNil(o.Organization) {
+		toSerialize["organization"] = o.Organization
+	}
+	toSerialize["email"] = o.Email
+	toSerialize["gender"] = o.Gender
+	if !IsNil(o.BirthInfo) {
+		toSerialize["birthInfo"] = o.BirthInfo
+	}
+	toSerialize["address"] = o.Address
+	toSerialize["phone"] = o.Phone
+	if !IsNil(o.Fax) {
+		toSerialize["fax"] = o.Fax
+	}
+	return toSerialize, nil
+}
+
+func (o *HandleCreateRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"handleType",
+		"firstName",
+		"lastName",
+		"email",
+		"gender",
+		"address",
+		"phone",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varHandleCreateRequest := _HandleCreateRequest{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varHandleCreateRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = HandleCreateRequest(varHandleCreateRequest)
+
+	return err
 }
 
 type NullableHandleCreateRequest struct {

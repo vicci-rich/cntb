@@ -22,7 +22,7 @@ var instanceGetCmd = &cobra.Command{
 	Short: "Info about a specific instance.",
 	Long:  `Retrieves information about an instance identified by id.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		resp, httpResp, err := client.ApiClient().InstancesApi.
+		resp, httpResp, err := client.ApiClient().InstancesAPI.
 			RetrieveInstance(context.Background(), getInstanceId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

@@ -14,7 +14,12 @@ package openapi
 import (
 	"encoding/json"
 	"time"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CreateInstanceResponseData type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CreateInstanceResponseData{}
 
 // CreateInstanceResponseData struct for CreateInstanceResponseData
 type CreateInstanceResponseData struct {
@@ -40,6 +45,8 @@ type CreateInstanceResponseData struct {
 	// Array of `secretId`s of public SSH keys for logging into as `defaultUser` with administrator/root privileges. Applies to Linux/BSD systems. Please refer to Secrets Management API.
 	SshKeys []int64 `json:"sshKeys"`
 }
+
+type _CreateInstanceResponseData CreateInstanceResponseData
 
 // NewCreateInstanceResponseData instantiates a new CreateInstanceResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -82,7 +89,7 @@ func (o *CreateInstanceResponseData) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceResponseData) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -106,7 +113,7 @@ func (o *CreateInstanceResponseData) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceResponseData) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -130,7 +137,7 @@ func (o *CreateInstanceResponseData) GetInstanceId() int64 {
 // GetInstanceIdOk returns a tuple with the InstanceId field value
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceResponseData) GetInstanceIdOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.InstanceId, true
@@ -154,7 +161,7 @@ func (o *CreateInstanceResponseData) GetCreatedDate() time.Time {
 // GetCreatedDateOk returns a tuple with the CreatedDate field value
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceResponseData) GetCreatedDateOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CreatedDate, true
@@ -178,7 +185,7 @@ func (o *CreateInstanceResponseData) GetImageId() string {
 // GetImageIdOk returns a tuple with the ImageId field value
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceResponseData) GetImageIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ImageId, true
@@ -202,7 +209,7 @@ func (o *CreateInstanceResponseData) GetProductId() string {
 // GetProductIdOk returns a tuple with the ProductId field value
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceResponseData) GetProductIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ProductId, true
@@ -226,7 +233,7 @@ func (o *CreateInstanceResponseData) GetRegion() string {
 // GetRegionOk returns a tuple with the Region field value
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceResponseData) GetRegionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Region, true
@@ -249,11 +256,11 @@ func (o *CreateInstanceResponseData) GetAddOns() []AddOnResponse {
 
 // GetAddOnsOk returns a tuple with the AddOns field value
 // and a boolean to check if the value has been set.
-func (o *CreateInstanceResponseData) GetAddOnsOk() (*[]AddOnResponse, bool) {
-	if o == nil  {
+func (o *CreateInstanceResponseData) GetAddOnsOk() ([]AddOnResponse, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.AddOns, true
+	return o.AddOns, true
 }
 
 // SetAddOns sets field value
@@ -274,7 +281,7 @@ func (o *CreateInstanceResponseData) GetOsType() string {
 // GetOsTypeOk returns a tuple with the OsType field value
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceResponseData) GetOsTypeOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.OsType, true
@@ -298,7 +305,7 @@ func (o *CreateInstanceResponseData) GetStatus() InstanceStatus {
 // GetStatusOk returns a tuple with the Status field value
 // and a boolean to check if the value has been set.
 func (o *CreateInstanceResponseData) GetStatusOk() (*InstanceStatus, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Status, true
@@ -321,11 +328,11 @@ func (o *CreateInstanceResponseData) GetSshKeys() []int64 {
 
 // GetSshKeysOk returns a tuple with the SshKeys field value
 // and a boolean to check if the value has been set.
-func (o *CreateInstanceResponseData) GetSshKeysOk() (*[]int64, bool) {
-	if o == nil  {
+func (o *CreateInstanceResponseData) GetSshKeysOk() ([]int64, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.SshKeys, true
+	return o.SshKeys, true
 }
 
 // SetSshKeys sets field value
@@ -334,41 +341,74 @@ func (o *CreateInstanceResponseData) SetSshKeys(v []int64) {
 }
 
 func (o CreateInstanceResponseData) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["instanceId"] = o.InstanceId
-	}
-	if true {
-		toSerialize["createdDate"] = o.CreatedDate
-	}
-	if true {
-		toSerialize["imageId"] = o.ImageId
-	}
-	if true {
-		toSerialize["productId"] = o.ProductId
-	}
-	if true {
-		toSerialize["region"] = o.Region
-	}
-	if true {
-		toSerialize["addOns"] = o.AddOns
-	}
-	if true {
-		toSerialize["osType"] = o.OsType
-	}
-	if true {
-		toSerialize["status"] = o.Status
-	}
-	if true {
-		toSerialize["sshKeys"] = o.SshKeys
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CreateInstanceResponseData) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["instanceId"] = o.InstanceId
+	toSerialize["createdDate"] = o.CreatedDate
+	toSerialize["imageId"] = o.ImageId
+	toSerialize["productId"] = o.ProductId
+	toSerialize["region"] = o.Region
+	toSerialize["addOns"] = o.AddOns
+	toSerialize["osType"] = o.OsType
+	toSerialize["status"] = o.Status
+	toSerialize["sshKeys"] = o.SshKeys
+	return toSerialize, nil
+}
+
+func (o *CreateInstanceResponseData) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"instanceId",
+		"createdDate",
+		"imageId",
+		"productId",
+		"region",
+		"addOns",
+		"osType",
+		"status",
+		"sshKeys",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreateInstanceResponseData := _CreateInstanceResponseData{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreateInstanceResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateInstanceResponseData(varCreateInstanceResponseData)
+
+	return err
 }
 
 type NullableCreateInstanceResponseData struct {

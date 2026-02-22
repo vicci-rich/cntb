@@ -21,7 +21,7 @@ var objectsStorageGetCmd = &cobra.Command{
 	Example: `cntb get objectStorages`,
 	Run: func(cmd *cobra.Command, args []string) {
 		ApiRetrieveObjectStorageListRequest := client.ApiClient().
-			ObjectStoragesApi.RetrieveObjectStorageList(context.Background()).
+			ObjectStoragesAPI.RetrieveObjectStorageList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).
 			Size(contaboCmd.Size)

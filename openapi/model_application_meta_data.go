@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the ApplicationMetaData type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ApplicationMetaData{}
 
 // ApplicationMetaData struct for ApplicationMetaData
 type ApplicationMetaData struct {
@@ -23,6 +28,8 @@ type ApplicationMetaData struct {
 	DocumentationUrls []string `json:"documentationUrls"`
 	RequiresPasswordForInstall bool `json:"requiresPasswordForInstall"`
 }
+
+type _ApplicationMetaData ApplicationMetaData
 
 // NewApplicationMetaData instantiates a new ApplicationMetaData object
 // This constructor will assign default values to properties that have it defined,
@@ -58,11 +65,11 @@ func (o *ApplicationMetaData) GetUrls() []string {
 
 // GetUrlsOk returns a tuple with the Urls field value
 // and a boolean to check if the value has been set.
-func (o *ApplicationMetaData) GetUrlsOk() (*[]string, bool) {
-	if o == nil  {
+func (o *ApplicationMetaData) GetUrlsOk() ([]string, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.Urls, true
+	return o.Urls, true
 }
 
 // SetUrls sets field value
@@ -83,7 +90,7 @@ func (o *ApplicationMetaData) GetLogoUrl() string {
 // GetLogoUrlOk returns a tuple with the LogoUrl field value
 // and a boolean to check if the value has been set.
 func (o *ApplicationMetaData) GetLogoUrlOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.LogoUrl, true
@@ -107,7 +114,7 @@ func (o *ApplicationMetaData) GetInitialUsername() string {
 // GetInitialUsernameOk returns a tuple with the InitialUsername field value
 // and a boolean to check if the value has been set.
 func (o *ApplicationMetaData) GetInitialUsernameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.InitialUsername, true
@@ -130,11 +137,11 @@ func (o *ApplicationMetaData) GetDocumentationUrls() []string {
 
 // GetDocumentationUrlsOk returns a tuple with the DocumentationUrls field value
 // and a boolean to check if the value has been set.
-func (o *ApplicationMetaData) GetDocumentationUrlsOk() (*[]string, bool) {
-	if o == nil  {
+func (o *ApplicationMetaData) GetDocumentationUrlsOk() ([]string, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.DocumentationUrls, true
+	return o.DocumentationUrls, true
 }
 
 // SetDocumentationUrls sets field value
@@ -155,7 +162,7 @@ func (o *ApplicationMetaData) GetRequiresPasswordForInstall() bool {
 // GetRequiresPasswordForInstallOk returns a tuple with the RequiresPasswordForInstall field value
 // and a boolean to check if the value has been set.
 func (o *ApplicationMetaData) GetRequiresPasswordForInstallOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.RequiresPasswordForInstall, true
@@ -167,23 +174,62 @@ func (o *ApplicationMetaData) SetRequiresPasswordForInstall(v bool) {
 }
 
 func (o ApplicationMetaData) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["urls"] = o.Urls
-	}
-	if true {
-		toSerialize["logoUrl"] = o.LogoUrl
-	}
-	if true {
-		toSerialize["initialUsername"] = o.InitialUsername
-	}
-	if true {
-		toSerialize["documentationUrls"] = o.DocumentationUrls
-	}
-	if true {
-		toSerialize["requiresPasswordForInstall"] = o.RequiresPasswordForInstall
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o ApplicationMetaData) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["urls"] = o.Urls
+	toSerialize["logoUrl"] = o.LogoUrl
+	toSerialize["initialUsername"] = o.InitialUsername
+	toSerialize["documentationUrls"] = o.DocumentationUrls
+	toSerialize["requiresPasswordForInstall"] = o.RequiresPasswordForInstall
+	return toSerialize, nil
+}
+
+func (o *ApplicationMetaData) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"urls",
+		"logoUrl",
+		"initialUsername",
+		"documentationUrls",
+		"requiresPasswordForInstall",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varApplicationMetaData := _ApplicationMetaData{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varApplicationMetaData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ApplicationMetaData(varApplicationMetaData)
+
+	return err
 }
 
 type NullableApplicationMetaData struct {

@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CreateSecretRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CreateSecretRequest{}
 
 // CreateSecretRequest struct for CreateSecretRequest
 type CreateSecretRequest struct {
@@ -24,6 +29,8 @@ type CreateSecretRequest struct {
 	// The type of the secret. Can be `password` or `ssh`
 	Type string `json:"type"`
 }
+
+type _CreateSecretRequest CreateSecretRequest
 
 // NewCreateSecretRequest instantiates a new CreateSecretRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -58,7 +65,7 @@ func (o *CreateSecretRequest) GetName() string {
 // GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *CreateSecretRequest) GetNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Name, true
@@ -82,7 +89,7 @@ func (o *CreateSecretRequest) GetValue() string {
 // GetValueOk returns a tuple with the Value field value
 // and a boolean to check if the value has been set.
 func (o *CreateSecretRequest) GetValueOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Value, true
@@ -106,7 +113,7 @@ func (o *CreateSecretRequest) GetType() string {
 // GetTypeOk returns a tuple with the Type field value
 // and a boolean to check if the value has been set.
 func (o *CreateSecretRequest) GetTypeOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Type, true
@@ -118,17 +125,58 @@ func (o *CreateSecretRequest) SetType(v string) {
 }
 
 func (o CreateSecretRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["name"] = o.Name
-	}
-	if true {
-		toSerialize["value"] = o.Value
-	}
-	if true {
-		toSerialize["type"] = o.Type
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CreateSecretRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["name"] = o.Name
+	toSerialize["value"] = o.Value
+	toSerialize["type"] = o.Type
+	return toSerialize, nil
+}
+
+func (o *CreateSecretRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"name",
+		"value",
+		"type",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreateSecretRequest := _CreateSecretRequest{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreateSecretRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateSecretRequest(varCreateSecretRequest)
+
+	return err
 }
 
 type NullableCreateSecretRequest struct {

@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the AssignedTagResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &AssignedTagResponse{}
 
 // AssignedTagResponse struct for AssignedTagResponse
 type AssignedTagResponse struct {
@@ -22,6 +27,8 @@ type AssignedTagResponse struct {
 	// Tag's name
 	TagName string `json:"tagName"`
 }
+
+type _AssignedTagResponse AssignedTagResponse
 
 // NewAssignedTagResponse instantiates a new AssignedTagResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -55,7 +62,7 @@ func (o *AssignedTagResponse) GetTagId() float32 {
 // GetTagIdOk returns a tuple with the TagId field value
 // and a boolean to check if the value has been set.
 func (o *AssignedTagResponse) GetTagIdOk() (*float32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TagId, true
@@ -79,7 +86,7 @@ func (o *AssignedTagResponse) GetTagName() string {
 // GetTagNameOk returns a tuple with the TagName field value
 // and a boolean to check if the value has been set.
 func (o *AssignedTagResponse) GetTagNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TagName, true
@@ -91,14 +98,56 @@ func (o *AssignedTagResponse) SetTagName(v string) {
 }
 
 func (o AssignedTagResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tagId"] = o.TagId
-	}
-	if true {
-		toSerialize["tagName"] = o.TagName
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o AssignedTagResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tagId"] = o.TagId
+	toSerialize["tagName"] = o.TagName
+	return toSerialize, nil
+}
+
+func (o *AssignedTagResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tagId",
+		"tagName",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varAssignedTagResponse := _AssignedTagResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varAssignedTagResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AssignedTagResponse(varAssignedTagResponse)
+
+	return err
 }
 
 type NullableAssignedTagResponse struct {

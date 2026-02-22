@@ -114,7 +114,7 @@ var objectCreateCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		// get object storage
 		ApiRetrieveObjectStorageRequest := client.ApiClient().
-			ObjectStoragesApi.RetrieveObjectStorage(context.Background(), createObjectObjectStorageId).
+			ObjectStoragesAPI.RetrieveObjectStorage(context.Background(), createObjectObjectStorageId).
 			XRequestId(uuid.NewV4().String())
 
 		objStorageRetrieveResponse, httpResp, err := ApiRetrieveObjectStorageRequest.Execute()

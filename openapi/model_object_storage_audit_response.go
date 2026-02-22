@@ -14,7 +14,12 @@ package openapi
 import (
 	"encoding/json"
 	"time"
+	"bytes"
+	"fmt"
 )
+
+// checks if the ObjectStorageAuditResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ObjectStorageAuditResponse{}
 
 // ObjectStorageAuditResponse struct for ObjectStorageAuditResponse
 type ObjectStorageAuditResponse struct {
@@ -39,8 +44,10 @@ type ObjectStorageAuditResponse struct {
 	// Object Storage Id
 	ObjectStorageId string `json:"objectStorageId"`
 	// List of actual changes.
-	Changes *map[string]interface{} `json:"changes,omitempty"`
+	Changes map[string]interface{} `json:"changes,omitempty"`
 }
+
+type _ObjectStorageAuditResponse ObjectStorageAuditResponse
 
 // NewObjectStorageAuditResponse instantiates a new ObjectStorageAuditResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -82,7 +89,7 @@ func (o *ObjectStorageAuditResponse) GetId() int64 {
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
 func (o *ObjectStorageAuditResponse) GetIdOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Id, true
@@ -106,7 +113,7 @@ func (o *ObjectStorageAuditResponse) GetAction() string {
 // GetActionOk returns a tuple with the Action field value
 // and a boolean to check if the value has been set.
 func (o *ObjectStorageAuditResponse) GetActionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Action, true
@@ -130,7 +137,7 @@ func (o *ObjectStorageAuditResponse) GetTimestamp() time.Time {
 // GetTimestampOk returns a tuple with the Timestamp field value
 // and a boolean to check if the value has been set.
 func (o *ObjectStorageAuditResponse) GetTimestampOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Timestamp, true
@@ -154,7 +161,7 @@ func (o *ObjectStorageAuditResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *ObjectStorageAuditResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -178,7 +185,7 @@ func (o *ObjectStorageAuditResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *ObjectStorageAuditResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -202,7 +209,7 @@ func (o *ObjectStorageAuditResponse) GetChangedBy() string {
 // GetChangedByOk returns a tuple with the ChangedBy field value
 // and a boolean to check if the value has been set.
 func (o *ObjectStorageAuditResponse) GetChangedByOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ChangedBy, true
@@ -226,7 +233,7 @@ func (o *ObjectStorageAuditResponse) GetUsername() string {
 // GetUsernameOk returns a tuple with the Username field value
 // and a boolean to check if the value has been set.
 func (o *ObjectStorageAuditResponse) GetUsernameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Username, true
@@ -250,7 +257,7 @@ func (o *ObjectStorageAuditResponse) GetRequestId() string {
 // GetRequestIdOk returns a tuple with the RequestId field value
 // and a boolean to check if the value has been set.
 func (o *ObjectStorageAuditResponse) GetRequestIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.RequestId, true
@@ -274,7 +281,7 @@ func (o *ObjectStorageAuditResponse) GetTraceId() string {
 // GetTraceIdOk returns a tuple with the TraceId field value
 // and a boolean to check if the value has been set.
 func (o *ObjectStorageAuditResponse) GetTraceIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TraceId, true
@@ -298,7 +305,7 @@ func (o *ObjectStorageAuditResponse) GetObjectStorageId() string {
 // GetObjectStorageIdOk returns a tuple with the ObjectStorageId field value
 // and a boolean to check if the value has been set.
 func (o *ObjectStorageAuditResponse) GetObjectStorageIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ObjectStorageId, true
@@ -311,25 +318,25 @@ func (o *ObjectStorageAuditResponse) SetObjectStorageId(v string) {
 
 // GetChanges returns the Changes field value if set, zero value otherwise.
 func (o *ObjectStorageAuditResponse) GetChanges() map[string]interface{} {
-	if o == nil || o.Changes == nil {
+	if o == nil || IsNil(o.Changes) {
 		var ret map[string]interface{}
 		return ret
 	}
-	return *o.Changes
+	return o.Changes
 }
 
 // GetChangesOk returns a tuple with the Changes field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ObjectStorageAuditResponse) GetChangesOk() (*map[string]interface{}, bool) {
-	if o == nil || o.Changes == nil {
-		return nil, false
+func (o *ObjectStorageAuditResponse) GetChangesOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.Changes) {
+		return map[string]interface{}{}, false
 	}
 	return o.Changes, true
 }
 
 // HasChanges returns a boolean if a field has been set.
 func (o *ObjectStorageAuditResponse) HasChanges() bool {
-	if o != nil && o.Changes != nil {
+	if o != nil && !IsNil(o.Changes) {
 		return true
 	}
 
@@ -338,45 +345,79 @@ func (o *ObjectStorageAuditResponse) HasChanges() bool {
 
 // SetChanges gets a reference to the given map[string]interface{} and assigns it to the Changes field.
 func (o *ObjectStorageAuditResponse) SetChanges(v map[string]interface{}) {
-	o.Changes = &v
+	o.Changes = v
 }
 
 func (o ObjectStorageAuditResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["id"] = o.Id
-	}
-	if true {
-		toSerialize["action"] = o.Action
-	}
-	if true {
-		toSerialize["timestamp"] = o.Timestamp
-	}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["changedBy"] = o.ChangedBy
-	}
-	if true {
-		toSerialize["username"] = o.Username
-	}
-	if true {
-		toSerialize["requestId"] = o.RequestId
-	}
-	if true {
-		toSerialize["traceId"] = o.TraceId
-	}
-	if true {
-		toSerialize["objectStorageId"] = o.ObjectStorageId
-	}
-	if o.Changes != nil {
-		toSerialize["changes"] = o.Changes
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o ObjectStorageAuditResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["id"] = o.Id
+	toSerialize["action"] = o.Action
+	toSerialize["timestamp"] = o.Timestamp
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["changedBy"] = o.ChangedBy
+	toSerialize["username"] = o.Username
+	toSerialize["requestId"] = o.RequestId
+	toSerialize["traceId"] = o.TraceId
+	toSerialize["objectStorageId"] = o.ObjectStorageId
+	if !IsNil(o.Changes) {
+		toSerialize["changes"] = o.Changes
+	}
+	return toSerialize, nil
+}
+
+func (o *ObjectStorageAuditResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"id",
+		"action",
+		"timestamp",
+		"tenantId",
+		"customerId",
+		"changedBy",
+		"username",
+		"requestId",
+		"traceId",
+		"objectStorageId",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varObjectStorageAuditResponse := _ObjectStorageAuditResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varObjectStorageAuditResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ObjectStorageAuditResponse(varObjectStorageAuditResponse)
+
+	return err
 }
 
 type NullableObjectStorageAuditResponse struct {

@@ -45,7 +45,7 @@ var snapshotCreateCmd = &cobra.Command{
 				Decode(&createSnapshotRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().SnapshotsApi.
+		resp, httpResp, err := client.ApiClient().SnapshotsAPI.
 			CreateSnapshot(context.Background(), createInstanceId).
 			XRequestId(uuid.NewV4().String()).
 			CreateSnapshotRequest(createSnapshotRequest).Execute()

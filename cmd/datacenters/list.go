@@ -19,7 +19,7 @@ var regionGetCmd = &cobra.Command{
 	Long:  `Retrieves all available datacenters.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		ApiRetrieveDatacenterListRequest := client.ApiClient().
-			ObjectStoragesApi.RetrieveDataCenterList(context.Background()).
+			ObjectStoragesAPI.RetrieveDataCenterList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).
 			Size(contaboCmd.Size).

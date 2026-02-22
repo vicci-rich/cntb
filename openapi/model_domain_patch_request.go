@@ -15,10 +15,13 @@ import (
 	"encoding/json"
 )
 
+// checks if the DomainPatchRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &DomainPatchRequest{}
+
 // DomainPatchRequest struct for DomainPatchRequest
 type DomainPatchRequest struct {
 	// Nameservers
-	Nameservers *[]Nameserver `json:"nameservers,omitempty"`
+	Nameservers []Nameserver `json:"nameservers,omitempty"`
 	// The handles of the domain
 	Handles *DomainHandles `json:"handles,omitempty"`
 }
@@ -42,17 +45,17 @@ func NewDomainPatchRequestWithDefaults() *DomainPatchRequest {
 
 // GetNameservers returns the Nameservers field value if set, zero value otherwise.
 func (o *DomainPatchRequest) GetNameservers() []Nameserver {
-	if o == nil || o.Nameservers == nil {
+	if o == nil || IsNil(o.Nameservers) {
 		var ret []Nameserver
 		return ret
 	}
-	return *o.Nameservers
+	return o.Nameservers
 }
 
 // GetNameserversOk returns a tuple with the Nameservers field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *DomainPatchRequest) GetNameserversOk() (*[]Nameserver, bool) {
-	if o == nil || o.Nameservers == nil {
+func (o *DomainPatchRequest) GetNameserversOk() ([]Nameserver, bool) {
+	if o == nil || IsNil(o.Nameservers) {
 		return nil, false
 	}
 	return o.Nameservers, true
@@ -60,7 +63,7 @@ func (o *DomainPatchRequest) GetNameserversOk() (*[]Nameserver, bool) {
 
 // HasNameservers returns a boolean if a field has been set.
 func (o *DomainPatchRequest) HasNameservers() bool {
-	if o != nil && o.Nameservers != nil {
+	if o != nil && !IsNil(o.Nameservers) {
 		return true
 	}
 
@@ -69,12 +72,12 @@ func (o *DomainPatchRequest) HasNameservers() bool {
 
 // SetNameservers gets a reference to the given []Nameserver and assigns it to the Nameservers field.
 func (o *DomainPatchRequest) SetNameservers(v []Nameserver) {
-	o.Nameservers = &v
+	o.Nameservers = v
 }
 
 // GetHandles returns the Handles field value if set, zero value otherwise.
 func (o *DomainPatchRequest) GetHandles() DomainHandles {
-	if o == nil || o.Handles == nil {
+	if o == nil || IsNil(o.Handles) {
 		var ret DomainHandles
 		return ret
 	}
@@ -84,7 +87,7 @@ func (o *DomainPatchRequest) GetHandles() DomainHandles {
 // GetHandlesOk returns a tuple with the Handles field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *DomainPatchRequest) GetHandlesOk() (*DomainHandles, bool) {
-	if o == nil || o.Handles == nil {
+	if o == nil || IsNil(o.Handles) {
 		return nil, false
 	}
 	return o.Handles, true
@@ -92,7 +95,7 @@ func (o *DomainPatchRequest) GetHandlesOk() (*DomainHandles, bool) {
 
 // HasHandles returns a boolean if a field has been set.
 func (o *DomainPatchRequest) HasHandles() bool {
-	if o != nil && o.Handles != nil {
+	if o != nil && !IsNil(o.Handles) {
 		return true
 	}
 
@@ -105,14 +108,22 @@ func (o *DomainPatchRequest) SetHandles(v DomainHandles) {
 }
 
 func (o DomainPatchRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.Nameservers != nil {
-		toSerialize["nameservers"] = o.Nameservers
-	}
-	if o.Handles != nil {
-		toSerialize["handles"] = o.Handles
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o DomainPatchRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Nameservers) {
+		toSerialize["nameservers"] = o.Nameservers
+	}
+	if !IsNil(o.Handles) {
+		toSerialize["handles"] = o.Handles
+	}
+	return toSerialize, nil
 }
 
 type NullableDomainPatchRequest struct {

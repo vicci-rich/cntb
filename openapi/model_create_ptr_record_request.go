@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CreatePtrRecordRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CreatePtrRecordRequest{}
 
 // CreatePtrRecordRequest struct for CreatePtrRecordRequest
 type CreatePtrRecordRequest struct {
@@ -24,6 +29,8 @@ type CreatePtrRecordRequest struct {
 	// Time to live for the PTR record in seconds
 	Ttl int64 `json:"ttl"`
 }
+
+type _CreatePtrRecordRequest CreatePtrRecordRequest
 
 // NewCreatePtrRecordRequest instantiates a new CreatePtrRecordRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -58,7 +65,7 @@ func (o *CreatePtrRecordRequest) GetPtr() string {
 // GetPtrOk returns a tuple with the Ptr field value
 // and a boolean to check if the value has been set.
 func (o *CreatePtrRecordRequest) GetPtrOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Ptr, true
@@ -82,7 +89,7 @@ func (o *CreatePtrRecordRequest) GetIp() string {
 // GetIpOk returns a tuple with the Ip field value
 // and a boolean to check if the value has been set.
 func (o *CreatePtrRecordRequest) GetIpOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Ip, true
@@ -106,7 +113,7 @@ func (o *CreatePtrRecordRequest) GetTtl() int64 {
 // GetTtlOk returns a tuple with the Ttl field value
 // and a boolean to check if the value has been set.
 func (o *CreatePtrRecordRequest) GetTtlOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Ttl, true
@@ -118,17 +125,58 @@ func (o *CreatePtrRecordRequest) SetTtl(v int64) {
 }
 
 func (o CreatePtrRecordRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["ptr"] = o.Ptr
-	}
-	if true {
-		toSerialize["ip"] = o.Ip
-	}
-	if true {
-		toSerialize["ttl"] = o.Ttl
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CreatePtrRecordRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["ptr"] = o.Ptr
+	toSerialize["ip"] = o.Ip
+	toSerialize["ttl"] = o.Ttl
+	return toSerialize, nil
+}
+
+func (o *CreatePtrRecordRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"ptr",
+		"ip",
+		"ttl",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreatePtrRecordRequest := _CreatePtrRecordRequest{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreatePtrRecordRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatePtrRecordRequest(varCreatePtrRecordRequest)
+
+	return err
 }
 
 type NullableCreatePtrRecordRequest struct {

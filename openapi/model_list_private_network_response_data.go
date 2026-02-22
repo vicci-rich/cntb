@@ -14,7 +14,12 @@ package openapi
 import (
 	"encoding/json"
 	"time"
+	"bytes"
+	"fmt"
 )
+
+// checks if the ListPrivateNetworkResponseData type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ListPrivateNetworkResponseData{}
 
 // ListPrivateNetworkResponseData struct for ListPrivateNetworkResponseData
 type ListPrivateNetworkResponseData struct {
@@ -42,6 +47,8 @@ type ListPrivateNetworkResponseData struct {
 	CreatedDate time.Time `json:"createdDate"`
 	Instances []Instances `json:"instances"`
 }
+
+type _ListPrivateNetworkResponseData ListPrivateNetworkResponseData
 
 // NewListPrivateNetworkResponseData instantiates a new ListPrivateNetworkResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +92,7 @@ func (o *ListPrivateNetworkResponseData) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *ListPrivateNetworkResponseData) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -109,7 +116,7 @@ func (o *ListPrivateNetworkResponseData) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *ListPrivateNetworkResponseData) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -133,7 +140,7 @@ func (o *ListPrivateNetworkResponseData) GetPrivateNetworkId() int64 {
 // GetPrivateNetworkIdOk returns a tuple with the PrivateNetworkId field value
 // and a boolean to check if the value has been set.
 func (o *ListPrivateNetworkResponseData) GetPrivateNetworkIdOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.PrivateNetworkId, true
@@ -157,7 +164,7 @@ func (o *ListPrivateNetworkResponseData) GetDataCenter() string {
 // GetDataCenterOk returns a tuple with the DataCenter field value
 // and a boolean to check if the value has been set.
 func (o *ListPrivateNetworkResponseData) GetDataCenterOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.DataCenter, true
@@ -181,7 +188,7 @@ func (o *ListPrivateNetworkResponseData) GetRegion() string {
 // GetRegionOk returns a tuple with the Region field value
 // and a boolean to check if the value has been set.
 func (o *ListPrivateNetworkResponseData) GetRegionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Region, true
@@ -205,7 +212,7 @@ func (o *ListPrivateNetworkResponseData) GetRegionName() string {
 // GetRegionNameOk returns a tuple with the RegionName field value
 // and a boolean to check if the value has been set.
 func (o *ListPrivateNetworkResponseData) GetRegionNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.RegionName, true
@@ -229,7 +236,7 @@ func (o *ListPrivateNetworkResponseData) GetName() string {
 // GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *ListPrivateNetworkResponseData) GetNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Name, true
@@ -253,7 +260,7 @@ func (o *ListPrivateNetworkResponseData) GetDescription() string {
 // GetDescriptionOk returns a tuple with the Description field value
 // and a boolean to check if the value has been set.
 func (o *ListPrivateNetworkResponseData) GetDescriptionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Description, true
@@ -277,7 +284,7 @@ func (o *ListPrivateNetworkResponseData) GetCidr() string {
 // GetCidrOk returns a tuple with the Cidr field value
 // and a boolean to check if the value has been set.
 func (o *ListPrivateNetworkResponseData) GetCidrOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Cidr, true
@@ -301,7 +308,7 @@ func (o *ListPrivateNetworkResponseData) GetAvailableIps() int64 {
 // GetAvailableIpsOk returns a tuple with the AvailableIps field value
 // and a boolean to check if the value has been set.
 func (o *ListPrivateNetworkResponseData) GetAvailableIpsOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.AvailableIps, true
@@ -325,7 +332,7 @@ func (o *ListPrivateNetworkResponseData) GetCreatedDate() time.Time {
 // GetCreatedDateOk returns a tuple with the CreatedDate field value
 // and a boolean to check if the value has been set.
 func (o *ListPrivateNetworkResponseData) GetCreatedDateOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CreatedDate, true
@@ -348,11 +355,11 @@ func (o *ListPrivateNetworkResponseData) GetInstances() []Instances {
 
 // GetInstancesOk returns a tuple with the Instances field value
 // and a boolean to check if the value has been set.
-func (o *ListPrivateNetworkResponseData) GetInstancesOk() (*[]Instances, bool) {
-	if o == nil  {
+func (o *ListPrivateNetworkResponseData) GetInstancesOk() ([]Instances, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.Instances, true
+	return o.Instances, true
 }
 
 // SetInstances sets field value
@@ -361,44 +368,76 @@ func (o *ListPrivateNetworkResponseData) SetInstances(v []Instances) {
 }
 
 func (o ListPrivateNetworkResponseData) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["privateNetworkId"] = o.PrivateNetworkId
-	}
-	if true {
-		toSerialize["dataCenter"] = o.DataCenter
-	}
-	if true {
-		toSerialize["region"] = o.Region
-	}
-	if true {
-		toSerialize["regionName"] = o.RegionName
-	}
-	if true {
-		toSerialize["name"] = o.Name
-	}
-	if true {
-		toSerialize["description"] = o.Description
-	}
-	if true {
-		toSerialize["cidr"] = o.Cidr
-	}
-	if true {
-		toSerialize["availableIps"] = o.AvailableIps
-	}
-	if true {
-		toSerialize["createdDate"] = o.CreatedDate
-	}
-	if true {
-		toSerialize["instances"] = o.Instances
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o ListPrivateNetworkResponseData) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["privateNetworkId"] = o.PrivateNetworkId
+	toSerialize["dataCenter"] = o.DataCenter
+	toSerialize["region"] = o.Region
+	toSerialize["regionName"] = o.RegionName
+	toSerialize["name"] = o.Name
+	toSerialize["description"] = o.Description
+	toSerialize["cidr"] = o.Cidr
+	toSerialize["availableIps"] = o.AvailableIps
+	toSerialize["createdDate"] = o.CreatedDate
+	toSerialize["instances"] = o.Instances
+	return toSerialize, nil
+}
+
+func (o *ListPrivateNetworkResponseData) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"privateNetworkId",
+		"dataCenter",
+		"region",
+		"regionName",
+		"name",
+		"description",
+		"cidr",
+		"availableIps",
+		"createdDate",
+		"instances",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varListPrivateNetworkResponseData := _ListPrivateNetworkResponseData{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varListPrivateNetworkResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListPrivateNetworkResponseData(varListPrivateNetworkResponseData)
+
+	return err
 }
 
 type NullableListPrivateNetworkResponseData struct {

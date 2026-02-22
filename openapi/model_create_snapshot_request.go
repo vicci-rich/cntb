@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CreateSnapshotRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CreateSnapshotRequest{}
 
 // CreateSnapshotRequest struct for CreateSnapshotRequest
 type CreateSnapshotRequest struct {
@@ -22,6 +27,8 @@ type CreateSnapshotRequest struct {
 	// The description of the snapshot. There is a limit of 255 characters per snapshot.
 	Description *string `json:"description,omitempty"`
 }
+
+type _CreateSnapshotRequest CreateSnapshotRequest
 
 // NewCreateSnapshotRequest instantiates a new CreateSnapshotRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -54,7 +61,7 @@ func (o *CreateSnapshotRequest) GetName() string {
 // GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *CreateSnapshotRequest) GetNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Name, true
@@ -67,7 +74,7 @@ func (o *CreateSnapshotRequest) SetName(v string) {
 
 // GetDescription returns the Description field value if set, zero value otherwise.
 func (o *CreateSnapshotRequest) GetDescription() string {
-	if o == nil || o.Description == nil {
+	if o == nil || IsNil(o.Description) {
 		var ret string
 		return ret
 	}
@@ -77,7 +84,7 @@ func (o *CreateSnapshotRequest) GetDescription() string {
 // GetDescriptionOk returns a tuple with the Description field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateSnapshotRequest) GetDescriptionOk() (*string, bool) {
-	if o == nil || o.Description == nil {
+	if o == nil || IsNil(o.Description) {
 		return nil, false
 	}
 	return o.Description, true
@@ -85,7 +92,7 @@ func (o *CreateSnapshotRequest) GetDescriptionOk() (*string, bool) {
 
 // HasDescription returns a boolean if a field has been set.
 func (o *CreateSnapshotRequest) HasDescription() bool {
-	if o != nil && o.Description != nil {
+	if o != nil && !IsNil(o.Description) {
 		return true
 	}
 
@@ -98,14 +105,57 @@ func (o *CreateSnapshotRequest) SetDescription(v string) {
 }
 
 func (o CreateSnapshotRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["name"] = o.Name
-	}
-	if o.Description != nil {
-		toSerialize["description"] = o.Description
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CreateSnapshotRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["name"] = o.Name
+	if !IsNil(o.Description) {
+		toSerialize["description"] = o.Description
+	}
+	return toSerialize, nil
+}
+
+func (o *CreateSnapshotRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"name",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreateSnapshotRequest := _CreateSnapshotRequest{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreateSnapshotRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateSnapshotRequest(varCreateSnapshotRequest)
+
+	return err
 }
 
 type NullableCreateSnapshotRequest struct {

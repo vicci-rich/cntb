@@ -24,7 +24,7 @@ var roleEditCmd = &cobra.Command{
 	Long:  `Modify an existing role in your editor.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		// get original content
-		resp, httpResp, err := client.ApiClient().RolesApi.
+		resp, httpResp, err := client.ApiClient().RolesAPI.
 			RetrieveRole(context.Background(), editRoleId).
 			XRequestId(uuid.NewV4().String()).Execute()
 
@@ -61,7 +61,7 @@ var roleEditCmd = &cobra.Command{
 			// merge updateRoleRequest with one from file to have the defaults there
 			json.NewDecoder(strings.NewReader(string(newContent))).Decode(&updateRoleRequest)
 
-			resp, httpResp, err := client.ApiClient().RolesApi.
+			resp, httpResp, err := client.ApiClient().RolesAPI.
 				UpdateRole(context.Background(), editRoleId).
 				UpdateRoleRequest(updateRoleRequest).XRequestId(uuid.NewV4().String()).Execute()
 

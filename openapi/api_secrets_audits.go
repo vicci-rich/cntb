@@ -13,24 +13,20 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// SecretsAuditsApiService SecretsAuditsApi service
-type SecretsAuditsApiService service
+// SecretsAuditsAPIService SecretsAuditsAPI service
+type SecretsAuditsAPIService service
 
 type ApiRetrieveSecretAuditsListRequest struct {
-	ctx _context.Context
-	ApiService *SecretsAuditsApiService
+	ctx context.Context
+	ApiService *SecretsAuditsAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -48,53 +44,62 @@ func (r ApiRetrieveSecretAuditsListRequest) XRequestId(xRequestId string) ApiRet
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveSecretAuditsListRequest) XTraceId(xTraceId string) ApiRetrieveSecretAuditsListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveSecretAuditsListRequest) Page(page int64) ApiRetrieveSecretAuditsListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveSecretAuditsListRequest) Size(size int64) ApiRetrieveSecretAuditsListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveSecretAuditsListRequest) OrderBy(orderBy []string) ApiRetrieveSecretAuditsListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // The id of the secret.
 func (r ApiRetrieveSecretAuditsListRequest) SecretId(secretId int64) ApiRetrieveSecretAuditsListRequest {
 	r.secretId = &secretId
 	return r
 }
+
 // The requestId of the API call which led to the change.
 func (r ApiRetrieveSecretAuditsListRequest) RequestId(requestId string) ApiRetrieveSecretAuditsListRequest {
 	r.requestId = &requestId
 	return r
 }
+
 // changedBy of the user which led to the change.
 func (r ApiRetrieveSecretAuditsListRequest) ChangedBy(changedBy string) ApiRetrieveSecretAuditsListRequest {
 	r.changedBy = &changedBy
 	return r
 }
+
 // Start of search time range.
 func (r ApiRetrieveSecretAuditsListRequest) StartDate(startDate string) ApiRetrieveSecretAuditsListRequest {
 	r.startDate = &startDate
 	return r
 }
+
 // End of search time range.
 func (r ApiRetrieveSecretAuditsListRequest) EndDate(endDate string) ApiRetrieveSecretAuditsListRequest {
 	r.endDate = &endDate
 	return r
 }
 
-func (r ApiRetrieveSecretAuditsListRequest) Execute() (ListSecretAuditResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveSecretAuditsListRequest) Execute() (*ListSecretAuditResponse, *http.Response, error) {
 	return r.ApiService.RetrieveSecretAuditsListExecute(r)
 }
 
@@ -103,10 +108,10 @@ RetrieveSecretAuditsList List history about your secrets (audit)
 
 List and filters the history about your secrets.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveSecretAuditsListRequest
 */
-func (a *SecretsAuditsApiService) RetrieveSecretAuditsList(ctx _context.Context) ApiRetrieveSecretAuditsListRequest {
+func (a *SecretsAuditsAPIService) RetrieveSecretAuditsList(ctx context.Context) ApiRetrieveSecretAuditsListRequest {
 	return ApiRetrieveSecretAuditsListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -115,61 +120,59 @@ func (a *SecretsAuditsApiService) RetrieveSecretAuditsList(ctx _context.Context)
 
 // Execute executes the request
 //  @return ListSecretAuditResponse
-func (a *SecretsAuditsApiService) RetrieveSecretAuditsListExecute(r ApiRetrieveSecretAuditsListRequest) (ListSecretAuditResponse, *_nethttp.Response, error) {
+func (a *SecretsAuditsAPIService) RetrieveSecretAuditsListExecute(r ApiRetrieveSecretAuditsListRequest) (*ListSecretAuditResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListSecretAuditResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListSecretAuditResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SecretsAuditsApiService.RetrieveSecretAuditsList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SecretsAuditsAPIService.RetrieveSecretAuditsList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/secrets/audits"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.secretId != nil {
-		localVarQueryParams.Add("secretId", parameterToString(*r.secretId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "secretId", r.secretId, "form", "")
 	}
 	if r.requestId != nil {
-		localVarQueryParams.Add("requestId", parameterToString(*r.requestId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "requestId", r.requestId, "form", "")
 	}
 	if r.changedBy != nil {
-		localVarQueryParams.Add("changedBy", parameterToString(*r.changedBy, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "changedBy", r.changedBy, "form", "")
 	}
 	if r.startDate != nil {
-		localVarQueryParams.Add("startDate", parameterToString(*r.startDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "startDate", r.startDate, "form", "")
 	}
 	if r.endDate != nil {
-		localVarQueryParams.Add("endDate", parameterToString(*r.endDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "endDate", r.endDate, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -188,11 +191,11 @@ func (a *SecretsAuditsApiService) RetrieveSecretAuditsListExecute(r ApiRetrieveS
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -202,15 +205,15 @@ func (a *SecretsAuditsApiService) RetrieveSecretAuditsListExecute(r ApiRetrieveS
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -219,7 +222,7 @@ func (a *SecretsAuditsApiService) RetrieveSecretAuditsListExecute(r ApiRetrieveS
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

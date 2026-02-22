@@ -14,7 +14,12 @@ package openapi
 import (
 	"encoding/json"
 	"time"
+	"bytes"
+	"fmt"
 )
+
+// checks if the DomainAuthCodeResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &DomainAuthCodeResponse{}
 
 // DomainAuthCodeResponse struct for DomainAuthCodeResponse
 type DomainAuthCodeResponse struct {
@@ -49,6 +54,8 @@ type DomainAuthCodeResponse struct {
 	// Details if the auth code has been changed
 	AuthCodeChanged ChangedAuthCode `json:"authCodeChanged"`
 }
+
+type _DomainAuthCodeResponse DomainAuthCodeResponse
 
 // NewDomainAuthCodeResponse instantiates a new DomainAuthCodeResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -95,7 +102,7 @@ func (o *DomainAuthCodeResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuthCodeResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -119,7 +126,7 @@ func (o *DomainAuthCodeResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuthCodeResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -143,7 +150,7 @@ func (o *DomainAuthCodeResponse) GetDomain() string {
 // GetDomainOk returns a tuple with the Domain field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuthCodeResponse) GetDomainOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Domain, true
@@ -167,7 +174,7 @@ func (o *DomainAuthCodeResponse) GetDomainDetails() DomainDetails {
 // GetDomainDetailsOk returns a tuple with the DomainDetails field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuthCodeResponse) GetDomainDetailsOk() (*DomainDetails, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.DomainDetails, true
@@ -191,7 +198,7 @@ func (o *DomainAuthCodeResponse) GetStatus() string {
 // GetStatusOk returns a tuple with the Status field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuthCodeResponse) GetStatusOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Status, true
@@ -214,11 +221,11 @@ func (o *DomainAuthCodeResponse) GetNameservers() []string {
 
 // GetNameserversOk returns a tuple with the Nameservers field value
 // and a boolean to check if the value has been set.
-func (o *DomainAuthCodeResponse) GetNameserversOk() (*[]string, bool) {
-	if o == nil  {
+func (o *DomainAuthCodeResponse) GetNameserversOk() ([]string, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.Nameservers, true
+	return o.Nameservers, true
 }
 
 // SetNameservers sets field value
@@ -239,7 +246,7 @@ func (o *DomainAuthCodeResponse) GetHandles() DomainHandles {
 // GetHandlesOk returns a tuple with the Handles field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuthCodeResponse) GetHandlesOk() (*DomainHandles, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Handles, true
@@ -263,7 +270,7 @@ func (o *DomainAuthCodeResponse) GetRegistrationDate() time.Time {
 // GetRegistrationDateOk returns a tuple with the RegistrationDate field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuthCodeResponse) GetRegistrationDateOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.RegistrationDate, true
@@ -287,7 +294,7 @@ func (o *DomainAuthCodeResponse) GetRenewalDate() time.Time {
 // GetRenewalDateOk returns a tuple with the RenewalDate field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuthCodeResponse) GetRenewalDateOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.RenewalDate, true
@@ -311,7 +318,7 @@ func (o *DomainAuthCodeResponse) GetTerminationDate() time.Time {
 // GetTerminationDateOk returns a tuple with the TerminationDate field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuthCodeResponse) GetTerminationDateOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TerminationDate, true
@@ -335,7 +342,7 @@ func (o *DomainAuthCodeResponse) GetCancelDate() time.Time {
 // GetCancelDateOk returns a tuple with the CancelDate field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuthCodeResponse) GetCancelDateOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CancelDate, true
@@ -358,11 +365,11 @@ func (o *DomainAuthCodeResponse) GetDnssecKeys() []string {
 
 // GetDnssecKeysOk returns a tuple with the DnssecKeys field value
 // and a boolean to check if the value has been set.
-func (o *DomainAuthCodeResponse) GetDnssecKeysOk() (*[]string, bool) {
-	if o == nil  {
+func (o *DomainAuthCodeResponse) GetDnssecKeysOk() ([]string, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.DnssecKeys, true
+	return o.DnssecKeys, true
 }
 
 // SetDnssecKeys sets field value
@@ -383,7 +390,7 @@ func (o *DomainAuthCodeResponse) GetTransferOutConfirmation() bool {
 // GetTransferOutConfirmationOk returns a tuple with the TransferOutConfirmation field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuthCodeResponse) GetTransferOutConfirmationOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TransferOutConfirmation, true
@@ -407,7 +414,7 @@ func (o *DomainAuthCodeResponse) GetAuthCode() string {
 // GetAuthCodeOk returns a tuple with the AuthCode field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuthCodeResponse) GetAuthCodeOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.AuthCode, true
@@ -431,7 +438,7 @@ func (o *DomainAuthCodeResponse) GetAuthCodeChanged() ChangedAuthCode {
 // GetAuthCodeChangedOk returns a tuple with the AuthCodeChanged field value
 // and a boolean to check if the value has been set.
 func (o *DomainAuthCodeResponse) GetAuthCodeChangedOk() (*ChangedAuthCode, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.AuthCodeChanged, true
@@ -443,53 +450,82 @@ func (o *DomainAuthCodeResponse) SetAuthCodeChanged(v ChangedAuthCode) {
 }
 
 func (o DomainAuthCodeResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["domain"] = o.Domain
-	}
-	if true {
-		toSerialize["domainDetails"] = o.DomainDetails
-	}
-	if true {
-		toSerialize["status"] = o.Status
-	}
-	if true {
-		toSerialize["nameservers"] = o.Nameservers
-	}
-	if true {
-		toSerialize["handles"] = o.Handles
-	}
-	if true {
-		toSerialize["registrationDate"] = o.RegistrationDate
-	}
-	if true {
-		toSerialize["renewalDate"] = o.RenewalDate
-	}
-	if true {
-		toSerialize["terminationDate"] = o.TerminationDate
-	}
-	if true {
-		toSerialize["cancelDate"] = o.CancelDate
-	}
-	if true {
-		toSerialize["dnssecKeys"] = o.DnssecKeys
-	}
-	if true {
-		toSerialize["transferOutConfirmation"] = o.TransferOutConfirmation
-	}
-	if true {
-		toSerialize["authCode"] = o.AuthCode
-	}
-	if true {
-		toSerialize["authCodeChanged"] = o.AuthCodeChanged
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o DomainAuthCodeResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["domain"] = o.Domain
+	toSerialize["domainDetails"] = o.DomainDetails
+	toSerialize["status"] = o.Status
+	toSerialize["nameservers"] = o.Nameservers
+	toSerialize["handles"] = o.Handles
+	toSerialize["registrationDate"] = o.RegistrationDate
+	toSerialize["renewalDate"] = o.RenewalDate
+	toSerialize["terminationDate"] = o.TerminationDate
+	toSerialize["cancelDate"] = o.CancelDate
+	toSerialize["dnssecKeys"] = o.DnssecKeys
+	toSerialize["transferOutConfirmation"] = o.TransferOutConfirmation
+	toSerialize["authCode"] = o.AuthCode
+	toSerialize["authCodeChanged"] = o.AuthCodeChanged
+	return toSerialize, nil
+}
+
+func (o *DomainAuthCodeResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"domain",
+		"domainDetails",
+		"status",
+		"nameservers",
+		"handles",
+		"registrationDate",
+		"renewalDate",
+		"terminationDate",
+		"cancelDate",
+		"dnssecKeys",
+		"transferOutConfirmation",
+		"authCode",
+		"authCodeChanged",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varDomainAuthCodeResponse := _DomainAuthCodeResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varDomainAuthCodeResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DomainAuthCodeResponse(varDomainAuthCodeResponse)
+
+	return err
 }
 
 type NullableDomainAuthCodeResponse struct {

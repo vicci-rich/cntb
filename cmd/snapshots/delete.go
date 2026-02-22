@@ -19,7 +19,7 @@ var snapshotDeleteCmd = &cobra.Command{
 	Long:    `Delete an snapshot for a specific instance by its id.`,
 	Example: `cntb delete snapshot 101 5d011d21-41f2-4994-9c05-dbf6bb82221e`,
 	Run: func(cmd *cobra.Command, args []string) {
-		httpResp, err := client.ApiClient().SnapshotsApi.
+		httpResp, err := client.ApiClient().SnapshotsAPI.
 			DeleteSnapshot(context.Background(), deleteInstanceId, deleteSnapshotId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

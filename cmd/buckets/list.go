@@ -29,7 +29,7 @@ var listBucketsCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 
 		ApiRetrieveObjectStorageRequest := client.ApiClient().
-			ObjectStoragesApi.RetrieveObjectStorage(context.Background(), listBucketObjectStorageId).
+			ObjectStoragesAPI.RetrieveObjectStorage(context.Background(), listBucketObjectStorageId).
 			XRequestId(uuid.NewV4().String())
 
 		objStorageRetrieveResponse, httpResp, err := ApiRetrieveObjectStorageRequest.Execute()

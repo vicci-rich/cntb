@@ -21,7 +21,7 @@ var imageGetCmd = &cobra.Command{
 	Example: `cntb get image 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d`,
 	Run: func(cmd *cobra.Command, args []string) {
 		resp, httpResp, err := client.ApiClient().
-			ImagesApi.RetrieveImage(context.Background(), getImageId).
+			ImagesAPI.RetrieveImage(context.Background(), getImageId).
 			XRequestId(uuid.NewV4().String()).Execute()
 
 		util.HandleErrors(err, httpResp, "while retrieving image")

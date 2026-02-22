@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the ApplicationResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ApplicationResponse{}
 
 // ApplicationResponse struct for ApplicationResponse
 type ApplicationResponse struct {
@@ -34,6 +39,8 @@ type ApplicationResponse struct {
 	// Application Requirements
 	Requirements ApplicationRequirements `json:"requirements"`
 }
+
+type _ApplicationResponse ApplicationResponse
 
 // NewApplicationResponse instantiates a new ApplicationResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -73,7 +80,7 @@ func (o *ApplicationResponse) GetApplicationId() string {
 // GetApplicationIdOk returns a tuple with the ApplicationId field value
 // and a boolean to check if the value has been set.
 func (o *ApplicationResponse) GetApplicationIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ApplicationId, true
@@ -97,7 +104,7 @@ func (o *ApplicationResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *ApplicationResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -121,7 +128,7 @@ func (o *ApplicationResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *ApplicationResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -145,7 +152,7 @@ func (o *ApplicationResponse) GetName() string {
 // GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *ApplicationResponse) GetNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Name, true
@@ -169,7 +176,7 @@ func (o *ApplicationResponse) GetDescription() string {
 // GetDescriptionOk returns a tuple with the Description field value
 // and a boolean to check if the value has been set.
 func (o *ApplicationResponse) GetDescriptionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Description, true
@@ -193,7 +200,7 @@ func (o *ApplicationResponse) GetType() string {
 // GetTypeOk returns a tuple with the Type field value
 // and a boolean to check if the value has been set.
 func (o *ApplicationResponse) GetTypeOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Type, true
@@ -216,11 +223,11 @@ func (o *ApplicationResponse) GetApplicationConfig() []ApplicationConfig {
 
 // GetApplicationConfigOk returns a tuple with the ApplicationConfig field value
 // and a boolean to check if the value has been set.
-func (o *ApplicationResponse) GetApplicationConfigOk() (*[]ApplicationConfig, bool) {
-	if o == nil  {
+func (o *ApplicationResponse) GetApplicationConfigOk() ([]ApplicationConfig, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.ApplicationConfig, true
+	return o.ApplicationConfig, true
 }
 
 // SetApplicationConfig sets field value
@@ -241,7 +248,7 @@ func (o *ApplicationResponse) GetRequirements() ApplicationRequirements {
 // GetRequirementsOk returns a tuple with the Requirements field value
 // and a boolean to check if the value has been set.
 func (o *ApplicationResponse) GetRequirementsOk() (*ApplicationRequirements, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Requirements, true
@@ -253,32 +260,68 @@ func (o *ApplicationResponse) SetRequirements(v ApplicationRequirements) {
 }
 
 func (o ApplicationResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["applicationId"] = o.ApplicationId
-	}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["name"] = o.Name
-	}
-	if true {
-		toSerialize["description"] = o.Description
-	}
-	if true {
-		toSerialize["type"] = o.Type
-	}
-	if true {
-		toSerialize["applicationConfig"] = o.ApplicationConfig
-	}
-	if true {
-		toSerialize["requirements"] = o.Requirements
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o ApplicationResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["applicationId"] = o.ApplicationId
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["name"] = o.Name
+	toSerialize["description"] = o.Description
+	toSerialize["type"] = o.Type
+	toSerialize["applicationConfig"] = o.ApplicationConfig
+	toSerialize["requirements"] = o.Requirements
+	return toSerialize, nil
+}
+
+func (o *ApplicationResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"applicationId",
+		"tenantId",
+		"customerId",
+		"name",
+		"description",
+		"type",
+		"applicationConfig",
+		"requirements",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varApplicationResponse := _ApplicationResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varApplicationResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ApplicationResponse(varApplicationResponse)
+
+	return err
 }
 
 type NullableApplicationResponse struct {

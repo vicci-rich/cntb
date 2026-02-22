@@ -13,13 +13,20 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the AddOnQuantityRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &AddOnQuantityRequest{}
 
 // AddOnQuantityRequest struct for AddOnQuantityRequest
 type AddOnQuantityRequest struct {
 	// The number of Addons you wish to aquire.
 	Quantity int64 `json:"quantity"`
 }
+
+type _AddOnQuantityRequest AddOnQuantityRequest
 
 // NewAddOnQuantityRequest instantiates a new AddOnQuantityRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -52,7 +59,7 @@ func (o *AddOnQuantityRequest) GetQuantity() int64 {
 // GetQuantityOk returns a tuple with the Quantity field value
 // and a boolean to check if the value has been set.
 func (o *AddOnQuantityRequest) GetQuantityOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Quantity, true
@@ -64,11 +71,54 @@ func (o *AddOnQuantityRequest) SetQuantity(v int64) {
 }
 
 func (o AddOnQuantityRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["quantity"] = o.Quantity
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o AddOnQuantityRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["quantity"] = o.Quantity
+	return toSerialize, nil
+}
+
+func (o *AddOnQuantityRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"quantity",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varAddOnQuantityRequest := _AddOnQuantityRequest{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varAddOnQuantityRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddOnQuantityRequest(varAddOnQuantityRequest)
+
+	return err
 }
 
 type NullableAddOnQuantityRequest struct {

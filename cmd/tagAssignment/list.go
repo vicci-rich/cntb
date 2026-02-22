@@ -21,7 +21,7 @@ var listTagAssignmentsCmd = &cobra.Command{
 	Long: `Retrive information about many or a single tag assignment that belong to a specific tag.
 	you can filter by resource type.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		resp, httpResp, err := client.ApiClient().TagAssignmentsApi.
+		resp, httpResp, err := client.ApiClient().TagAssignmentsAPI.
 			RetrieveAssignmentList(context.Background(), tagId).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).

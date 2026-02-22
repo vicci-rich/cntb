@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the ApplicationConfig type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ApplicationConfig{}
 
 // ApplicationConfig struct for ApplicationConfig
 type ApplicationConfig struct {
@@ -26,6 +31,8 @@ type ApplicationConfig struct {
 	// Metadata of the application configuration
 	MetaData ApplicationMetaData `json:"metaData"`
 }
+
+type _ApplicationConfig ApplicationConfig
 
 // NewApplicationConfig instantiates a new ApplicationConfig object
 // This constructor will assign default values to properties that have it defined,
@@ -61,7 +68,7 @@ func (o *ApplicationConfig) GetImageId() string {
 // GetImageIdOk returns a tuple with the ImageId field value
 // and a boolean to check if the value has been set.
 func (o *ApplicationConfig) GetImageIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ImageId, true
@@ -85,7 +92,7 @@ func (o *ApplicationConfig) GetUserDataId() string {
 // GetUserDataIdOk returns a tuple with the UserDataId field value
 // and a boolean to check if the value has been set.
 func (o *ApplicationConfig) GetUserDataIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.UserDataId, true
@@ -109,7 +116,7 @@ func (o *ApplicationConfig) GetUserData() string {
 // GetUserDataOk returns a tuple with the UserData field value
 // and a boolean to check if the value has been set.
 func (o *ApplicationConfig) GetUserDataOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.UserData, true
@@ -133,7 +140,7 @@ func (o *ApplicationConfig) GetMetaData() ApplicationMetaData {
 // GetMetaDataOk returns a tuple with the MetaData field value
 // and a boolean to check if the value has been set.
 func (o *ApplicationConfig) GetMetaDataOk() (*ApplicationMetaData, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.MetaData, true
@@ -145,20 +152,60 @@ func (o *ApplicationConfig) SetMetaData(v ApplicationMetaData) {
 }
 
 func (o ApplicationConfig) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["imageId"] = o.ImageId
-	}
-	if true {
-		toSerialize["userDataId"] = o.UserDataId
-	}
-	if true {
-		toSerialize["userData"] = o.UserData
-	}
-	if true {
-		toSerialize["metaData"] = o.MetaData
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o ApplicationConfig) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["imageId"] = o.ImageId
+	toSerialize["userDataId"] = o.UserDataId
+	toSerialize["userData"] = o.UserData
+	toSerialize["metaData"] = o.MetaData
+	return toSerialize, nil
+}
+
+func (o *ApplicationConfig) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"imageId",
+		"userDataId",
+		"userData",
+		"metaData",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varApplicationConfig := _ApplicationConfig{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varApplicationConfig)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ApplicationConfig(varApplicationConfig)
+
+	return err
 }
 
 type NullableApplicationConfig struct {

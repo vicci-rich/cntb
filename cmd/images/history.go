@@ -21,7 +21,7 @@ var historyCmd = &cobra.Command{
 	Long:    `Show what happend to your images over time.`,
 	Example: `cntb history images --imageId 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d`,
 	Run: func(cmd *cobra.Command, args []string) {
-		historyRequest := client.ApiClient().ImagesAuditsApi.
+		historyRequest := client.ApiClient().ImagesAuditsAPI.
 			RetrieveImageAuditsList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).

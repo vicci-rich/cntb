@@ -35,7 +35,7 @@ var rescueInstanceCmd = &cobra.Command{
 				instancesActionsRescueRequest.RootPassword = &rescueRootPassword
 			}
 			if rescueSshKeys != nil {
-				instancesActionsRescueRequest.SshKeys = &rescueSshKeys
+				instancesActionsRescueRequest.SshKeys = rescueSshKeys
 			}
 
 			if rescueUserData != "" {
@@ -53,7 +53,7 @@ var rescueInstanceCmd = &cobra.Command{
 			json.NewDecoder(strings.NewReader(string(content))).Decode(&instancesActionsRescueRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().InstanceActionsApi.Rescue(context.Background(), rescueInstanceId).
+		resp, httpResp, err := client.ApiClient().InstanceActionsAPI.Rescue(context.Background(), rescueInstanceId).
 			XRequestId(uuid.NewV4().String()).InstancesActionsRescueRequest(instancesActionsRescueRequest).Execute()
 
 

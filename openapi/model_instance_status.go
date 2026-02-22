@@ -37,7 +37,8 @@ const (
 	INSTANCESTATUS_RESET_PASSWORD InstanceStatus = "reset_password"
 )
 
-var allowedInstanceStatusEnumValues = []InstanceStatus{
+// All allowed values of InstanceStatus enum
+var AllowedInstanceStatusEnumValues = []InstanceStatus{
 	"provisioning",
 	"uninstalled",
 	"running",
@@ -61,7 +62,7 @@ func (v *InstanceStatus) UnmarshalJSON(src []byte) error {
 		return err
 	}
 	enumTypeValue := InstanceStatus(value)
-	for _, existing := range allowedInstanceStatusEnumValues {
+	for _, existing := range AllowedInstanceStatusEnumValues {
 		if existing == enumTypeValue {
 			*v = enumTypeValue
 			return nil
@@ -78,13 +79,13 @@ func NewInstanceStatusFromValue(v string) (*InstanceStatus, error) {
 	if ev.IsValid() {
 		return &ev, nil
 	} else {
-		return nil, fmt.Errorf("invalid value '%v' for InstanceStatus: valid values are %v", v, allowedInstanceStatusEnumValues)
+		return nil, fmt.Errorf("invalid value '%v' for InstanceStatus: valid values are %v", v, AllowedInstanceStatusEnumValues)
 	}
 }
 
 // IsValid return true if the value is valid for the enum, false otherwise
 func (v InstanceStatus) IsValid() bool {
-	for _, existing := range allowedInstanceStatusEnumValues {
+	for _, existing := range AllowedInstanceStatusEnumValues {
 		if existing == v {
 			return true
 		}

@@ -14,7 +14,12 @@ package openapi
 import (
 	"encoding/json"
 	"time"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CreateObjectStorageResponseData type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CreateObjectStorageResponseData{}
 
 // CreateObjectStorageResponseData struct for CreateObjectStorageResponseData
 type CreateObjectStorageResponseData struct {
@@ -49,6 +54,8 @@ type CreateObjectStorageResponseData struct {
 	// Display name for object storage.
 	DisplayName string `json:"displayName"`
 }
+
+type _CreateObjectStorageResponseData CreateObjectStorageResponseData
 
 // NewCreateObjectStorageResponseData instantiates a new CreateObjectStorageResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -95,7 +102,7 @@ func (o *CreateObjectStorageResponseData) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageResponseData) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -119,7 +126,7 @@ func (o *CreateObjectStorageResponseData) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageResponseData) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -143,7 +150,7 @@ func (o *CreateObjectStorageResponseData) GetObjectStorageId() string {
 // GetObjectStorageIdOk returns a tuple with the ObjectStorageId field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageResponseData) GetObjectStorageIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ObjectStorageId, true
@@ -167,7 +174,7 @@ func (o *CreateObjectStorageResponseData) GetCreatedDate() time.Time {
 // GetCreatedDateOk returns a tuple with the CreatedDate field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageResponseData) GetCreatedDateOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CreatedDate, true
@@ -191,7 +198,7 @@ func (o *CreateObjectStorageResponseData) GetCancelDate() string {
 // GetCancelDateOk returns a tuple with the CancelDate field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageResponseData) GetCancelDateOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CancelDate, true
@@ -215,7 +222,7 @@ func (o *CreateObjectStorageResponseData) GetAutoScaling() AutoScalingTypeRespon
 // GetAutoScalingOk returns a tuple with the AutoScaling field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageResponseData) GetAutoScalingOk() (*AutoScalingTypeResponse, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.AutoScaling, true
@@ -239,7 +246,7 @@ func (o *CreateObjectStorageResponseData) GetDataCenter() string {
 // GetDataCenterOk returns a tuple with the DataCenter field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageResponseData) GetDataCenterOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.DataCenter, true
@@ -263,7 +270,7 @@ func (o *CreateObjectStorageResponseData) GetTotalPurchasedSpaceTB() float64 {
 // GetTotalPurchasedSpaceTBOk returns a tuple with the TotalPurchasedSpaceTB field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageResponseData) GetTotalPurchasedSpaceTBOk() (*float64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TotalPurchasedSpaceTB, true
@@ -287,7 +294,7 @@ func (o *CreateObjectStorageResponseData) GetUsedSpaceTB() float64 {
 // GetUsedSpaceTBOk returns a tuple with the UsedSpaceTB field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageResponseData) GetUsedSpaceTBOk() (*float64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.UsedSpaceTB, true
@@ -311,7 +318,7 @@ func (o *CreateObjectStorageResponseData) GetUsedSpacePercentage() float64 {
 // GetUsedSpacePercentageOk returns a tuple with the UsedSpacePercentage field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageResponseData) GetUsedSpacePercentageOk() (*float64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.UsedSpacePercentage, true
@@ -335,7 +342,7 @@ func (o *CreateObjectStorageResponseData) GetS3Url() string {
 // GetS3UrlOk returns a tuple with the S3Url field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageResponseData) GetS3UrlOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.S3Url, true
@@ -359,7 +366,7 @@ func (o *CreateObjectStorageResponseData) GetS3TenantId() string {
 // GetS3TenantIdOk returns a tuple with the S3TenantId field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageResponseData) GetS3TenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.S3TenantId, true
@@ -383,7 +390,7 @@ func (o *CreateObjectStorageResponseData) GetStatus() string {
 // GetStatusOk returns a tuple with the Status field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageResponseData) GetStatusOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Status, true
@@ -407,7 +414,7 @@ func (o *CreateObjectStorageResponseData) GetRegion() string {
 // GetRegionOk returns a tuple with the Region field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageResponseData) GetRegionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Region, true
@@ -431,7 +438,7 @@ func (o *CreateObjectStorageResponseData) GetDisplayName() string {
 // GetDisplayNameOk returns a tuple with the DisplayName field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageResponseData) GetDisplayNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.DisplayName, true
@@ -443,53 +450,82 @@ func (o *CreateObjectStorageResponseData) SetDisplayName(v string) {
 }
 
 func (o CreateObjectStorageResponseData) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["objectStorageId"] = o.ObjectStorageId
-	}
-	if true {
-		toSerialize["createdDate"] = o.CreatedDate
-	}
-	if true {
-		toSerialize["cancelDate"] = o.CancelDate
-	}
-	if true {
-		toSerialize["autoScaling"] = o.AutoScaling
-	}
-	if true {
-		toSerialize["dataCenter"] = o.DataCenter
-	}
-	if true {
-		toSerialize["totalPurchasedSpaceTB"] = o.TotalPurchasedSpaceTB
-	}
-	if true {
-		toSerialize["usedSpaceTB"] = o.UsedSpaceTB
-	}
-	if true {
-		toSerialize["usedSpacePercentage"] = o.UsedSpacePercentage
-	}
-	if true {
-		toSerialize["s3Url"] = o.S3Url
-	}
-	if true {
-		toSerialize["s3TenantId"] = o.S3TenantId
-	}
-	if true {
-		toSerialize["status"] = o.Status
-	}
-	if true {
-		toSerialize["region"] = o.Region
-	}
-	if true {
-		toSerialize["displayName"] = o.DisplayName
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CreateObjectStorageResponseData) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["objectStorageId"] = o.ObjectStorageId
+	toSerialize["createdDate"] = o.CreatedDate
+	toSerialize["cancelDate"] = o.CancelDate
+	toSerialize["autoScaling"] = o.AutoScaling
+	toSerialize["dataCenter"] = o.DataCenter
+	toSerialize["totalPurchasedSpaceTB"] = o.TotalPurchasedSpaceTB
+	toSerialize["usedSpaceTB"] = o.UsedSpaceTB
+	toSerialize["usedSpacePercentage"] = o.UsedSpacePercentage
+	toSerialize["s3Url"] = o.S3Url
+	toSerialize["s3TenantId"] = o.S3TenantId
+	toSerialize["status"] = o.Status
+	toSerialize["region"] = o.Region
+	toSerialize["displayName"] = o.DisplayName
+	return toSerialize, nil
+}
+
+func (o *CreateObjectStorageResponseData) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"objectStorageId",
+		"createdDate",
+		"cancelDate",
+		"autoScaling",
+		"dataCenter",
+		"totalPurchasedSpaceTB",
+		"usedSpaceTB",
+		"usedSpacePercentage",
+		"s3Url",
+		"s3TenantId",
+		"status",
+		"region",
+		"displayName",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreateObjectStorageResponseData := _CreateObjectStorageResponseData{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreateObjectStorageResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateObjectStorageResponseData(varCreateObjectStorageResponseData)
+
+	return err
 }
 
 type NullableCreateObjectStorageResponseData struct {

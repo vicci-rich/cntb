@@ -14,7 +14,12 @@ package openapi
 import (
 	"encoding/json"
 	"time"
+	"bytes"
+	"fmt"
 )
+
+// checks if the SnapshotResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &SnapshotResponse{}
 
 // SnapshotResponse struct for SnapshotResponse
 type SnapshotResponse struct {
@@ -39,6 +44,8 @@ type SnapshotResponse struct {
 	// Image name the snapshot was taken on
 	ImageName string `json:"imageName"`
 }
+
+type _SnapshotResponse SnapshotResponse
 
 // NewSnapshotResponse instantiates a new SnapshotResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -80,7 +87,7 @@ func (o *SnapshotResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *SnapshotResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -104,7 +111,7 @@ func (o *SnapshotResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *SnapshotResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -128,7 +135,7 @@ func (o *SnapshotResponse) GetSnapshotId() string {
 // GetSnapshotIdOk returns a tuple with the SnapshotId field value
 // and a boolean to check if the value has been set.
 func (o *SnapshotResponse) GetSnapshotIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.SnapshotId, true
@@ -152,7 +159,7 @@ func (o *SnapshotResponse) GetName() string {
 // GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *SnapshotResponse) GetNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Name, true
@@ -176,7 +183,7 @@ func (o *SnapshotResponse) GetDescription() string {
 // GetDescriptionOk returns a tuple with the Description field value
 // and a boolean to check if the value has been set.
 func (o *SnapshotResponse) GetDescriptionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Description, true
@@ -200,7 +207,7 @@ func (o *SnapshotResponse) GetInstanceId() int64 {
 // GetInstanceIdOk returns a tuple with the InstanceId field value
 // and a boolean to check if the value has been set.
 func (o *SnapshotResponse) GetInstanceIdOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.InstanceId, true
@@ -224,7 +231,7 @@ func (o *SnapshotResponse) GetCreatedDate() time.Time {
 // GetCreatedDateOk returns a tuple with the CreatedDate field value
 // and a boolean to check if the value has been set.
 func (o *SnapshotResponse) GetCreatedDateOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CreatedDate, true
@@ -248,7 +255,7 @@ func (o *SnapshotResponse) GetAutoDeleteDate() time.Time {
 // GetAutoDeleteDateOk returns a tuple with the AutoDeleteDate field value
 // and a boolean to check if the value has been set.
 func (o *SnapshotResponse) GetAutoDeleteDateOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.AutoDeleteDate, true
@@ -272,7 +279,7 @@ func (o *SnapshotResponse) GetImageId() string {
 // GetImageIdOk returns a tuple with the ImageId field value
 // and a boolean to check if the value has been set.
 func (o *SnapshotResponse) GetImageIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ImageId, true
@@ -296,7 +303,7 @@ func (o *SnapshotResponse) GetImageName() string {
 // GetImageNameOk returns a tuple with the ImageName field value
 // and a boolean to check if the value has been set.
 func (o *SnapshotResponse) GetImageNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ImageName, true
@@ -308,38 +315,72 @@ func (o *SnapshotResponse) SetImageName(v string) {
 }
 
 func (o SnapshotResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["snapshotId"] = o.SnapshotId
-	}
-	if true {
-		toSerialize["name"] = o.Name
-	}
-	if true {
-		toSerialize["description"] = o.Description
-	}
-	if true {
-		toSerialize["instanceId"] = o.InstanceId
-	}
-	if true {
-		toSerialize["createdDate"] = o.CreatedDate
-	}
-	if true {
-		toSerialize["autoDeleteDate"] = o.AutoDeleteDate
-	}
-	if true {
-		toSerialize["imageId"] = o.ImageId
-	}
-	if true {
-		toSerialize["imageName"] = o.ImageName
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o SnapshotResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["snapshotId"] = o.SnapshotId
+	toSerialize["name"] = o.Name
+	toSerialize["description"] = o.Description
+	toSerialize["instanceId"] = o.InstanceId
+	toSerialize["createdDate"] = o.CreatedDate
+	toSerialize["autoDeleteDate"] = o.AutoDeleteDate
+	toSerialize["imageId"] = o.ImageId
+	toSerialize["imageName"] = o.ImageName
+	return toSerialize, nil
+}
+
+func (o *SnapshotResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"snapshotId",
+		"name",
+		"description",
+		"instanceId",
+		"createdDate",
+		"autoDeleteDate",
+		"imageId",
+		"imageName",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varSnapshotResponse := _SnapshotResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varSnapshotResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SnapshotResponse(varSnapshotResponse)
+
+	return err
 }
 
 type NullableSnapshotResponse struct {

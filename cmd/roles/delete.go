@@ -19,7 +19,7 @@ var roleDeleteCmd = &cobra.Command{
 	Long:  `Specify a role id to delete. A role might not be deleted if it is still assigned.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		httpResp, err := client.ApiClient().
-			RolesApi.DeleteRole(context.Background(), deleteRoleId).
+			RolesAPI.DeleteRole(context.Background(), deleteRoleId).
 			XRequestId(uuid.NewV4().String()).Execute()
 
 		util.HandleErrors(err, httpResp, "while deleting role")

@@ -13,25 +13,21 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// TagAssignmentsApiService TagAssignmentsApi service
-type TagAssignmentsApiService service
+// TagAssignmentsAPIService TagAssignmentsAPI service
+type TagAssignmentsAPIService service
 
 type ApiCreateAssignmentRequest struct {
-	ctx _context.Context
-	ApiService *TagAssignmentsApiService
+	ctx context.Context
+	ApiService *TagAssignmentsAPIService
 	xRequestId *string
 	tagId int64
 	resourceType string
@@ -44,13 +40,14 @@ func (r ApiCreateAssignmentRequest) XRequestId(xRequestId string) ApiCreateAssig
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCreateAssignmentRequest) XTraceId(xTraceId string) ApiCreateAssignmentRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCreateAssignmentRequest) Execute() (CreateAssignmentResponse, *_nethttp.Response, error) {
+func (r ApiCreateAssignmentRequest) Execute() (*CreateAssignmentResponse, *http.Response, error) {
 	return r.ApiService.CreateAssignmentExecute(r)
 }
 
@@ -59,13 +56,13 @@ CreateAssignment Create a new assignment for the tag
 
 Create a new tag assignment. This marks the specified resource with the specified tag for organizing purposes or to restrict access to that resource.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param tagId The identifier of the tag.
  @param resourceType The identifier of the resource type. Resource type is one of `instance|image|object-storage`.
  @param resourceId The identifier of the resource id
  @return ApiCreateAssignmentRequest
 */
-func (a *TagAssignmentsApiService) CreateAssignment(ctx _context.Context, tagId int64, resourceType string, resourceId string) ApiCreateAssignmentRequest {
+func (a *TagAssignmentsAPIService) CreateAssignment(ctx context.Context, tagId int64, resourceType string, resourceId string) ApiCreateAssignmentRequest {
 	return ApiCreateAssignmentRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -77,29 +74,27 @@ func (a *TagAssignmentsApiService) CreateAssignment(ctx _context.Context, tagId 
 
 // Execute executes the request
 //  @return CreateAssignmentResponse
-func (a *TagAssignmentsApiService) CreateAssignmentExecute(r ApiCreateAssignmentRequest) (CreateAssignmentResponse, *_nethttp.Response, error) {
+func (a *TagAssignmentsAPIService) CreateAssignmentExecute(r ApiCreateAssignmentRequest) (*CreateAssignmentResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  CreateAssignmentResponse
+		formFiles            []formFile
+		localVarReturnValue  *CreateAssignmentResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagAssignmentsApiService.CreateAssignment")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagAssignmentsAPIService.CreateAssignment")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/tags/{tagId}/assignments/{resourceType}/{resourceId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"tagId"+"}", _neturl.PathEscape(parameterToString(r.tagId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"resourceType"+"}", _neturl.PathEscape(parameterToString(r.resourceType, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"resourceId"+"}", _neturl.PathEscape(parameterToString(r.resourceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"tagId"+"}", url.PathEscape(parameterValueToString(r.tagId, "tagId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"resourceType"+"}", url.PathEscape(parameterValueToString(r.resourceType, "resourceType")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"resourceId"+"}", url.PathEscape(parameterValueToString(r.resourceId, "resourceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -121,11 +116,11 @@ func (a *TagAssignmentsApiService) CreateAssignmentExecute(r ApiCreateAssignment
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -135,15 +130,15 @@ func (a *TagAssignmentsApiService) CreateAssignmentExecute(r ApiCreateAssignment
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -152,7 +147,7 @@ func (a *TagAssignmentsApiService) CreateAssignmentExecute(r ApiCreateAssignment
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -163,8 +158,8 @@ func (a *TagAssignmentsApiService) CreateAssignmentExecute(r ApiCreateAssignment
 }
 
 type ApiDeleteAssignmentRequest struct {
-	ctx _context.Context
-	ApiService *TagAssignmentsApiService
+	ctx context.Context
+	ApiService *TagAssignmentsAPIService
 	xRequestId *string
 	tagId int64
 	resourceType string
@@ -177,13 +172,14 @@ func (r ApiDeleteAssignmentRequest) XRequestId(xRequestId string) ApiDeleteAssig
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiDeleteAssignmentRequest) XTraceId(xTraceId string) ApiDeleteAssignmentRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiDeleteAssignmentRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiDeleteAssignmentRequest) Execute() (*http.Response, error) {
 	return r.ApiService.DeleteAssignmentExecute(r)
 }
 
@@ -192,13 +188,13 @@ DeleteAssignment Delete existing tag assignment
 
 Tag assignment will be removed from the specified resource. If this tag is being used for access restrictions the affected users will no longer be able to access that resource.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param tagId The identifier of the tag.
  @param resourceType The identifier of the resource type. Resource type is one of `instance|image|object-storage`.
  @param resourceId The identifier of the resource id
  @return ApiDeleteAssignmentRequest
 */
-func (a *TagAssignmentsApiService) DeleteAssignment(ctx _context.Context, tagId int64, resourceType string, resourceId string) ApiDeleteAssignmentRequest {
+func (a *TagAssignmentsAPIService) DeleteAssignment(ctx context.Context, tagId int64, resourceType string, resourceId string) ApiDeleteAssignmentRequest {
 	return ApiDeleteAssignmentRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -209,28 +205,26 @@ func (a *TagAssignmentsApiService) DeleteAssignment(ctx _context.Context, tagId 
 }
 
 // Execute executes the request
-func (a *TagAssignmentsApiService) DeleteAssignmentExecute(r ApiDeleteAssignmentRequest) (*_nethttp.Response, error) {
+func (a *TagAssignmentsAPIService) DeleteAssignmentExecute(r ApiDeleteAssignmentRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagAssignmentsApiService.DeleteAssignment")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagAssignmentsAPIService.DeleteAssignment")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/tags/{tagId}/assignments/{resourceType}/{resourceId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"tagId"+"}", _neturl.PathEscape(parameterToString(r.tagId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"resourceType"+"}", _neturl.PathEscape(parameterToString(r.resourceType, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"resourceId"+"}", _neturl.PathEscape(parameterToString(r.resourceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"tagId"+"}", url.PathEscape(parameterValueToString(r.tagId, "tagId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"resourceType"+"}", url.PathEscape(parameterValueToString(r.resourceType, "resourceType")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"resourceId"+"}", url.PathEscape(parameterValueToString(r.resourceId, "resourceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -252,11 +246,11 @@ func (a *TagAssignmentsApiService) DeleteAssignmentExecute(r ApiDeleteAssignment
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -266,15 +260,15 @@ func (a *TagAssignmentsApiService) DeleteAssignmentExecute(r ApiDeleteAssignment
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -285,8 +279,8 @@ func (a *TagAssignmentsApiService) DeleteAssignmentExecute(r ApiDeleteAssignment
 }
 
 type ApiRetrieveAssignmentRequest struct {
-	ctx _context.Context
-	ApiService *TagAssignmentsApiService
+	ctx context.Context
+	ApiService *TagAssignmentsAPIService
 	xRequestId *string
 	tagId int64
 	resourceType string
@@ -299,13 +293,14 @@ func (r ApiRetrieveAssignmentRequest) XRequestId(xRequestId string) ApiRetrieveA
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveAssignmentRequest) XTraceId(xTraceId string) ApiRetrieveAssignmentRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveAssignmentRequest) Execute() (FindAssignmentResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveAssignmentRequest) Execute() (*FindAssignmentResponse, *http.Response, error) {
 	return r.ApiService.RetrieveAssignmentExecute(r)
 }
 
@@ -314,13 +309,13 @@ RetrieveAssignment Get specific assignment for the tag
 
 Get attributes for a specific tag assignment in your account. For this the resource type and resource id is required.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param tagId The identifier of the tag.
  @param resourceType The identifier of the resource type. Resource type is one of `instance|image|object-storage`.
  @param resourceId The identifier of the resource id
  @return ApiRetrieveAssignmentRequest
 */
-func (a *TagAssignmentsApiService) RetrieveAssignment(ctx _context.Context, tagId int64, resourceType string, resourceId string) ApiRetrieveAssignmentRequest {
+func (a *TagAssignmentsAPIService) RetrieveAssignment(ctx context.Context, tagId int64, resourceType string, resourceId string) ApiRetrieveAssignmentRequest {
 	return ApiRetrieveAssignmentRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -332,29 +327,27 @@ func (a *TagAssignmentsApiService) RetrieveAssignment(ctx _context.Context, tagI
 
 // Execute executes the request
 //  @return FindAssignmentResponse
-func (a *TagAssignmentsApiService) RetrieveAssignmentExecute(r ApiRetrieveAssignmentRequest) (FindAssignmentResponse, *_nethttp.Response, error) {
+func (a *TagAssignmentsAPIService) RetrieveAssignmentExecute(r ApiRetrieveAssignmentRequest) (*FindAssignmentResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  FindAssignmentResponse
+		formFiles            []formFile
+		localVarReturnValue  *FindAssignmentResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagAssignmentsApiService.RetrieveAssignment")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagAssignmentsAPIService.RetrieveAssignment")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/tags/{tagId}/assignments/{resourceType}/{resourceId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"tagId"+"}", _neturl.PathEscape(parameterToString(r.tagId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"resourceType"+"}", _neturl.PathEscape(parameterToString(r.resourceType, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"resourceId"+"}", _neturl.PathEscape(parameterToString(r.resourceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"tagId"+"}", url.PathEscape(parameterValueToString(r.tagId, "tagId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"resourceType"+"}", url.PathEscape(parameterValueToString(r.resourceType, "resourceType")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"resourceId"+"}", url.PathEscape(parameterValueToString(r.resourceId, "resourceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -376,11 +369,11 @@ func (a *TagAssignmentsApiService) RetrieveAssignmentExecute(r ApiRetrieveAssign
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -390,15 +383,15 @@ func (a *TagAssignmentsApiService) RetrieveAssignmentExecute(r ApiRetrieveAssign
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -407,7 +400,7 @@ func (a *TagAssignmentsApiService) RetrieveAssignmentExecute(r ApiRetrieveAssign
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -418,8 +411,8 @@ func (a *TagAssignmentsApiService) RetrieveAssignmentExecute(r ApiRetrieveAssign
 }
 
 type ApiRetrieveAssignmentListRequest struct {
-	ctx _context.Context
-	ApiService *TagAssignmentsApiService
+	ctx context.Context
+	ApiService *TagAssignmentsAPIService
 	xRequestId *string
 	tagId int64
 	xTraceId *string
@@ -434,33 +427,38 @@ func (r ApiRetrieveAssignmentListRequest) XRequestId(xRequestId string) ApiRetri
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveAssignmentListRequest) XTraceId(xTraceId string) ApiRetrieveAssignmentListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveAssignmentListRequest) Page(page int64) ApiRetrieveAssignmentListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveAssignmentListRequest) Size(size int64) ApiRetrieveAssignmentListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveAssignmentListRequest) OrderBy(orderBy []string) ApiRetrieveAssignmentListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // Filter as substring match for assignment resource type. Resource type is one of &#x60;instance|image|object-storage&#x60;.
 func (r ApiRetrieveAssignmentListRequest) ResourceType(resourceType string) ApiRetrieveAssignmentListRequest {
 	r.resourceType = &resourceType
 	return r
 }
 
-func (r ApiRetrieveAssignmentListRequest) Execute() (ListAssignmentResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveAssignmentListRequest) Execute() (*ListAssignmentResponse, *http.Response, error) {
 	return r.ApiService.RetrieveAssignmentListExecute(r)
 }
 
@@ -469,11 +467,11 @@ RetrieveAssignmentList List tag assignments
 
 List and filter all existing assignments for a tag in your account
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param tagId The identifier of the tag.
  @return ApiRetrieveAssignmentListRequest
 */
-func (a *TagAssignmentsApiService) RetrieveAssignmentList(ctx _context.Context, tagId int64) ApiRetrieveAssignmentListRequest {
+func (a *TagAssignmentsAPIService) RetrieveAssignmentList(ctx context.Context, tagId int64) ApiRetrieveAssignmentListRequest {
 	return ApiRetrieveAssignmentListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -483,50 +481,48 @@ func (a *TagAssignmentsApiService) RetrieveAssignmentList(ctx _context.Context, 
 
 // Execute executes the request
 //  @return ListAssignmentResponse
-func (a *TagAssignmentsApiService) RetrieveAssignmentListExecute(r ApiRetrieveAssignmentListRequest) (ListAssignmentResponse, *_nethttp.Response, error) {
+func (a *TagAssignmentsAPIService) RetrieveAssignmentListExecute(r ApiRetrieveAssignmentListRequest) (*ListAssignmentResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListAssignmentResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListAssignmentResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagAssignmentsApiService.RetrieveAssignmentList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagAssignmentsAPIService.RetrieveAssignmentList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/tags/{tagId}/assignments"
-	localVarPath = strings.Replace(localVarPath, "{"+"tagId"+"}", _neturl.PathEscape(parameterToString(r.tagId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"tagId"+"}", url.PathEscape(parameterValueToString(r.tagId, "tagId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.resourceType != nil {
-		localVarQueryParams.Add("resourceType", parameterToString(*r.resourceType, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "resourceType", r.resourceType, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -545,11 +541,11 @@ func (a *TagAssignmentsApiService) RetrieveAssignmentListExecute(r ApiRetrieveAs
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -559,15 +555,15 @@ func (a *TagAssignmentsApiService) RetrieveAssignmentListExecute(r ApiRetrieveAs
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -576,7 +572,7 @@ func (a *TagAssignmentsApiService) RetrieveAssignmentListExecute(r ApiRetrieveAs
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

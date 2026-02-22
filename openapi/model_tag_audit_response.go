@@ -14,7 +14,12 @@ package openapi
 import (
 	"encoding/json"
 	"time"
+	"bytes"
+	"fmt"
 )
+
+// checks if the TagAuditResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &TagAuditResponse{}
 
 // TagAuditResponse struct for TagAuditResponse
 type TagAuditResponse struct {
@@ -39,8 +44,10 @@ type TagAuditResponse struct {
 	// The traceId of the API call which led to the change.
 	TraceId string `json:"traceId"`
 	// List of actual changes.
-	Changes *map[string]interface{} `json:"changes,omitempty"`
+	Changes map[string]interface{} `json:"changes,omitempty"`
 }
+
+type _TagAuditResponse TagAuditResponse
 
 // NewTagAuditResponse instantiates a new TagAuditResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -82,7 +89,7 @@ func (o *TagAuditResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *TagAuditResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -106,7 +113,7 @@ func (o *TagAuditResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *TagAuditResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -130,7 +137,7 @@ func (o *TagAuditResponse) GetId() float32 {
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
 func (o *TagAuditResponse) GetIdOk() (*float32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Id, true
@@ -154,7 +161,7 @@ func (o *TagAuditResponse) GetTagId() int64 {
 // GetTagIdOk returns a tuple with the TagId field value
 // and a boolean to check if the value has been set.
 func (o *TagAuditResponse) GetTagIdOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TagId, true
@@ -178,7 +185,7 @@ func (o *TagAuditResponse) GetAction() string {
 // GetActionOk returns a tuple with the Action field value
 // and a boolean to check if the value has been set.
 func (o *TagAuditResponse) GetActionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Action, true
@@ -202,7 +209,7 @@ func (o *TagAuditResponse) GetTimestamp() time.Time {
 // GetTimestampOk returns a tuple with the Timestamp field value
 // and a boolean to check if the value has been set.
 func (o *TagAuditResponse) GetTimestampOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Timestamp, true
@@ -226,7 +233,7 @@ func (o *TagAuditResponse) GetChangedBy() string {
 // GetChangedByOk returns a tuple with the ChangedBy field value
 // and a boolean to check if the value has been set.
 func (o *TagAuditResponse) GetChangedByOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ChangedBy, true
@@ -250,7 +257,7 @@ func (o *TagAuditResponse) GetUsername() string {
 // GetUsernameOk returns a tuple with the Username field value
 // and a boolean to check if the value has been set.
 func (o *TagAuditResponse) GetUsernameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Username, true
@@ -274,7 +281,7 @@ func (o *TagAuditResponse) GetRequestId() string {
 // GetRequestIdOk returns a tuple with the RequestId field value
 // and a boolean to check if the value has been set.
 func (o *TagAuditResponse) GetRequestIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.RequestId, true
@@ -298,7 +305,7 @@ func (o *TagAuditResponse) GetTraceId() string {
 // GetTraceIdOk returns a tuple with the TraceId field value
 // and a boolean to check if the value has been set.
 func (o *TagAuditResponse) GetTraceIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TraceId, true
@@ -311,25 +318,25 @@ func (o *TagAuditResponse) SetTraceId(v string) {
 
 // GetChanges returns the Changes field value if set, zero value otherwise.
 func (o *TagAuditResponse) GetChanges() map[string]interface{} {
-	if o == nil || o.Changes == nil {
+	if o == nil || IsNil(o.Changes) {
 		var ret map[string]interface{}
 		return ret
 	}
-	return *o.Changes
+	return o.Changes
 }
 
 // GetChangesOk returns a tuple with the Changes field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *TagAuditResponse) GetChangesOk() (*map[string]interface{}, bool) {
-	if o == nil || o.Changes == nil {
-		return nil, false
+func (o *TagAuditResponse) GetChangesOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.Changes) {
+		return map[string]interface{}{}, false
 	}
 	return o.Changes, true
 }
 
 // HasChanges returns a boolean if a field has been set.
 func (o *TagAuditResponse) HasChanges() bool {
-	if o != nil && o.Changes != nil {
+	if o != nil && !IsNil(o.Changes) {
 		return true
 	}
 
@@ -338,45 +345,79 @@ func (o *TagAuditResponse) HasChanges() bool {
 
 // SetChanges gets a reference to the given map[string]interface{} and assigns it to the Changes field.
 func (o *TagAuditResponse) SetChanges(v map[string]interface{}) {
-	o.Changes = &v
+	o.Changes = v
 }
 
 func (o TagAuditResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["id"] = o.Id
-	}
-	if true {
-		toSerialize["tagId"] = o.TagId
-	}
-	if true {
-		toSerialize["action"] = o.Action
-	}
-	if true {
-		toSerialize["timestamp"] = o.Timestamp
-	}
-	if true {
-		toSerialize["changedBy"] = o.ChangedBy
-	}
-	if true {
-		toSerialize["username"] = o.Username
-	}
-	if true {
-		toSerialize["requestId"] = o.RequestId
-	}
-	if true {
-		toSerialize["traceId"] = o.TraceId
-	}
-	if o.Changes != nil {
-		toSerialize["changes"] = o.Changes
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o TagAuditResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["id"] = o.Id
+	toSerialize["tagId"] = o.TagId
+	toSerialize["action"] = o.Action
+	toSerialize["timestamp"] = o.Timestamp
+	toSerialize["changedBy"] = o.ChangedBy
+	toSerialize["username"] = o.Username
+	toSerialize["requestId"] = o.RequestId
+	toSerialize["traceId"] = o.TraceId
+	if !IsNil(o.Changes) {
+		toSerialize["changes"] = o.Changes
+	}
+	return toSerialize, nil
+}
+
+func (o *TagAuditResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"id",
+		"tagId",
+		"action",
+		"timestamp",
+		"changedBy",
+		"username",
+		"requestId",
+		"traceId",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varTagAuditResponse := _TagAuditResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varTagAuditResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TagAuditResponse(varTagAuditResponse)
+
+	return err
 }
 
 type NullableTagAuditResponse struct {

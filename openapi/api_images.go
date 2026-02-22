@@ -13,25 +13,21 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// ImagesApiService ImagesApi service
-type ImagesApiService service
+// ImagesAPIService ImagesAPI service
+type ImagesAPIService service
 
 type ApiCreateCustomImageRequest struct {
-	ctx _context.Context
-	ApiService *ImagesApiService
+	ctx context.Context
+	ApiService *ImagesAPIService
 	xRequestId *string
 	createCustomImageRequest *CreateCustomImageRequest
 	xTraceId *string
@@ -42,17 +38,19 @@ func (r ApiCreateCustomImageRequest) XRequestId(xRequestId string) ApiCreateCust
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCreateCustomImageRequest) CreateCustomImageRequest(createCustomImageRequest CreateCustomImageRequest) ApiCreateCustomImageRequest {
 	r.createCustomImageRequest = &createCustomImageRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCreateCustomImageRequest) XTraceId(xTraceId string) ApiCreateCustomImageRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCreateCustomImageRequest) Execute() (CreateCustomImageResponse, *_nethttp.Response, error) {
+func (r ApiCreateCustomImageRequest) Execute() (*CreateCustomImageResponse, *http.Response, error) {
 	return r.ApiService.CreateCustomImageExecute(r)
 }
 
@@ -61,10 +59,10 @@ CreateCustomImage Provide a custom image
 
 In order to provide a custom image please specify an URL from where the image can be directly downloaded. A custom image must be in either `.iso` or `.qcow2` format. Other formats will be rejected. Please note that downloading can take a while depending on network speed resp. bandwidth and size of image. You can check the status by retrieving information about the image via a GET request. Download will be rejected if you have exceeded your limits.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiCreateCustomImageRequest
 */
-func (a *ImagesApiService) CreateCustomImage(ctx _context.Context) ApiCreateCustomImageRequest {
+func (a *ImagesAPIService) CreateCustomImage(ctx context.Context) ApiCreateCustomImageRequest {
 	return ApiCreateCustomImageRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -73,26 +71,24 @@ func (a *ImagesApiService) CreateCustomImage(ctx _context.Context) ApiCreateCust
 
 // Execute executes the request
 //  @return CreateCustomImageResponse
-func (a *ImagesApiService) CreateCustomImageExecute(r ApiCreateCustomImageRequest) (CreateCustomImageResponse, *_nethttp.Response, error) {
+func (a *ImagesAPIService) CreateCustomImageExecute(r ApiCreateCustomImageRequest) (*CreateCustomImageResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  CreateCustomImageResponse
+		formFiles            []formFile
+		localVarReturnValue  *CreateCustomImageResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ImagesApiService.CreateCustomImage")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ImagesAPIService.CreateCustomImage")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/images"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -117,13 +113,13 @@ func (a *ImagesApiService) CreateCustomImageExecute(r ApiCreateCustomImageReques
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.createCustomImageRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -133,15 +129,15 @@ func (a *ImagesApiService) CreateCustomImageExecute(r ApiCreateCustomImageReques
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -152,14 +148,15 @@ func (a *ImagesApiService) CreateCustomImageExecute(r ApiCreateCustomImageReques
 				newErr.error = err.Error()
 				return localVarReturnValue, localVarHTTPResponse, newErr
 			}
-			newErr.model = v
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -170,8 +167,8 @@ func (a *ImagesApiService) CreateCustomImageExecute(r ApiCreateCustomImageReques
 }
 
 type ApiDeleteImageRequest struct {
-	ctx _context.Context
-	ApiService *ImagesApiService
+	ctx context.Context
+	ApiService *ImagesAPIService
 	xRequestId *string
 	imageId string
 	xTraceId *string
@@ -182,13 +179,14 @@ func (r ApiDeleteImageRequest) XRequestId(xRequestId string) ApiDeleteImageReque
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiDeleteImageRequest) XTraceId(xTraceId string) ApiDeleteImageRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiDeleteImageRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiDeleteImageRequest) Execute() (*http.Response, error) {
 	return r.ApiService.DeleteImageExecute(r)
 }
 
@@ -197,11 +195,11 @@ DeleteImage Delete an uploaded custom image by its id
 
 Your are free to delete a previously uploaded custom images at any time
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param imageId The identifier of the image
  @return ApiDeleteImageRequest
 */
-func (a *ImagesApiService) DeleteImage(ctx _context.Context, imageId string) ApiDeleteImageRequest {
+func (a *ImagesAPIService) DeleteImage(ctx context.Context, imageId string) ApiDeleteImageRequest {
 	return ApiDeleteImageRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -210,26 +208,24 @@ func (a *ImagesApiService) DeleteImage(ctx _context.Context, imageId string) Api
 }
 
 // Execute executes the request
-func (a *ImagesApiService) DeleteImageExecute(r ApiDeleteImageRequest) (*_nethttp.Response, error) {
+func (a *ImagesAPIService) DeleteImageExecute(r ApiDeleteImageRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ImagesApiService.DeleteImage")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ImagesAPIService.DeleteImage")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/images/{imageId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"imageId"+"}", _neturl.PathEscape(parameterToString(r.imageId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"imageId"+"}", url.PathEscape(parameterValueToString(r.imageId, "imageId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -251,11 +247,11 @@ func (a *ImagesApiService) DeleteImageExecute(r ApiDeleteImageRequest) (*_nethtt
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -265,15 +261,15 @@ func (a *ImagesApiService) DeleteImageExecute(r ApiDeleteImageRequest) (*_nethtt
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -284,8 +280,8 @@ func (a *ImagesApiService) DeleteImageExecute(r ApiDeleteImageRequest) (*_nethtt
 }
 
 type ApiRetrieveCustomImagesStatsRequest struct {
-	ctx _context.Context
-	ApiService *ImagesApiService
+	ctx context.Context
+	ApiService *ImagesAPIService
 	xRequestId *string
 	xTraceId *string
 }
@@ -295,13 +291,14 @@ func (r ApiRetrieveCustomImagesStatsRequest) XRequestId(xRequestId string) ApiRe
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveCustomImagesStatsRequest) XTraceId(xTraceId string) ApiRetrieveCustomImagesStatsRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveCustomImagesStatsRequest) Execute() (CustomImagesStatsResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveCustomImagesStatsRequest) Execute() (*CustomImagesStatsResponse, *http.Response, error) {
 	return r.ApiService.RetrieveCustomImagesStatsExecute(r)
 }
 
@@ -310,10 +307,10 @@ RetrieveCustomImagesStats List statistics regarding the customer's custom images
 
 List statistics regarding the customer's custom images such as the number of custom images uploaded, used disk space, free available disk space and total available disk space
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveCustomImagesStatsRequest
 */
-func (a *ImagesApiService) RetrieveCustomImagesStats(ctx _context.Context) ApiRetrieveCustomImagesStatsRequest {
+func (a *ImagesAPIService) RetrieveCustomImagesStats(ctx context.Context) ApiRetrieveCustomImagesStatsRequest {
 	return ApiRetrieveCustomImagesStatsRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -322,26 +319,24 @@ func (a *ImagesApiService) RetrieveCustomImagesStats(ctx _context.Context) ApiRe
 
 // Execute executes the request
 //  @return CustomImagesStatsResponse
-func (a *ImagesApiService) RetrieveCustomImagesStatsExecute(r ApiRetrieveCustomImagesStatsRequest) (CustomImagesStatsResponse, *_nethttp.Response, error) {
+func (a *ImagesAPIService) RetrieveCustomImagesStatsExecute(r ApiRetrieveCustomImagesStatsRequest) (*CustomImagesStatsResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  CustomImagesStatsResponse
+		formFiles            []formFile
+		localVarReturnValue  *CustomImagesStatsResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ImagesApiService.RetrieveCustomImagesStats")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ImagesAPIService.RetrieveCustomImagesStats")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/images/stats"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -363,11 +358,11 @@ func (a *ImagesApiService) RetrieveCustomImagesStatsExecute(r ApiRetrieveCustomI
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -377,15 +372,15 @@ func (a *ImagesApiService) RetrieveCustomImagesStatsExecute(r ApiRetrieveCustomI
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -394,7 +389,7 @@ func (a *ImagesApiService) RetrieveCustomImagesStatsExecute(r ApiRetrieveCustomI
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -405,8 +400,8 @@ func (a *ImagesApiService) RetrieveCustomImagesStatsExecute(r ApiRetrieveCustomI
 }
 
 type ApiRetrieveImageRequest struct {
-	ctx _context.Context
-	ApiService *ImagesApiService
+	ctx context.Context
+	ApiService *ImagesAPIService
 	xRequestId *string
 	imageId string
 	xTraceId *string
@@ -417,13 +412,14 @@ func (r ApiRetrieveImageRequest) XRequestId(xRequestId string) ApiRetrieveImageR
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveImageRequest) XTraceId(xTraceId string) ApiRetrieveImageRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveImageRequest) Execute() (FindImageResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveImageRequest) Execute() (*FindImageResponse, *http.Response, error) {
 	return r.ApiService.RetrieveImageExecute(r)
 }
 
@@ -432,11 +428,11 @@ RetrieveImage Get details about a specific image by its id
 
 Get details about a specific image. This could be either a standard or custom image. In case of an custom image you can also check the download status
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param imageId The identifier of the image
  @return ApiRetrieveImageRequest
 */
-func (a *ImagesApiService) RetrieveImage(ctx _context.Context, imageId string) ApiRetrieveImageRequest {
+func (a *ImagesAPIService) RetrieveImage(ctx context.Context, imageId string) ApiRetrieveImageRequest {
 	return ApiRetrieveImageRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -446,27 +442,25 @@ func (a *ImagesApiService) RetrieveImage(ctx _context.Context, imageId string) A
 
 // Execute executes the request
 //  @return FindImageResponse
-func (a *ImagesApiService) RetrieveImageExecute(r ApiRetrieveImageRequest) (FindImageResponse, *_nethttp.Response, error) {
+func (a *ImagesAPIService) RetrieveImageExecute(r ApiRetrieveImageRequest) (*FindImageResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  FindImageResponse
+		formFiles            []formFile
+		localVarReturnValue  *FindImageResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ImagesApiService.RetrieveImage")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ImagesAPIService.RetrieveImage")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/images/{imageId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"imageId"+"}", _neturl.PathEscape(parameterToString(r.imageId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"imageId"+"}", url.PathEscape(parameterValueToString(r.imageId, "imageId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -488,11 +482,11 @@ func (a *ImagesApiService) RetrieveImageExecute(r ApiRetrieveImageRequest) (Find
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -502,15 +496,15 @@ func (a *ImagesApiService) RetrieveImageExecute(r ApiRetrieveImageRequest) (Find
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -519,7 +513,7 @@ func (a *ImagesApiService) RetrieveImageExecute(r ApiRetrieveImageRequest) (Find
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -530,8 +524,8 @@ func (a *ImagesApiService) RetrieveImageExecute(r ApiRetrieveImageRequest) (Find
 }
 
 type ApiRetrieveImageListRequest struct {
-	ctx _context.Context
-	ApiService *ImagesApiService
+	ctx context.Context
+	ApiService *ImagesAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -547,43 +541,50 @@ func (r ApiRetrieveImageListRequest) XRequestId(xRequestId string) ApiRetrieveIm
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveImageListRequest) XTraceId(xTraceId string) ApiRetrieveImageListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveImageListRequest) Page(page int64) ApiRetrieveImageListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveImageListRequest) Size(size int64) ApiRetrieveImageListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveImageListRequest) OrderBy(orderBy []string) ApiRetrieveImageListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // The name of the image
 func (r ApiRetrieveImageListRequest) Name(name string) ApiRetrieveImageListRequest {
 	r.name = &name
 	return r
 }
+
 // Flag indicating that image is either a standard (true) or a custom image (false)
 func (r ApiRetrieveImageListRequest) StandardImage(standardImage bool) ApiRetrieveImageListRequest {
 	r.standardImage = &standardImage
 	return r
 }
+
 // full text search on image name or image os type
 func (r ApiRetrieveImageListRequest) Search(search string) ApiRetrieveImageListRequest {
 	r.search = &search
 	return r
 }
 
-func (r ApiRetrieveImageListRequest) Execute() (ListImageResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveImageListRequest) Execute() (*ListImageResponse, *http.Response, error) {
 	return r.ApiService.RetrieveImageListExecute(r)
 }
 
@@ -592,10 +593,10 @@ RetrieveImageList List available standard and custom images
 
 List and filter all available standard images provided by [Contabo](https://contabo.com) and your uploaded custom images.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveImageListRequest
 */
-func (a *ImagesApiService) RetrieveImageList(ctx _context.Context) ApiRetrieveImageListRequest {
+func (a *ImagesAPIService) RetrieveImageList(ctx context.Context) ApiRetrieveImageListRequest {
 	return ApiRetrieveImageListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -604,55 +605,53 @@ func (a *ImagesApiService) RetrieveImageList(ctx _context.Context) ApiRetrieveIm
 
 // Execute executes the request
 //  @return ListImageResponse
-func (a *ImagesApiService) RetrieveImageListExecute(r ApiRetrieveImageListRequest) (ListImageResponse, *_nethttp.Response, error) {
+func (a *ImagesAPIService) RetrieveImageListExecute(r ApiRetrieveImageListRequest) (*ListImageResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListImageResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListImageResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ImagesApiService.RetrieveImageList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ImagesAPIService.RetrieveImageList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/images"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.name != nil {
-		localVarQueryParams.Add("name", parameterToString(*r.name, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "name", r.name, "form", "")
 	}
 	if r.standardImage != nil {
-		localVarQueryParams.Add("standardImage", parameterToString(*r.standardImage, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "standardImage", r.standardImage, "form", "")
 	}
 	if r.search != nil {
-		localVarQueryParams.Add("search", parameterToString(*r.search, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "search", r.search, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -671,11 +670,11 @@ func (a *ImagesApiService) RetrieveImageListExecute(r ApiRetrieveImageListReques
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -685,15 +684,15 @@ func (a *ImagesApiService) RetrieveImageListExecute(r ApiRetrieveImageListReques
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -702,7 +701,7 @@ func (a *ImagesApiService) RetrieveImageListExecute(r ApiRetrieveImageListReques
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -713,8 +712,8 @@ func (a *ImagesApiService) RetrieveImageListExecute(r ApiRetrieveImageListReques
 }
 
 type ApiUpdateImageRequest struct {
-	ctx _context.Context
-	ApiService *ImagesApiService
+	ctx context.Context
+	ApiService *ImagesAPIService
 	xRequestId *string
 	imageId string
 	updateCustomImageRequest *UpdateCustomImageRequest
@@ -726,17 +725,19 @@ func (r ApiUpdateImageRequest) XRequestId(xRequestId string) ApiUpdateImageReque
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiUpdateImageRequest) UpdateCustomImageRequest(updateCustomImageRequest UpdateCustomImageRequest) ApiUpdateImageRequest {
 	r.updateCustomImageRequest = &updateCustomImageRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiUpdateImageRequest) XTraceId(xTraceId string) ApiUpdateImageRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiUpdateImageRequest) Execute() (UpdateCustomImageResponse, *_nethttp.Response, error) {
+func (r ApiUpdateImageRequest) Execute() (*UpdateCustomImageResponse, *http.Response, error) {
 	return r.ApiService.UpdateImageExecute(r)
 }
 
@@ -745,11 +746,11 @@ UpdateImage Update custom image name by its id
 
 Update name of the custom image
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param imageId The identifier of the image
  @return ApiUpdateImageRequest
 */
-func (a *ImagesApiService) UpdateImage(ctx _context.Context, imageId string) ApiUpdateImageRequest {
+func (a *ImagesAPIService) UpdateImage(ctx context.Context, imageId string) ApiUpdateImageRequest {
 	return ApiUpdateImageRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -759,27 +760,25 @@ func (a *ImagesApiService) UpdateImage(ctx _context.Context, imageId string) Api
 
 // Execute executes the request
 //  @return UpdateCustomImageResponse
-func (a *ImagesApiService) UpdateImageExecute(r ApiUpdateImageRequest) (UpdateCustomImageResponse, *_nethttp.Response, error) {
+func (a *ImagesAPIService) UpdateImageExecute(r ApiUpdateImageRequest) (*UpdateCustomImageResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPatch
+		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  UpdateCustomImageResponse
+		formFiles            []formFile
+		localVarReturnValue  *UpdateCustomImageResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ImagesApiService.UpdateImage")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ImagesAPIService.UpdateImage")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/images/{imageId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"imageId"+"}", _neturl.PathEscape(parameterToString(r.imageId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"imageId"+"}", url.PathEscape(parameterValueToString(r.imageId, "imageId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -804,13 +803,13 @@ func (a *ImagesApiService) UpdateImageExecute(r ApiUpdateImageRequest) (UpdateCu
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.updateCustomImageRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -820,15 +819,15 @@ func (a *ImagesApiService) UpdateImageExecute(r ApiUpdateImageRequest) (UpdateCu
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -837,7 +836,7 @@ func (a *ImagesApiService) UpdateImageExecute(r ApiUpdateImageRequest) (UpdateCu
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

@@ -23,7 +23,7 @@ var stopInstanceCmd = &cobra.Command{
 	Example: `cntb stop instance 12345`,
 	Run: func(cmd *cobra.Command, args []string) {
 		resp, httpResp, err := client.ApiClient().
-			InstanceActionsApi.Stop(context.Background(), stopInstanceId).
+			InstanceActionsAPI.Stop(context.Background(), stopInstanceId).
 			XRequestId(uuid.NewV4().String()).Execute()
 
 		util.HandleErrors(err, httpResp, "while stopping instance")

@@ -21,7 +21,7 @@ var imageStatsGetCmd = &cobra.Command{
 	Example: `cntb get images-stats`,
 	Run: func(cmd *cobra.Command, args []string) {
 		resp, httpResp, err := client.ApiClient().
-			ImagesApi.RetrieveCustomImagesStats(context.Background()).
+			ImagesAPI.RetrieveCustomImagesStats(context.Background()).
 			XRequestId(uuid.NewV4().String()).Execute()
 
 		util.HandleErrors(err, httpResp, "while retrieving images stats")

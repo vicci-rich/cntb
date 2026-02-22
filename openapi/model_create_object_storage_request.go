@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CreateObjectStorageRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CreateObjectStorageRequest{}
 
 // CreateObjectStorageRequest struct for CreateObjectStorageRequest
 type CreateObjectStorageRequest struct {
@@ -26,6 +31,8 @@ type CreateObjectStorageRequest struct {
 	// Display name helps to differentiate between object storages, especially if they are in the same region. If display name is not provided, it will be generated. Display name can be changed any time.
 	DisplayName *string `json:"displayName,omitempty"`
 }
+
+type _CreateObjectStorageRequest CreateObjectStorageRequest
 
 // NewCreateObjectStorageRequest instantiates a new CreateObjectStorageRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -61,7 +68,7 @@ func (o *CreateObjectStorageRequest) GetRegion() string {
 // GetRegionOk returns a tuple with the Region field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageRequest) GetRegionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Region, true
@@ -74,7 +81,7 @@ func (o *CreateObjectStorageRequest) SetRegion(v string) {
 
 // GetAutoScaling returns the AutoScaling field value if set, zero value otherwise.
 func (o *CreateObjectStorageRequest) GetAutoScaling() AutoScalingTypeRequest {
-	if o == nil || o.AutoScaling == nil {
+	if o == nil || IsNil(o.AutoScaling) {
 		var ret AutoScalingTypeRequest
 		return ret
 	}
@@ -84,7 +91,7 @@ func (o *CreateObjectStorageRequest) GetAutoScaling() AutoScalingTypeRequest {
 // GetAutoScalingOk returns a tuple with the AutoScaling field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageRequest) GetAutoScalingOk() (*AutoScalingTypeRequest, bool) {
-	if o == nil || o.AutoScaling == nil {
+	if o == nil || IsNil(o.AutoScaling) {
 		return nil, false
 	}
 	return o.AutoScaling, true
@@ -92,7 +99,7 @@ func (o *CreateObjectStorageRequest) GetAutoScalingOk() (*AutoScalingTypeRequest
 
 // HasAutoScaling returns a boolean if a field has been set.
 func (o *CreateObjectStorageRequest) HasAutoScaling() bool {
-	if o != nil && o.AutoScaling != nil {
+	if o != nil && !IsNil(o.AutoScaling) {
 		return true
 	}
 
@@ -117,7 +124,7 @@ func (o *CreateObjectStorageRequest) GetTotalPurchasedSpaceTB() float64 {
 // GetTotalPurchasedSpaceTBOk returns a tuple with the TotalPurchasedSpaceTB field value
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageRequest) GetTotalPurchasedSpaceTBOk() (*float64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TotalPurchasedSpaceTB, true
@@ -130,7 +137,7 @@ func (o *CreateObjectStorageRequest) SetTotalPurchasedSpaceTB(v float64) {
 
 // GetDisplayName returns the DisplayName field value if set, zero value otherwise.
 func (o *CreateObjectStorageRequest) GetDisplayName() string {
-	if o == nil || o.DisplayName == nil {
+	if o == nil || IsNil(o.DisplayName) {
 		var ret string
 		return ret
 	}
@@ -140,7 +147,7 @@ func (o *CreateObjectStorageRequest) GetDisplayName() string {
 // GetDisplayNameOk returns a tuple with the DisplayName field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateObjectStorageRequest) GetDisplayNameOk() (*string, bool) {
-	if o == nil || o.DisplayName == nil {
+	if o == nil || IsNil(o.DisplayName) {
 		return nil, false
 	}
 	return o.DisplayName, true
@@ -148,7 +155,7 @@ func (o *CreateObjectStorageRequest) GetDisplayNameOk() (*string, bool) {
 
 // HasDisplayName returns a boolean if a field has been set.
 func (o *CreateObjectStorageRequest) HasDisplayName() bool {
-	if o != nil && o.DisplayName != nil {
+	if o != nil && !IsNil(o.DisplayName) {
 		return true
 	}
 
@@ -161,20 +168,62 @@ func (o *CreateObjectStorageRequest) SetDisplayName(v string) {
 }
 
 func (o CreateObjectStorageRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["region"] = o.Region
-	}
-	if o.AutoScaling != nil {
-		toSerialize["autoScaling"] = o.AutoScaling
-	}
-	if true {
-		toSerialize["totalPurchasedSpaceTB"] = o.TotalPurchasedSpaceTB
-	}
-	if o.DisplayName != nil {
-		toSerialize["displayName"] = o.DisplayName
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CreateObjectStorageRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["region"] = o.Region
+	if !IsNil(o.AutoScaling) {
+		toSerialize["autoScaling"] = o.AutoScaling
+	}
+	toSerialize["totalPurchasedSpaceTB"] = o.TotalPurchasedSpaceTB
+	if !IsNil(o.DisplayName) {
+		toSerialize["displayName"] = o.DisplayName
+	}
+	return toSerialize, nil
+}
+
+func (o *CreateObjectStorageRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"region",
+		"totalPurchasedSpaceTB",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreateObjectStorageRequest := _CreateObjectStorageRequest{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreateObjectStorageRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateObjectStorageRequest(varCreateObjectStorageRequest)
+
+	return err
 }
 
 type NullableCreateObjectStorageRequest struct {

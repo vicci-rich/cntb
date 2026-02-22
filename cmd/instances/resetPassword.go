@@ -32,14 +32,14 @@ var instanceResetPassword = &cobra.Command{
 		}
 
 		if resetPasswordSshKeys != nil {
-			instanceResetPasswordRequest.SshKeys = &resetPasswordSshKeys
+			instanceResetPasswordRequest.SshKeys = resetPasswordSshKeys
 		}
 
 		if resetPasswordUserData != "" {
 			instanceResetPasswordRequest.UserData = &resetPasswordUserData
 		}
 
-		resp, httpResp, err := client.ApiClient().InstanceActionsApi.
+		resp, httpResp, err := client.ApiClient().InstanceActionsAPI.
 			ResetPasswordAction(context.Background(), resetPasswordInstanceId).
 			XRequestId(uuid.NewV4().String()).
 			InstancesResetPasswordActionsRequest(instanceResetPasswordRequest).

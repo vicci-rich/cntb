@@ -15,10 +15,13 @@ import (
 	"encoding/json"
 )
 
+// checks if the FirewallingUpgradeRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &FirewallingUpgradeRequest{}
+
 // FirewallingUpgradeRequest struct for FirewallingUpgradeRequest
 type FirewallingUpgradeRequest struct {
 	// List of IDs of firewalls the upgraded instance should be assigned to immediately.   If the list is empty or this property is not provided the instance will be assigned to   your current default firewall.
-	AssignFirewalls *[]string `json:"assignFirewalls,omitempty"`
+	AssignFirewalls []string `json:"assignFirewalls,omitempty"`
 }
 
 // NewFirewallingUpgradeRequest instantiates a new FirewallingUpgradeRequest object
@@ -40,17 +43,17 @@ func NewFirewallingUpgradeRequestWithDefaults() *FirewallingUpgradeRequest {
 
 // GetAssignFirewalls returns the AssignFirewalls field value if set, zero value otherwise.
 func (o *FirewallingUpgradeRequest) GetAssignFirewalls() []string {
-	if o == nil || o.AssignFirewalls == nil {
+	if o == nil || IsNil(o.AssignFirewalls) {
 		var ret []string
 		return ret
 	}
-	return *o.AssignFirewalls
+	return o.AssignFirewalls
 }
 
 // GetAssignFirewallsOk returns a tuple with the AssignFirewalls field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *FirewallingUpgradeRequest) GetAssignFirewallsOk() (*[]string, bool) {
-	if o == nil || o.AssignFirewalls == nil {
+func (o *FirewallingUpgradeRequest) GetAssignFirewallsOk() ([]string, bool) {
+	if o == nil || IsNil(o.AssignFirewalls) {
 		return nil, false
 	}
 	return o.AssignFirewalls, true
@@ -58,7 +61,7 @@ func (o *FirewallingUpgradeRequest) GetAssignFirewallsOk() (*[]string, bool) {
 
 // HasAssignFirewalls returns a boolean if a field has been set.
 func (o *FirewallingUpgradeRequest) HasAssignFirewalls() bool {
-	if o != nil && o.AssignFirewalls != nil {
+	if o != nil && !IsNil(o.AssignFirewalls) {
 		return true
 	}
 
@@ -67,15 +70,23 @@ func (o *FirewallingUpgradeRequest) HasAssignFirewalls() bool {
 
 // SetAssignFirewalls gets a reference to the given []string and assigns it to the AssignFirewalls field.
 func (o *FirewallingUpgradeRequest) SetAssignFirewalls(v []string) {
-	o.AssignFirewalls = &v
+	o.AssignFirewalls = v
 }
 
 func (o FirewallingUpgradeRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.AssignFirewalls != nil {
-		toSerialize["assignFirewalls"] = o.AssignFirewalls
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o FirewallingUpgradeRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.AssignFirewalls) {
+		toSerialize["assignFirewalls"] = o.AssignFirewalls
+	}
+	return toSerialize, nil
 }
 
 type NullableFirewallingUpgradeRequest struct {

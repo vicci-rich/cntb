@@ -16,6 +16,9 @@ import (
 	"time"
 )
 
+// checks if the HandleBirthInfo type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &HandleBirthInfo{}
+
 // HandleBirthInfo struct for HandleBirthInfo
 type HandleBirthInfo struct {
 	// Date
@@ -47,7 +50,7 @@ func NewHandleBirthInfoWithDefaults() *HandleBirthInfo {
 
 // GetDate returns the Date field value if set, zero value otherwise.
 func (o *HandleBirthInfo) GetDate() time.Time {
-	if o == nil || o.Date == nil {
+	if o == nil || IsNil(o.Date) {
 		var ret time.Time
 		return ret
 	}
@@ -57,7 +60,7 @@ func (o *HandleBirthInfo) GetDate() time.Time {
 // GetDateOk returns a tuple with the Date field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *HandleBirthInfo) GetDateOk() (*time.Time, bool) {
-	if o == nil || o.Date == nil {
+	if o == nil || IsNil(o.Date) {
 		return nil, false
 	}
 	return o.Date, true
@@ -65,7 +68,7 @@ func (o *HandleBirthInfo) GetDateOk() (*time.Time, bool) {
 
 // HasDate returns a boolean if a field has been set.
 func (o *HandleBirthInfo) HasDate() bool {
-	if o != nil && o.Date != nil {
+	if o != nil && !IsNil(o.Date) {
 		return true
 	}
 
@@ -79,7 +82,7 @@ func (o *HandleBirthInfo) SetDate(v time.Time) {
 
 // GetCity returns the City field value if set, zero value otherwise.
 func (o *HandleBirthInfo) GetCity() string {
-	if o == nil || o.City == nil {
+	if o == nil || IsNil(o.City) {
 		var ret string
 		return ret
 	}
@@ -89,7 +92,7 @@ func (o *HandleBirthInfo) GetCity() string {
 // GetCityOk returns a tuple with the City field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *HandleBirthInfo) GetCityOk() (*string, bool) {
-	if o == nil || o.City == nil {
+	if o == nil || IsNil(o.City) {
 		return nil, false
 	}
 	return o.City, true
@@ -97,7 +100,7 @@ func (o *HandleBirthInfo) GetCityOk() (*string, bool) {
 
 // HasCity returns a boolean if a field has been set.
 func (o *HandleBirthInfo) HasCity() bool {
-	if o != nil && o.City != nil {
+	if o != nil && !IsNil(o.City) {
 		return true
 	}
 
@@ -111,7 +114,7 @@ func (o *HandleBirthInfo) SetCity(v string) {
 
 // GetZipCode returns the ZipCode field value if set, zero value otherwise.
 func (o *HandleBirthInfo) GetZipCode() string {
-	if o == nil || o.ZipCode == nil {
+	if o == nil || IsNil(o.ZipCode) {
 		var ret string
 		return ret
 	}
@@ -121,7 +124,7 @@ func (o *HandleBirthInfo) GetZipCode() string {
 // GetZipCodeOk returns a tuple with the ZipCode field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *HandleBirthInfo) GetZipCodeOk() (*string, bool) {
-	if o == nil || o.ZipCode == nil {
+	if o == nil || IsNil(o.ZipCode) {
 		return nil, false
 	}
 	return o.ZipCode, true
@@ -129,7 +132,7 @@ func (o *HandleBirthInfo) GetZipCodeOk() (*string, bool) {
 
 // HasZipCode returns a boolean if a field has been set.
 func (o *HandleBirthInfo) HasZipCode() bool {
-	if o != nil && o.ZipCode != nil {
+	if o != nil && !IsNil(o.ZipCode) {
 		return true
 	}
 
@@ -143,7 +146,7 @@ func (o *HandleBirthInfo) SetZipCode(v string) {
 
 // GetCountry returns the Country field value if set, zero value otherwise.
 func (o *HandleBirthInfo) GetCountry() string {
-	if o == nil || o.Country == nil {
+	if o == nil || IsNil(o.Country) {
 		var ret string
 		return ret
 	}
@@ -153,7 +156,7 @@ func (o *HandleBirthInfo) GetCountry() string {
 // GetCountryOk returns a tuple with the Country field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *HandleBirthInfo) GetCountryOk() (*string, bool) {
-	if o == nil || o.Country == nil {
+	if o == nil || IsNil(o.Country) {
 		return nil, false
 	}
 	return o.Country, true
@@ -161,7 +164,7 @@ func (o *HandleBirthInfo) GetCountryOk() (*string, bool) {
 
 // HasCountry returns a boolean if a field has been set.
 func (o *HandleBirthInfo) HasCountry() bool {
-	if o != nil && o.Country != nil {
+	if o != nil && !IsNil(o.Country) {
 		return true
 	}
 
@@ -174,20 +177,28 @@ func (o *HandleBirthInfo) SetCountry(v string) {
 }
 
 func (o HandleBirthInfo) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.Date != nil {
-		toSerialize["date"] = o.Date
-	}
-	if o.City != nil {
-		toSerialize["city"] = o.City
-	}
-	if o.ZipCode != nil {
-		toSerialize["zipCode"] = o.ZipCode
-	}
-	if o.Country != nil {
-		toSerialize["country"] = o.Country
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o HandleBirthInfo) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Date) {
+		toSerialize["date"] = o.Date
+	}
+	if !IsNil(o.City) {
+		toSerialize["city"] = o.City
+	}
+	if !IsNil(o.ZipCode) {
+		toSerialize["zipCode"] = o.ZipCode
+	}
+	if !IsNil(o.Country) {
+		toSerialize["country"] = o.Country
+	}
+	return toSerialize, nil
 }
 
 type NullableHandleBirthInfo struct {

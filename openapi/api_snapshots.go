@@ -13,25 +13,21 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// SnapshotsApiService SnapshotsApi service
-type SnapshotsApiService service
+// SnapshotsAPIService SnapshotsAPI service
+type SnapshotsAPIService service
 
 type ApiCreateSnapshotRequest struct {
-	ctx _context.Context
-	ApiService *SnapshotsApiService
+	ctx context.Context
+	ApiService *SnapshotsAPIService
 	xRequestId *string
 	instanceId int64
 	createSnapshotRequest *CreateSnapshotRequest
@@ -43,17 +39,19 @@ func (r ApiCreateSnapshotRequest) XRequestId(xRequestId string) ApiCreateSnapsho
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCreateSnapshotRequest) CreateSnapshotRequest(createSnapshotRequest CreateSnapshotRequest) ApiCreateSnapshotRequest {
 	r.createSnapshotRequest = &createSnapshotRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCreateSnapshotRequest) XTraceId(xTraceId string) ApiCreateSnapshotRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCreateSnapshotRequest) Execute() (CreateSnapshotResponse, *_nethttp.Response, error) {
+func (r ApiCreateSnapshotRequest) Execute() (*CreateSnapshotResponse, *http.Response, error) {
 	return r.ApiService.CreateSnapshotExecute(r)
 }
 
@@ -62,11 +60,11 @@ CreateSnapshot Create a new instance snapshot
 
 Create a new snapshot for instance, with name and description attributes
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the instance
  @return ApiCreateSnapshotRequest
 */
-func (a *SnapshotsApiService) CreateSnapshot(ctx _context.Context, instanceId int64) ApiCreateSnapshotRequest {
+func (a *SnapshotsAPIService) CreateSnapshot(ctx context.Context, instanceId int64) ApiCreateSnapshotRequest {
 	return ApiCreateSnapshotRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -76,27 +74,25 @@ func (a *SnapshotsApiService) CreateSnapshot(ctx _context.Context, instanceId in
 
 // Execute executes the request
 //  @return CreateSnapshotResponse
-func (a *SnapshotsApiService) CreateSnapshotExecute(r ApiCreateSnapshotRequest) (CreateSnapshotResponse, *_nethttp.Response, error) {
+func (a *SnapshotsAPIService) CreateSnapshotExecute(r ApiCreateSnapshotRequest) (*CreateSnapshotResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  CreateSnapshotResponse
+		formFiles            []formFile
+		localVarReturnValue  *CreateSnapshotResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SnapshotsApiService.CreateSnapshot")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SnapshotsAPIService.CreateSnapshot")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}/snapshots"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -121,13 +117,13 @@ func (a *SnapshotsApiService) CreateSnapshotExecute(r ApiCreateSnapshotRequest) 
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.createSnapshotRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -137,15 +133,15 @@ func (a *SnapshotsApiService) CreateSnapshotExecute(r ApiCreateSnapshotRequest) 
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -154,7 +150,7 @@ func (a *SnapshotsApiService) CreateSnapshotExecute(r ApiCreateSnapshotRequest) 
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -165,8 +161,8 @@ func (a *SnapshotsApiService) CreateSnapshotExecute(r ApiCreateSnapshotRequest) 
 }
 
 type ApiDeleteSnapshotRequest struct {
-	ctx _context.Context
-	ApiService *SnapshotsApiService
+	ctx context.Context
+	ApiService *SnapshotsAPIService
 	xRequestId *string
 	instanceId int64
 	snapshotId string
@@ -178,13 +174,14 @@ func (r ApiDeleteSnapshotRequest) XRequestId(xRequestId string) ApiDeleteSnapsho
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiDeleteSnapshotRequest) XTraceId(xTraceId string) ApiDeleteSnapshotRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiDeleteSnapshotRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiDeleteSnapshotRequest) Execute() (*http.Response, error) {
 	return r.ApiService.DeleteSnapshotExecute(r)
 }
 
@@ -193,12 +190,12 @@ DeleteSnapshot Delete existing snapshot by id
 
 Delete existing instance snapshot by id
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the instance
  @param snapshotId The identifier of the snapshot
  @return ApiDeleteSnapshotRequest
 */
-func (a *SnapshotsApiService) DeleteSnapshot(ctx _context.Context, instanceId int64, snapshotId string) ApiDeleteSnapshotRequest {
+func (a *SnapshotsAPIService) DeleteSnapshot(ctx context.Context, instanceId int64, snapshotId string) ApiDeleteSnapshotRequest {
 	return ApiDeleteSnapshotRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -208,27 +205,25 @@ func (a *SnapshotsApiService) DeleteSnapshot(ctx _context.Context, instanceId in
 }
 
 // Execute executes the request
-func (a *SnapshotsApiService) DeleteSnapshotExecute(r ApiDeleteSnapshotRequest) (*_nethttp.Response, error) {
+func (a *SnapshotsAPIService) DeleteSnapshotExecute(r ApiDeleteSnapshotRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SnapshotsApiService.DeleteSnapshot")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SnapshotsAPIService.DeleteSnapshot")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}/snapshots/{snapshotId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"snapshotId"+"}", _neturl.PathEscape(parameterToString(r.snapshotId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"snapshotId"+"}", url.PathEscape(parameterValueToString(r.snapshotId, "snapshotId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -250,11 +245,11 @@ func (a *SnapshotsApiService) DeleteSnapshotExecute(r ApiDeleteSnapshotRequest) 
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -264,15 +259,15 @@ func (a *SnapshotsApiService) DeleteSnapshotExecute(r ApiDeleteSnapshotRequest) 
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -283,8 +278,8 @@ func (a *SnapshotsApiService) DeleteSnapshotExecute(r ApiDeleteSnapshotRequest) 
 }
 
 type ApiRetrieveSnapshotRequest struct {
-	ctx _context.Context
-	ApiService *SnapshotsApiService
+	ctx context.Context
+	ApiService *SnapshotsAPIService
 	xRequestId *string
 	instanceId int64
 	snapshotId string
@@ -296,13 +291,14 @@ func (r ApiRetrieveSnapshotRequest) XRequestId(xRequestId string) ApiRetrieveSna
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveSnapshotRequest) XTraceId(xTraceId string) ApiRetrieveSnapshotRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveSnapshotRequest) Execute() (FindSnapshotResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveSnapshotRequest) Execute() (*FindSnapshotResponse, *http.Response, error) {
 	return r.ApiService.RetrieveSnapshotExecute(r)
 }
 
@@ -311,12 +307,12 @@ RetrieveSnapshot Retrieve a specific snapshot by id
 
 Get all attributes for a specific snapshot
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the instance
  @param snapshotId The identifier of the snapshot
  @return ApiRetrieveSnapshotRequest
 */
-func (a *SnapshotsApiService) RetrieveSnapshot(ctx _context.Context, instanceId int64, snapshotId string) ApiRetrieveSnapshotRequest {
+func (a *SnapshotsAPIService) RetrieveSnapshot(ctx context.Context, instanceId int64, snapshotId string) ApiRetrieveSnapshotRequest {
 	return ApiRetrieveSnapshotRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -327,28 +323,26 @@ func (a *SnapshotsApiService) RetrieveSnapshot(ctx _context.Context, instanceId 
 
 // Execute executes the request
 //  @return FindSnapshotResponse
-func (a *SnapshotsApiService) RetrieveSnapshotExecute(r ApiRetrieveSnapshotRequest) (FindSnapshotResponse, *_nethttp.Response, error) {
+func (a *SnapshotsAPIService) RetrieveSnapshotExecute(r ApiRetrieveSnapshotRequest) (*FindSnapshotResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  FindSnapshotResponse
+		formFiles            []formFile
+		localVarReturnValue  *FindSnapshotResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SnapshotsApiService.RetrieveSnapshot")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SnapshotsAPIService.RetrieveSnapshot")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}/snapshots/{snapshotId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"snapshotId"+"}", _neturl.PathEscape(parameterToString(r.snapshotId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"snapshotId"+"}", url.PathEscape(parameterValueToString(r.snapshotId, "snapshotId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -370,11 +364,11 @@ func (a *SnapshotsApiService) RetrieveSnapshotExecute(r ApiRetrieveSnapshotReque
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -384,15 +378,15 @@ func (a *SnapshotsApiService) RetrieveSnapshotExecute(r ApiRetrieveSnapshotReque
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -401,7 +395,7 @@ func (a *SnapshotsApiService) RetrieveSnapshotExecute(r ApiRetrieveSnapshotReque
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -412,8 +406,8 @@ func (a *SnapshotsApiService) RetrieveSnapshotExecute(r ApiRetrieveSnapshotReque
 }
 
 type ApiRetrieveSnapshotListRequest struct {
-	ctx _context.Context
-	ApiService *SnapshotsApiService
+	ctx context.Context
+	ApiService *SnapshotsAPIService
 	xRequestId *string
 	instanceId int64
 	xTraceId *string
@@ -428,33 +422,38 @@ func (r ApiRetrieveSnapshotListRequest) XRequestId(xRequestId string) ApiRetriev
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveSnapshotListRequest) XTraceId(xTraceId string) ApiRetrieveSnapshotListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveSnapshotListRequest) Page(page int64) ApiRetrieveSnapshotListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveSnapshotListRequest) Size(size int64) ApiRetrieveSnapshotListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveSnapshotListRequest) OrderBy(orderBy []string) ApiRetrieveSnapshotListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // Filter as substring match for snapshots names.
 func (r ApiRetrieveSnapshotListRequest) Name(name string) ApiRetrieveSnapshotListRequest {
 	r.name = &name
 	return r
 }
 
-func (r ApiRetrieveSnapshotListRequest) Execute() (ListSnapshotResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveSnapshotListRequest) Execute() (*ListSnapshotResponse, *http.Response, error) {
 	return r.ApiService.RetrieveSnapshotListExecute(r)
 }
 
@@ -463,11 +462,11 @@ RetrieveSnapshotList List snapshots
 
 List and filter all your snapshots for a specific instance
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the instance
  @return ApiRetrieveSnapshotListRequest
 */
-func (a *SnapshotsApiService) RetrieveSnapshotList(ctx _context.Context, instanceId int64) ApiRetrieveSnapshotListRequest {
+func (a *SnapshotsAPIService) RetrieveSnapshotList(ctx context.Context, instanceId int64) ApiRetrieveSnapshotListRequest {
 	return ApiRetrieveSnapshotListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -477,50 +476,48 @@ func (a *SnapshotsApiService) RetrieveSnapshotList(ctx _context.Context, instanc
 
 // Execute executes the request
 //  @return ListSnapshotResponse
-func (a *SnapshotsApiService) RetrieveSnapshotListExecute(r ApiRetrieveSnapshotListRequest) (ListSnapshotResponse, *_nethttp.Response, error) {
+func (a *SnapshotsAPIService) RetrieveSnapshotListExecute(r ApiRetrieveSnapshotListRequest) (*ListSnapshotResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListSnapshotResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListSnapshotResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SnapshotsApiService.RetrieveSnapshotList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SnapshotsAPIService.RetrieveSnapshotList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}/snapshots"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.name != nil {
-		localVarQueryParams.Add("name", parameterToString(*r.name, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "name", r.name, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -539,11 +536,11 @@ func (a *SnapshotsApiService) RetrieveSnapshotListExecute(r ApiRetrieveSnapshotL
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -553,15 +550,15 @@ func (a *SnapshotsApiService) RetrieveSnapshotListExecute(r ApiRetrieveSnapshotL
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -570,7 +567,7 @@ func (a *SnapshotsApiService) RetrieveSnapshotListExecute(r ApiRetrieveSnapshotL
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -581,8 +578,8 @@ func (a *SnapshotsApiService) RetrieveSnapshotListExecute(r ApiRetrieveSnapshotL
 }
 
 type ApiRollbackSnapshotRequest struct {
-	ctx _context.Context
-	ApiService *SnapshotsApiService
+	ctx context.Context
+	ApiService *SnapshotsAPIService
 	xRequestId *string
 	instanceId int64
 	snapshotId string
@@ -595,17 +592,19 @@ func (r ApiRollbackSnapshotRequest) XRequestId(xRequestId string) ApiRollbackSna
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiRollbackSnapshotRequest) Body(body map[string]interface{}) ApiRollbackSnapshotRequest {
 	r.body = &body
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRollbackSnapshotRequest) XTraceId(xTraceId string) ApiRollbackSnapshotRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRollbackSnapshotRequest) Execute() (RollbackSnapshotResponse, *_nethttp.Response, error) {
+func (r ApiRollbackSnapshotRequest) Execute() (*RollbackSnapshotResponse, *http.Response, error) {
 	return r.ApiService.RollbackSnapshotExecute(r)
 }
 
@@ -614,12 +613,12 @@ RollbackSnapshot Revert the instance to a particular snapshot based on its ident
 
 Rollback the instance to a specific snapshot. In case the snapshot is not the latest one, it will automatically delete all the newer snapshots of the instance
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the instance
  @param snapshotId The identifier of the snapshot
  @return ApiRollbackSnapshotRequest
 */
-func (a *SnapshotsApiService) RollbackSnapshot(ctx _context.Context, instanceId int64, snapshotId string) ApiRollbackSnapshotRequest {
+func (a *SnapshotsAPIService) RollbackSnapshot(ctx context.Context, instanceId int64, snapshotId string) ApiRollbackSnapshotRequest {
 	return ApiRollbackSnapshotRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -630,28 +629,26 @@ func (a *SnapshotsApiService) RollbackSnapshot(ctx _context.Context, instanceId 
 
 // Execute executes the request
 //  @return RollbackSnapshotResponse
-func (a *SnapshotsApiService) RollbackSnapshotExecute(r ApiRollbackSnapshotRequest) (RollbackSnapshotResponse, *_nethttp.Response, error) {
+func (a *SnapshotsAPIService) RollbackSnapshotExecute(r ApiRollbackSnapshotRequest) (*RollbackSnapshotResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  RollbackSnapshotResponse
+		formFiles            []formFile
+		localVarReturnValue  *RollbackSnapshotResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SnapshotsApiService.RollbackSnapshot")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SnapshotsAPIService.RollbackSnapshot")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}/snapshots/{snapshotId}/rollback"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"snapshotId"+"}", _neturl.PathEscape(parameterToString(r.snapshotId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"snapshotId"+"}", url.PathEscape(parameterValueToString(r.snapshotId, "snapshotId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -676,13 +673,13 @@ func (a *SnapshotsApiService) RollbackSnapshotExecute(r ApiRollbackSnapshotReque
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.body
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -692,15 +689,15 @@ func (a *SnapshotsApiService) RollbackSnapshotExecute(r ApiRollbackSnapshotReque
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -709,7 +706,7 @@ func (a *SnapshotsApiService) RollbackSnapshotExecute(r ApiRollbackSnapshotReque
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -720,8 +717,8 @@ func (a *SnapshotsApiService) RollbackSnapshotExecute(r ApiRollbackSnapshotReque
 }
 
 type ApiUpdateSnapshotRequest struct {
-	ctx _context.Context
-	ApiService *SnapshotsApiService
+	ctx context.Context
+	ApiService *SnapshotsAPIService
 	xRequestId *string
 	instanceId int64
 	snapshotId string
@@ -734,17 +731,19 @@ func (r ApiUpdateSnapshotRequest) XRequestId(xRequestId string) ApiUpdateSnapsho
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiUpdateSnapshotRequest) UpdateSnapshotRequest(updateSnapshotRequest UpdateSnapshotRequest) ApiUpdateSnapshotRequest {
 	r.updateSnapshotRequest = &updateSnapshotRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiUpdateSnapshotRequest) XTraceId(xTraceId string) ApiUpdateSnapshotRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiUpdateSnapshotRequest) Execute() (UpdateSnapshotResponse, *_nethttp.Response, error) {
+func (r ApiUpdateSnapshotRequest) Execute() (*UpdateSnapshotResponse, *http.Response, error) {
 	return r.ApiService.UpdateSnapshotExecute(r)
 }
 
@@ -753,12 +752,12 @@ UpdateSnapshot Update specific snapshot by id
 
 Update attributes of a snapshot. You may only specify the attributes you want to change. If an attribute is not set, it will retain its original value.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the instance
  @param snapshotId The identifier of the snapshot
  @return ApiUpdateSnapshotRequest
 */
-func (a *SnapshotsApiService) UpdateSnapshot(ctx _context.Context, instanceId int64, snapshotId string) ApiUpdateSnapshotRequest {
+func (a *SnapshotsAPIService) UpdateSnapshot(ctx context.Context, instanceId int64, snapshotId string) ApiUpdateSnapshotRequest {
 	return ApiUpdateSnapshotRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -769,28 +768,26 @@ func (a *SnapshotsApiService) UpdateSnapshot(ctx _context.Context, instanceId in
 
 // Execute executes the request
 //  @return UpdateSnapshotResponse
-func (a *SnapshotsApiService) UpdateSnapshotExecute(r ApiUpdateSnapshotRequest) (UpdateSnapshotResponse, *_nethttp.Response, error) {
+func (a *SnapshotsAPIService) UpdateSnapshotExecute(r ApiUpdateSnapshotRequest) (*UpdateSnapshotResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPatch
+		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  UpdateSnapshotResponse
+		formFiles            []formFile
+		localVarReturnValue  *UpdateSnapshotResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SnapshotsApiService.UpdateSnapshot")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SnapshotsAPIService.UpdateSnapshot")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}/snapshots/{snapshotId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"snapshotId"+"}", _neturl.PathEscape(parameterToString(r.snapshotId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"snapshotId"+"}", url.PathEscape(parameterValueToString(r.snapshotId, "snapshotId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -815,13 +812,13 @@ func (a *SnapshotsApiService) UpdateSnapshotExecute(r ApiUpdateSnapshotRequest) 
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.updateSnapshotRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -831,15 +828,15 @@ func (a *SnapshotsApiService) UpdateSnapshotExecute(r ApiUpdateSnapshotRequest) 
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -848,7 +845,7 @@ func (a *SnapshotsApiService) UpdateSnapshotExecute(r ApiUpdateSnapshotRequest) 
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

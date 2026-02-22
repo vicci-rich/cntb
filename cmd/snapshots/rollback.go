@@ -20,7 +20,7 @@ var rollbackGetCmd = &cobra.Command{
 	Example: `cntb rollback snapshot 101 5d011d21-41f2-4994-9c05-dbf6bb82221e`,
 	Run: func(cmd *cobra.Command, args []string) {
 		ApiRollbackSnapshotRequest := client.ApiClient().
-			SnapshotsApi.RollbackSnapshot(context.Background(), rollbackInstanceId, rollbackSnapshotId).
+			SnapshotsAPI.RollbackSnapshot(context.Background(), rollbackInstanceId, rollbackSnapshotId).
 			XRequestId(uuid.NewV4().String()).Body(nil)
 
 		resp, httpResp, err := ApiRollbackSnapshotRequest.Execute()

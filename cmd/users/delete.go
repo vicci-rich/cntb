@@ -16,7 +16,7 @@ var userDeleteCmd = &cobra.Command{
 	Short: "Deletes a specific user",
 	Long:  `Specify a tag id to delete the specified user.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		httpResp, err := client.ApiClient().UsersApi.
+		httpResp, err := client.ApiClient().UsersAPI.
 			DeleteUser(context.Background(), deleteUserId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

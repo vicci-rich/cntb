@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the AssignmentResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &AssignmentResponse{}
 
 // AssignmentResponse struct for AssignmentResponse
 type AssignmentResponse struct {
@@ -32,6 +37,8 @@ type AssignmentResponse struct {
 	// Resource name
 	ResourceName string `json:"resourceName"`
 }
+
+type _AssignmentResponse AssignmentResponse
 
 // NewAssignmentResponse instantiates a new AssignmentResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -70,7 +77,7 @@ func (o *AssignmentResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *AssignmentResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -94,7 +101,7 @@ func (o *AssignmentResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *AssignmentResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -118,7 +125,7 @@ func (o *AssignmentResponse) GetTagId() int64 {
 // GetTagIdOk returns a tuple with the TagId field value
 // and a boolean to check if the value has been set.
 func (o *AssignmentResponse) GetTagIdOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TagId, true
@@ -142,7 +149,7 @@ func (o *AssignmentResponse) GetTagName() string {
 // GetTagNameOk returns a tuple with the TagName field value
 // and a boolean to check if the value has been set.
 func (o *AssignmentResponse) GetTagNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TagName, true
@@ -166,7 +173,7 @@ func (o *AssignmentResponse) GetResourceType() string {
 // GetResourceTypeOk returns a tuple with the ResourceType field value
 // and a boolean to check if the value has been set.
 func (o *AssignmentResponse) GetResourceTypeOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ResourceType, true
@@ -190,7 +197,7 @@ func (o *AssignmentResponse) GetResourceId() string {
 // GetResourceIdOk returns a tuple with the ResourceId field value
 // and a boolean to check if the value has been set.
 func (o *AssignmentResponse) GetResourceIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ResourceId, true
@@ -214,7 +221,7 @@ func (o *AssignmentResponse) GetResourceName() string {
 // GetResourceNameOk returns a tuple with the ResourceName field value
 // and a boolean to check if the value has been set.
 func (o *AssignmentResponse) GetResourceNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ResourceName, true
@@ -226,29 +233,66 @@ func (o *AssignmentResponse) SetResourceName(v string) {
 }
 
 func (o AssignmentResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["tagId"] = o.TagId
-	}
-	if true {
-		toSerialize["tagName"] = o.TagName
-	}
-	if true {
-		toSerialize["resourceType"] = o.ResourceType
-	}
-	if true {
-		toSerialize["resourceId"] = o.ResourceId
-	}
-	if true {
-		toSerialize["resourceName"] = o.ResourceName
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o AssignmentResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["tagId"] = o.TagId
+	toSerialize["tagName"] = o.TagName
+	toSerialize["resourceType"] = o.ResourceType
+	toSerialize["resourceId"] = o.ResourceId
+	toSerialize["resourceName"] = o.ResourceName
+	return toSerialize, nil
+}
+
+func (o *AssignmentResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"tagId",
+		"tagName",
+		"resourceType",
+		"resourceId",
+		"resourceName",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varAssignmentResponse := _AssignmentResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varAssignmentResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AssignmentResponse(varAssignmentResponse)
+
+	return err
 }
 
 type NullableAssignmentResponse struct {

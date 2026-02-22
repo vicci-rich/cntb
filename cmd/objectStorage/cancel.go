@@ -19,7 +19,7 @@ var objectStorageCancelCmd = &cobra.Command{
 	Long:    "Your are free to cancel a previously created object storage at any time.",
 	Example: "cntb cancel objectStorage 1f771979-1c0f-44ab-ab5b-2c3752731b45",
 	Run: func(cmd *cobra.Command, args []string) {
-		resp, httpResp, err := client.ApiClient().ObjectStoragesApi.
+		resp, httpResp, err := client.ApiClient().ObjectStoragesAPI.
 		CancelObjectStorage(context.Background(), cancelbjectStorageId).
 		XRequestId(uuid.NewV4().String()).Execute()
 

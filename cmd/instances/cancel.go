@@ -21,7 +21,7 @@ var instanceCancelCmd = &cobra.Command{
 	Long:    `Your are free to cancel a previously created instances at any time.`,
 	Example: `cntb cancel instance 12345`,
 	Run: func(cmd *cobra.Command, args []string) {
-		resp, httpResp, err := client.ApiClient().InstancesApi.
+		resp, httpResp, err := client.ApiClient().InstancesAPI.
 			CancelInstance(context.Background(), cancelInstanceId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

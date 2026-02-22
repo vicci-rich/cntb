@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CreateUserRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CreateUserRequest{}
 
 // CreateUserRequest struct for CreateUserRequest
 type CreateUserRequest struct {
@@ -30,8 +35,10 @@ type CreateUserRequest struct {
 	// The locale of the user. This can be `de-DE`, `de`, `en-US`, `en`, `es-ES`, `es`, `pt-BR`, `pt`.
 	Locale string `json:"locale"`
 	// The roles as list of `roleId`s of the user.
-	Roles *[]int64 `json:"roles,omitempty"`
+	Roles []int64 `json:"roles,omitempty"`
 }
+
+type _CreateUserRequest CreateUserRequest
 
 // NewCreateUserRequest instantiates a new CreateUserRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -56,7 +63,7 @@ func NewCreateUserRequestWithDefaults() *CreateUserRequest {
 
 // GetFirstName returns the FirstName field value if set, zero value otherwise.
 func (o *CreateUserRequest) GetFirstName() string {
-	if o == nil || o.FirstName == nil {
+	if o == nil || IsNil(o.FirstName) {
 		var ret string
 		return ret
 	}
@@ -66,7 +73,7 @@ func (o *CreateUserRequest) GetFirstName() string {
 // GetFirstNameOk returns a tuple with the FirstName field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateUserRequest) GetFirstNameOk() (*string, bool) {
-	if o == nil || o.FirstName == nil {
+	if o == nil || IsNil(o.FirstName) {
 		return nil, false
 	}
 	return o.FirstName, true
@@ -74,7 +81,7 @@ func (o *CreateUserRequest) GetFirstNameOk() (*string, bool) {
 
 // HasFirstName returns a boolean if a field has been set.
 func (o *CreateUserRequest) HasFirstName() bool {
-	if o != nil && o.FirstName != nil {
+	if o != nil && !IsNil(o.FirstName) {
 		return true
 	}
 
@@ -88,7 +95,7 @@ func (o *CreateUserRequest) SetFirstName(v string) {
 
 // GetLastName returns the LastName field value if set, zero value otherwise.
 func (o *CreateUserRequest) GetLastName() string {
-	if o == nil || o.LastName == nil {
+	if o == nil || IsNil(o.LastName) {
 		var ret string
 		return ret
 	}
@@ -98,7 +105,7 @@ func (o *CreateUserRequest) GetLastName() string {
 // GetLastNameOk returns a tuple with the LastName field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateUserRequest) GetLastNameOk() (*string, bool) {
-	if o == nil || o.LastName == nil {
+	if o == nil || IsNil(o.LastName) {
 		return nil, false
 	}
 	return o.LastName, true
@@ -106,7 +113,7 @@ func (o *CreateUserRequest) GetLastNameOk() (*string, bool) {
 
 // HasLastName returns a boolean if a field has been set.
 func (o *CreateUserRequest) HasLastName() bool {
-	if o != nil && o.LastName != nil {
+	if o != nil && !IsNil(o.LastName) {
 		return true
 	}
 
@@ -131,7 +138,7 @@ func (o *CreateUserRequest) GetEmail() string {
 // GetEmailOk returns a tuple with the Email field value
 // and a boolean to check if the value has been set.
 func (o *CreateUserRequest) GetEmailOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Email, true
@@ -155,7 +162,7 @@ func (o *CreateUserRequest) GetEnabled() bool {
 // GetEnabledOk returns a tuple with the Enabled field value
 // and a boolean to check if the value has been set.
 func (o *CreateUserRequest) GetEnabledOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Enabled, true
@@ -179,7 +186,7 @@ func (o *CreateUserRequest) GetTotp() bool {
 // GetTotpOk returns a tuple with the Totp field value
 // and a boolean to check if the value has been set.
 func (o *CreateUserRequest) GetTotpOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Totp, true
@@ -203,7 +210,7 @@ func (o *CreateUserRequest) GetLocale() string {
 // GetLocaleOk returns a tuple with the Locale field value
 // and a boolean to check if the value has been set.
 func (o *CreateUserRequest) GetLocaleOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Locale, true
@@ -216,17 +223,17 @@ func (o *CreateUserRequest) SetLocale(v string) {
 
 // GetRoles returns the Roles field value if set, zero value otherwise.
 func (o *CreateUserRequest) GetRoles() []int64 {
-	if o == nil || o.Roles == nil {
+	if o == nil || IsNil(o.Roles) {
 		var ret []int64
 		return ret
 	}
-	return *o.Roles
+	return o.Roles
 }
 
 // GetRolesOk returns a tuple with the Roles field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *CreateUserRequest) GetRolesOk() (*[]int64, bool) {
-	if o == nil || o.Roles == nil {
+func (o *CreateUserRequest) GetRolesOk() ([]int64, bool) {
+	if o == nil || IsNil(o.Roles) {
 		return nil, false
 	}
 	return o.Roles, true
@@ -234,7 +241,7 @@ func (o *CreateUserRequest) GetRolesOk() (*[]int64, bool) {
 
 // HasRoles returns a boolean if a field has been set.
 func (o *CreateUserRequest) HasRoles() bool {
-	if o != nil && o.Roles != nil {
+	if o != nil && !IsNil(o.Roles) {
 		return true
 	}
 
@@ -243,33 +250,73 @@ func (o *CreateUserRequest) HasRoles() bool {
 
 // SetRoles gets a reference to the given []int64 and assigns it to the Roles field.
 func (o *CreateUserRequest) SetRoles(v []int64) {
-	o.Roles = &v
+	o.Roles = v
 }
 
 func (o CreateUserRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.FirstName != nil {
-		toSerialize["firstName"] = o.FirstName
-	}
-	if o.LastName != nil {
-		toSerialize["lastName"] = o.LastName
-	}
-	if true {
-		toSerialize["email"] = o.Email
-	}
-	if true {
-		toSerialize["enabled"] = o.Enabled
-	}
-	if true {
-		toSerialize["totp"] = o.Totp
-	}
-	if true {
-		toSerialize["locale"] = o.Locale
-	}
-	if o.Roles != nil {
-		toSerialize["roles"] = o.Roles
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CreateUserRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.FirstName) {
+		toSerialize["firstName"] = o.FirstName
+	}
+	if !IsNil(o.LastName) {
+		toSerialize["lastName"] = o.LastName
+	}
+	toSerialize["email"] = o.Email
+	toSerialize["enabled"] = o.Enabled
+	toSerialize["totp"] = o.Totp
+	toSerialize["locale"] = o.Locale
+	if !IsNil(o.Roles) {
+		toSerialize["roles"] = o.Roles
+	}
+	return toSerialize, nil
+}
+
+func (o *CreateUserRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"email",
+		"enabled",
+		"totp",
+		"locale",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreateUserRequest := _CreateUserRequest{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreateUserRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateUserRequest(varCreateUserRequest)
+
+	return err
 }
 
 type NullableCreateUserRequest struct {

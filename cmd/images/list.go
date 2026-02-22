@@ -23,7 +23,7 @@ var imagesGetCmd = &cobra.Command{
 	Example: `cntb get images`,
 	Run: func(cmd *cobra.Command, args []string) {
 		ApiRetrieveImageListRequest := client.ApiClient().
-			ImagesApi.RetrieveImageList(context.Background()).
+			ImagesAPI.RetrieveImageList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).
 			Size(contaboCmd.Size).

@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the PermissionResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &PermissionResponse{}
 
 // PermissionResponse struct for PermissionResponse
 type PermissionResponse struct {
@@ -21,8 +26,10 @@ type PermissionResponse struct {
 	ApiName string `json:"apiName"`
 	// Action allowed for the API endpoint. Basically `CREATE` corresponds to POST endpoints, `READ` to GET endpoints, `UPDATE` to PATCH / PUT endpoints and `DELETE` to DELETE endpoints.
 	Actions []string `json:"actions"`
-	Resources *[]ResourcePermissionsResponse `json:"resources,omitempty"`
+	Resources []ResourcePermissionsResponse `json:"resources,omitempty"`
 }
+
+type _PermissionResponse PermissionResponse
 
 // NewPermissionResponse instantiates a new PermissionResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -56,7 +63,7 @@ func (o *PermissionResponse) GetApiName() string {
 // GetApiNameOk returns a tuple with the ApiName field value
 // and a boolean to check if the value has been set.
 func (o *PermissionResponse) GetApiNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ApiName, true
@@ -79,11 +86,11 @@ func (o *PermissionResponse) GetActions() []string {
 
 // GetActionsOk returns a tuple with the Actions field value
 // and a boolean to check if the value has been set.
-func (o *PermissionResponse) GetActionsOk() (*[]string, bool) {
-	if o == nil  {
+func (o *PermissionResponse) GetActionsOk() ([]string, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.Actions, true
+	return o.Actions, true
 }
 
 // SetActions sets field value
@@ -93,17 +100,17 @@ func (o *PermissionResponse) SetActions(v []string) {
 
 // GetResources returns the Resources field value if set, zero value otherwise.
 func (o *PermissionResponse) GetResources() []ResourcePermissionsResponse {
-	if o == nil || o.Resources == nil {
+	if o == nil || IsNil(o.Resources) {
 		var ret []ResourcePermissionsResponse
 		return ret
 	}
-	return *o.Resources
+	return o.Resources
 }
 
 // GetResourcesOk returns a tuple with the Resources field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *PermissionResponse) GetResourcesOk() (*[]ResourcePermissionsResponse, bool) {
-	if o == nil || o.Resources == nil {
+func (o *PermissionResponse) GetResourcesOk() ([]ResourcePermissionsResponse, bool) {
+	if o == nil || IsNil(o.Resources) {
 		return nil, false
 	}
 	return o.Resources, true
@@ -111,7 +118,7 @@ func (o *PermissionResponse) GetResourcesOk() (*[]ResourcePermissionsResponse, b
 
 // HasResources returns a boolean if a field has been set.
 func (o *PermissionResponse) HasResources() bool {
-	if o != nil && o.Resources != nil {
+	if o != nil && !IsNil(o.Resources) {
 		return true
 	}
 
@@ -120,21 +127,63 @@ func (o *PermissionResponse) HasResources() bool {
 
 // SetResources gets a reference to the given []ResourcePermissionsResponse and assigns it to the Resources field.
 func (o *PermissionResponse) SetResources(v []ResourcePermissionsResponse) {
-	o.Resources = &v
+	o.Resources = v
 }
 
 func (o PermissionResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["apiName"] = o.ApiName
-	}
-	if true {
-		toSerialize["actions"] = o.Actions
-	}
-	if o.Resources != nil {
-		toSerialize["resources"] = o.Resources
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o PermissionResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["apiName"] = o.ApiName
+	toSerialize["actions"] = o.Actions
+	if !IsNil(o.Resources) {
+		toSerialize["resources"] = o.Resources
+	}
+	return toSerialize, nil
+}
+
+func (o *PermissionResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"apiName",
+		"actions",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varPermissionResponse := _PermissionResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varPermissionResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PermissionResponse(varPermissionResponse)
+
+	return err
 }
 
 type NullablePermissionResponse struct {

@@ -13,24 +13,20 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// DNSAuditsApiService DNSAuditsApi service
-type DNSAuditsApiService service
+// DNSAuditsAPIService DNSAuditsAPI service
+type DNSAuditsAPIService service
 
 type ApiRetrieveDnsAuditsListRequest struct {
-	ctx _context.Context
-	ApiService *DNSAuditsApiService
+	ctx context.Context
+	ApiService *DNSAuditsAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -48,53 +44,62 @@ func (r ApiRetrieveDnsAuditsListRequest) XRequestId(xRequestId string) ApiRetrie
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveDnsAuditsListRequest) XTraceId(xTraceId string) ApiRetrieveDnsAuditsListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveDnsAuditsListRequest) Page(page int64) ApiRetrieveDnsAuditsListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveDnsAuditsListRequest) Size(size int64) ApiRetrieveDnsAuditsListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveDnsAuditsListRequest) OrderBy(orderBy []string) ApiRetrieveDnsAuditsListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // Dns Zone name.
 func (r ApiRetrieveDnsAuditsListRequest) Name(name string) ApiRetrieveDnsAuditsListRequest {
 	r.name = &name
 	return r
 }
+
 // The requestId of the API call which led to the change.
 func (r ApiRetrieveDnsAuditsListRequest) RequestId(requestId string) ApiRetrieveDnsAuditsListRequest {
 	r.requestId = &requestId
 	return r
 }
+
 // UserId of the user which led to the change.
 func (r ApiRetrieveDnsAuditsListRequest) ChangedBy(changedBy string) ApiRetrieveDnsAuditsListRequest {
 	r.changedBy = &changedBy
 	return r
 }
+
 // Start of search time range.
 func (r ApiRetrieveDnsAuditsListRequest) StartDate(startDate string) ApiRetrieveDnsAuditsListRequest {
 	r.startDate = &startDate
 	return r
 }
+
 // End of search time range.
 func (r ApiRetrieveDnsAuditsListRequest) EndDate(endDate string) ApiRetrieveDnsAuditsListRequest {
 	r.endDate = &endDate
 	return r
 }
 
-func (r ApiRetrieveDnsAuditsListRequest) Execute() (ZoneAuditResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveDnsAuditsListRequest) Execute() (*ZoneAuditResponse, *http.Response, error) {
 	return r.ApiService.RetrieveDnsAuditsListExecute(r)
 }
 
@@ -103,10 +108,10 @@ RetrieveDnsAuditsList List history about your DNS Zones (audit)
 
 List and filters the history about your DNS Zones .
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveDnsAuditsListRequest
 */
-func (a *DNSAuditsApiService) RetrieveDnsAuditsList(ctx _context.Context) ApiRetrieveDnsAuditsListRequest {
+func (a *DNSAuditsAPIService) RetrieveDnsAuditsList(ctx context.Context) ApiRetrieveDnsAuditsListRequest {
 	return ApiRetrieveDnsAuditsListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -115,61 +120,59 @@ func (a *DNSAuditsApiService) RetrieveDnsAuditsList(ctx _context.Context) ApiRet
 
 // Execute executes the request
 //  @return ZoneAuditResponse
-func (a *DNSAuditsApiService) RetrieveDnsAuditsListExecute(r ApiRetrieveDnsAuditsListRequest) (ZoneAuditResponse, *_nethttp.Response, error) {
+func (a *DNSAuditsAPIService) RetrieveDnsAuditsListExecute(r ApiRetrieveDnsAuditsListRequest) (*ZoneAuditResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ZoneAuditResponse
+		formFiles            []formFile
+		localVarReturnValue  *ZoneAuditResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAuditsApiService.RetrieveDnsAuditsList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAuditsAPIService.RetrieveDnsAuditsList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/zones/audits"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.name != nil {
-		localVarQueryParams.Add("name", parameterToString(*r.name, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "name", r.name, "form", "")
 	}
 	if r.requestId != nil {
-		localVarQueryParams.Add("requestId", parameterToString(*r.requestId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "requestId", r.requestId, "form", "")
 	}
 	if r.changedBy != nil {
-		localVarQueryParams.Add("changedBy", parameterToString(*r.changedBy, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "changedBy", r.changedBy, "form", "")
 	}
 	if r.startDate != nil {
-		localVarQueryParams.Add("startDate", parameterToString(*r.startDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "startDate", r.startDate, "form", "")
 	}
 	if r.endDate != nil {
-		localVarQueryParams.Add("endDate", parameterToString(*r.endDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "endDate", r.endDate, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -188,11 +191,11 @@ func (a *DNSAuditsApiService) RetrieveDnsAuditsListExecute(r ApiRetrieveDnsAudit
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -202,15 +205,15 @@ func (a *DNSAuditsApiService) RetrieveDnsAuditsListExecute(r ApiRetrieveDnsAudit
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -219,7 +222,7 @@ func (a *DNSAuditsApiService) RetrieveDnsAuditsListExecute(r ApiRetrieveDnsAudit
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -230,8 +233,8 @@ func (a *DNSAuditsApiService) RetrieveDnsAuditsListExecute(r ApiRetrieveDnsAudit
 }
 
 type ApiRetrieveRecordAuditsListRequest struct {
-	ctx _context.Context
-	ApiService *DNSAuditsApiService
+	ctx context.Context
+	ApiService *DNSAuditsAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -249,53 +252,62 @@ func (r ApiRetrieveRecordAuditsListRequest) XRequestId(xRequestId string) ApiRet
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveRecordAuditsListRequest) XTraceId(xTraceId string) ApiRetrieveRecordAuditsListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveRecordAuditsListRequest) Page(page int64) ApiRetrieveRecordAuditsListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveRecordAuditsListRequest) Size(size int64) ApiRetrieveRecordAuditsListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveRecordAuditsListRequest) OrderBy(orderBy []string) ApiRetrieveRecordAuditsListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // The identifier of the Zone record
 func (r ApiRetrieveRecordAuditsListRequest) RecordId(recordId int64) ApiRetrieveRecordAuditsListRequest {
 	r.recordId = &recordId
 	return r
 }
+
 // The requestId of the API call which led to the change.
 func (r ApiRetrieveRecordAuditsListRequest) RequestId(requestId string) ApiRetrieveRecordAuditsListRequest {
 	r.requestId = &requestId
 	return r
 }
+
 // UserId of the user which led to the change.
 func (r ApiRetrieveRecordAuditsListRequest) ChangedBy(changedBy string) ApiRetrieveRecordAuditsListRequest {
 	r.changedBy = &changedBy
 	return r
 }
+
 // Start of search time range.
 func (r ApiRetrieveRecordAuditsListRequest) StartDate(startDate string) ApiRetrieveRecordAuditsListRequest {
 	r.startDate = &startDate
 	return r
 }
+
 // End of search time range.
 func (r ApiRetrieveRecordAuditsListRequest) EndDate(endDate string) ApiRetrieveRecordAuditsListRequest {
 	r.endDate = &endDate
 	return r
 }
 
-func (r ApiRetrieveRecordAuditsListRequest) Execute() (RecordAuditResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveRecordAuditsListRequest) Execute() (*RecordAuditResponse, *http.Response, error) {
 	return r.ApiService.RetrieveRecordAuditsListExecute(r)
 }
 
@@ -304,10 +316,10 @@ RetrieveRecordAuditsList List history about your DNS Records (audit)
 
 List and filter the history of changes made to your DNS Records.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveRecordAuditsListRequest
 */
-func (a *DNSAuditsApiService) RetrieveRecordAuditsList(ctx _context.Context) ApiRetrieveRecordAuditsListRequest {
+func (a *DNSAuditsAPIService) RetrieveRecordAuditsList(ctx context.Context) ApiRetrieveRecordAuditsListRequest {
 	return ApiRetrieveRecordAuditsListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -316,61 +328,59 @@ func (a *DNSAuditsApiService) RetrieveRecordAuditsList(ctx _context.Context) Api
 
 // Execute executes the request
 //  @return RecordAuditResponse
-func (a *DNSAuditsApiService) RetrieveRecordAuditsListExecute(r ApiRetrieveRecordAuditsListRequest) (RecordAuditResponse, *_nethttp.Response, error) {
+func (a *DNSAuditsAPIService) RetrieveRecordAuditsListExecute(r ApiRetrieveRecordAuditsListRequest) (*RecordAuditResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  RecordAuditResponse
+		formFiles            []formFile
+		localVarReturnValue  *RecordAuditResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAuditsApiService.RetrieveRecordAuditsList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAuditsAPIService.RetrieveRecordAuditsList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/dns/records/audits"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.recordId != nil {
-		localVarQueryParams.Add("recordId", parameterToString(*r.recordId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "recordId", r.recordId, "form", "")
 	}
 	if r.requestId != nil {
-		localVarQueryParams.Add("requestId", parameterToString(*r.requestId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "requestId", r.requestId, "form", "")
 	}
 	if r.changedBy != nil {
-		localVarQueryParams.Add("changedBy", parameterToString(*r.changedBy, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "changedBy", r.changedBy, "form", "")
 	}
 	if r.startDate != nil {
-		localVarQueryParams.Add("startDate", parameterToString(*r.startDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "startDate", r.startDate, "form", "")
 	}
 	if r.endDate != nil {
-		localVarQueryParams.Add("endDate", parameterToString(*r.endDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "endDate", r.endDate, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -389,11 +399,11 @@ func (a *DNSAuditsApiService) RetrieveRecordAuditsListExecute(r ApiRetrieveRecor
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -403,15 +413,15 @@ func (a *DNSAuditsApiService) RetrieveRecordAuditsListExecute(r ApiRetrieveRecor
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -420,7 +430,7 @@ func (a *DNSAuditsApiService) RetrieveRecordAuditsListExecute(r ApiRetrieveRecor
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

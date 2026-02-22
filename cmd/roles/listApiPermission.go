@@ -20,7 +20,7 @@ var permissionGetCommand = &cobra.Command{
 	Long:  `Retrieves information about one or multiple apis and the actions that are allowed to be performed on them. Filter by apiName.`,
 	Run: func(cmd *cobra.Command, args []string) {
 
-		ApiPermissionRetrieveList := client.ApiClient().RolesApi.
+		ApiPermissionRetrieveList := client.ApiClient().RolesAPI.
 			RetrieveApiPermissionsList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).

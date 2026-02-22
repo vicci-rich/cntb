@@ -24,7 +24,7 @@ var deleteBucketsCmd = &cobra.Command{
 	Example: `cntb delete bucket EU --storageId 1de451d4-9737-487d-9e5d-8f50a6c8d558 --name m123`,
 	Run: func(cmd *cobra.Command, args []string) {
 		ApiRetrieveObjectStorageRequest := client.ApiClient().
-			ObjectStoragesApi.RetrieveObjectStorage(context.Background(), deleteBucketObjectStorageId).
+			ObjectStoragesAPI.RetrieveObjectStorage(context.Background(), deleteBucketObjectStorageId).
 			XRequestId(uuid.NewV4().String())
 
 		objStorageRetrieveResponse, httpResp, err := ApiRetrieveObjectStorageRequest.Execute()

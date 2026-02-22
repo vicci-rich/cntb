@@ -18,7 +18,7 @@ var removeInstanceFromPrivateNetworkCmd = &cobra.Command{
 	Long:    `Remove a specific instance from a specific private network using their ips`,
 	Example: `cntb unassign privateNetwork 12345 100`,
 	Run: func(cmd *cobra.Command, args []string) {
-		_, httpResp, err := client.ApiClient().PrivateNetworksApi.
+		_, httpResp, err := client.ApiClient().PrivateNetworksAPI.
 			UnassignInstancePrivateNetwork(context.Background(), unassignPrivateNetworkId, unassignInstanceId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

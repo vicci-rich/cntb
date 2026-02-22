@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the Instances type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &Instances{}
 
 // Instances struct for Instances
 type Instances struct {
@@ -32,6 +37,8 @@ type Instances struct {
 	// Message in case of an error.
 	ErrorMessage *string `json:"errorMessage,omitempty"`
 }
+
+type _Instances Instances
 
 // NewInstances instantiates a new Instances object
 // This constructor will assign default values to properties that have it defined,
@@ -70,7 +77,7 @@ func (o *Instances) GetInstanceId() int64 {
 // GetInstanceIdOk returns a tuple with the InstanceId field value
 // and a boolean to check if the value has been set.
 func (o *Instances) GetInstanceIdOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.InstanceId, true
@@ -94,7 +101,7 @@ func (o *Instances) GetDisplayName() string {
 // GetDisplayNameOk returns a tuple with the DisplayName field value
 // and a boolean to check if the value has been set.
 func (o *Instances) GetDisplayNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.DisplayName, true
@@ -118,7 +125,7 @@ func (o *Instances) GetName() string {
 // GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *Instances) GetNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Name, true
@@ -142,7 +149,7 @@ func (o *Instances) GetProductId() string {
 // GetProductIdOk returns a tuple with the ProductId field value
 // and a boolean to check if the value has been set.
 func (o *Instances) GetProductIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ProductId, true
@@ -166,7 +173,7 @@ func (o *Instances) GetPrivateIpConfig() PrivateIpConfig {
 // GetPrivateIpConfigOk returns a tuple with the PrivateIpConfig field value
 // and a boolean to check if the value has been set.
 func (o *Instances) GetPrivateIpConfigOk() (*PrivateIpConfig, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.PrivateIpConfig, true
@@ -190,7 +197,7 @@ func (o *Instances) GetIpConfig() IpConfig {
 // GetIpConfigOk returns a tuple with the IpConfig field value
 // and a boolean to check if the value has been set.
 func (o *Instances) GetIpConfigOk() (*IpConfig, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.IpConfig, true
@@ -214,7 +221,7 @@ func (o *Instances) GetStatus() string {
 // GetStatusOk returns a tuple with the Status field value
 // and a boolean to check if the value has been set.
 func (o *Instances) GetStatusOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Status, true
@@ -227,7 +234,7 @@ func (o *Instances) SetStatus(v string) {
 
 // GetErrorMessage returns the ErrorMessage field value if set, zero value otherwise.
 func (o *Instances) GetErrorMessage() string {
-	if o == nil || o.ErrorMessage == nil {
+	if o == nil || IsNil(o.ErrorMessage) {
 		var ret string
 		return ret
 	}
@@ -237,7 +244,7 @@ func (o *Instances) GetErrorMessage() string {
 // GetErrorMessageOk returns a tuple with the ErrorMessage field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *Instances) GetErrorMessageOk() (*string, bool) {
-	if o == nil || o.ErrorMessage == nil {
+	if o == nil || IsNil(o.ErrorMessage) {
 		return nil, false
 	}
 	return o.ErrorMessage, true
@@ -245,7 +252,7 @@ func (o *Instances) GetErrorMessageOk() (*string, bool) {
 
 // HasErrorMessage returns a boolean if a field has been set.
 func (o *Instances) HasErrorMessage() bool {
-	if o != nil && o.ErrorMessage != nil {
+	if o != nil && !IsNil(o.ErrorMessage) {
 		return true
 	}
 
@@ -258,32 +265,69 @@ func (o *Instances) SetErrorMessage(v string) {
 }
 
 func (o Instances) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["instanceId"] = o.InstanceId
-	}
-	if true {
-		toSerialize["displayName"] = o.DisplayName
-	}
-	if true {
-		toSerialize["name"] = o.Name
-	}
-	if true {
-		toSerialize["productId"] = o.ProductId
-	}
-	if true {
-		toSerialize["privateIpConfig"] = o.PrivateIpConfig
-	}
-	if true {
-		toSerialize["ipConfig"] = o.IpConfig
-	}
-	if true {
-		toSerialize["status"] = o.Status
-	}
-	if o.ErrorMessage != nil {
-		toSerialize["errorMessage"] = o.ErrorMessage
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o Instances) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["instanceId"] = o.InstanceId
+	toSerialize["displayName"] = o.DisplayName
+	toSerialize["name"] = o.Name
+	toSerialize["productId"] = o.ProductId
+	toSerialize["privateIpConfig"] = o.PrivateIpConfig
+	toSerialize["ipConfig"] = o.IpConfig
+	toSerialize["status"] = o.Status
+	if !IsNil(o.ErrorMessage) {
+		toSerialize["errorMessage"] = o.ErrorMessage
+	}
+	return toSerialize, nil
+}
+
+func (o *Instances) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"instanceId",
+		"displayName",
+		"name",
+		"productId",
+		"privateIpConfig",
+		"ipConfig",
+		"status",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varInstances := _Instances{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varInstances)
+
+	if err != nil {
+		return err
+	}
+
+	*o = Instances(varInstances)
+
+	return err
 }
 
 type NullableInstances struct {

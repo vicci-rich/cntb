@@ -24,7 +24,7 @@ var tagEditCmd = &cobra.Command{
 	Long:  `Modify an existing tag in your editor`,
 	Run: func(cmd *cobra.Command, args []string) {
 		// get original content
-		resp, httpResp, err := client.ApiClient().TagsApi.
+		resp, httpResp, err := client.ApiClient().TagsAPI.
 			RetrieveTag(context.Background(), editTagId).
 			XRequestId(uuid.NewV4().String()).Execute()
 
@@ -60,7 +60,7 @@ var tagEditCmd = &cobra.Command{
 			// merge updateTagRequest with one from file to have the defaults there
 			json.NewDecoder(strings.NewReader(string(newContent))).Decode(&updateTagRequest)
 
-			resp, httpResp, err := client.ApiClient().TagsApi.
+			resp, httpResp, err := client.ApiClient().TagsAPI.
 				UpdateTag(context.Background(), editTagId).UpdateTagRequest(updateTagRequest).
 				XRequestId(uuid.NewV4().String()).Execute()
 

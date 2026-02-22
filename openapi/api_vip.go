@@ -13,25 +13,21 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// VIPApiService VIPApi service
-type VIPApiService service
+// VIPAPIService VIPAPI service
+type VIPAPIService service
 
 type ApiAssignIpRequest struct {
-	ctx _context.Context
-	ApiService *VIPApiService
+	ctx context.Context
+	ApiService *VIPAPIService
 	xRequestId *string
 	resourceId int64
 	ip string
@@ -44,13 +40,14 @@ func (r ApiAssignIpRequest) XRequestId(xRequestId string) ApiAssignIpRequest {
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiAssignIpRequest) XTraceId(xTraceId string) ApiAssignIpRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiAssignIpRequest) Execute() (AssignVipResponse, *_nethttp.Response, error) {
+func (r ApiAssignIpRequest) Execute() (*AssignVipResponse, *http.Response, error) {
 	return r.ApiService.AssignIpExecute(r)
 }
 
@@ -59,13 +56,13 @@ AssignIp Assign a VIP to an VPS/VDS/Bare Metal
 
 Assign a VIP to a VPS/VDS/Bare Metal using the machine id.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param resourceId The identifier of the resource
  @param ip The ip you want to add the instance to
  @param resourceType The resourceType using the VIP.
  @return ApiAssignIpRequest
 */
-func (a *VIPApiService) AssignIp(ctx _context.Context, resourceId int64, ip string, resourceType string) ApiAssignIpRequest {
+func (a *VIPAPIService) AssignIp(ctx context.Context, resourceId int64, ip string, resourceType string) ApiAssignIpRequest {
 	return ApiAssignIpRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -77,29 +74,27 @@ func (a *VIPApiService) AssignIp(ctx _context.Context, resourceId int64, ip stri
 
 // Execute executes the request
 //  @return AssignVipResponse
-func (a *VIPApiService) AssignIpExecute(r ApiAssignIpRequest) (AssignVipResponse, *_nethttp.Response, error) {
+func (a *VIPAPIService) AssignIpExecute(r ApiAssignIpRequest) (*AssignVipResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  AssignVipResponse
+		formFiles            []formFile
+		localVarReturnValue  *AssignVipResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "VIPApiService.AssignIp")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "VIPAPIService.AssignIp")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/vips/{ip}/{resourceType}/{resourceId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"resourceId"+"}", _neturl.PathEscape(parameterToString(r.resourceId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"ip"+"}", _neturl.PathEscape(parameterToString(r.ip, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"resourceType"+"}", _neturl.PathEscape(parameterToString(r.resourceType, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"resourceId"+"}", url.PathEscape(parameterValueToString(r.resourceId, "resourceId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"ip"+"}", url.PathEscape(parameterValueToString(r.ip, "ip")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"resourceType"+"}", url.PathEscape(parameterValueToString(r.resourceType, "resourceType")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -121,11 +116,11 @@ func (a *VIPApiService) AssignIpExecute(r ApiAssignIpRequest) (AssignVipResponse
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -135,15 +130,15 @@ func (a *VIPApiService) AssignIpExecute(r ApiAssignIpRequest) (AssignVipResponse
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -152,7 +147,7 @@ func (a *VIPApiService) AssignIpExecute(r ApiAssignIpRequest) (AssignVipResponse
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -163,8 +158,8 @@ func (a *VIPApiService) AssignIpExecute(r ApiAssignIpRequest) (AssignVipResponse
 }
 
 type ApiRetrieveVipRequest struct {
-	ctx _context.Context
-	ApiService *VIPApiService
+	ctx context.Context
+	ApiService *VIPAPIService
 	xRequestId *string
 	ip string
 	xTraceId *string
@@ -175,13 +170,14 @@ func (r ApiRetrieveVipRequest) XRequestId(xRequestId string) ApiRetrieveVipReque
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveVipRequest) XTraceId(xTraceId string) ApiRetrieveVipRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveVipRequest) Execute() (FindVipResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveVipRequest) Execute() (*FindVipResponse, *http.Response, error) {
 	return r.ApiService.RetrieveVipExecute(r)
 }
 
@@ -190,11 +186,11 @@ RetrieveVip Get specific VIP by ip
 
 Get attributes values to a specific VIP on your account.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param ip The ip of the VIP
  @return ApiRetrieveVipRequest
 */
-func (a *VIPApiService) RetrieveVip(ctx _context.Context, ip string) ApiRetrieveVipRequest {
+func (a *VIPAPIService) RetrieveVip(ctx context.Context, ip string) ApiRetrieveVipRequest {
 	return ApiRetrieveVipRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -204,27 +200,25 @@ func (a *VIPApiService) RetrieveVip(ctx _context.Context, ip string) ApiRetrieve
 
 // Execute executes the request
 //  @return FindVipResponse
-func (a *VIPApiService) RetrieveVipExecute(r ApiRetrieveVipRequest) (FindVipResponse, *_nethttp.Response, error) {
+func (a *VIPAPIService) RetrieveVipExecute(r ApiRetrieveVipRequest) (*FindVipResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  FindVipResponse
+		formFiles            []formFile
+		localVarReturnValue  *FindVipResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "VIPApiService.RetrieveVip")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "VIPAPIService.RetrieveVip")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/vips/{ip}"
-	localVarPath = strings.Replace(localVarPath, "{"+"ip"+"}", _neturl.PathEscape(parameterToString(r.ip, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"ip"+"}", url.PathEscape(parameterValueToString(r.ip, "ip")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -246,11 +240,11 @@ func (a *VIPApiService) RetrieveVipExecute(r ApiRetrieveVipRequest) (FindVipResp
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -260,15 +254,15 @@ func (a *VIPApiService) RetrieveVipExecute(r ApiRetrieveVipRequest) (FindVipResp
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -277,7 +271,7 @@ func (a *VIPApiService) RetrieveVipExecute(r ApiRetrieveVipRequest) (FindVipResp
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -288,8 +282,8 @@ func (a *VIPApiService) RetrieveVipExecute(r ApiRetrieveVipRequest) (FindVipResp
 }
 
 type ApiRetrieveVipListRequest struct {
-	ctx _context.Context
-	ApiService *VIPApiService
+	ctx context.Context
+	ApiService *VIPAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -312,78 +306,92 @@ func (r ApiRetrieveVipListRequest) XRequestId(xRequestId string) ApiRetrieveVipL
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveVipListRequest) XTraceId(xTraceId string) ApiRetrieveVipListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveVipListRequest) Page(page int64) ApiRetrieveVipListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveVipListRequest) Size(size int64) ApiRetrieveVipListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveVipListRequest) OrderBy(orderBy []string) ApiRetrieveVipListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // The resourceId using the VIP.
 func (r ApiRetrieveVipListRequest) ResourceId(resourceId string) ApiRetrieveVipListRequest {
 	r.resourceId = &resourceId
 	return r
 }
+
 // The resourceType using the VIP.
 func (r ApiRetrieveVipListRequest) ResourceType(resourceType string) ApiRetrieveVipListRequest {
 	r.resourceType = &resourceType
 	return r
 }
+
 // The name of the resource.
 func (r ApiRetrieveVipListRequest) ResourceName(resourceName string) ApiRetrieveVipListRequest {
 	r.resourceName = &resourceName
 	return r
 }
+
 // The display name of the resource.
 func (r ApiRetrieveVipListRequest) ResourceDisplayName(resourceDisplayName string) ApiRetrieveVipListRequest {
 	r.resourceDisplayName = &resourceDisplayName
 	return r
 }
+
 // The VIP version.
 func (r ApiRetrieveVipListRequest) IpVersion(ipVersion string) ApiRetrieveVipListRequest {
 	r.ipVersion = &ipVersion
 	return r
 }
+
 // Comma separated IPs
 func (r ApiRetrieveVipListRequest) Ips(ips string) ApiRetrieveVipListRequest {
 	r.ips = &ips
 	return r
 }
+
 // The ip of the VIP
 func (r ApiRetrieveVipListRequest) Ip(ip string) ApiRetrieveVipListRequest {
 	r.ip = &ip
 	return r
 }
+
 // The VIP type.
 func (r ApiRetrieveVipListRequest) Type_(type_ string) ApiRetrieveVipListRequest {
 	r.type_ = &type_
 	return r
 }
+
 // The dataCenter of the VIP.
 func (r ApiRetrieveVipListRequest) DataCenter(dataCenter string) ApiRetrieveVipListRequest {
 	r.dataCenter = &dataCenter
 	return r
 }
+
 // The region of the VIP.
 func (r ApiRetrieveVipListRequest) Region(region string) ApiRetrieveVipListRequest {
 	r.region = &region
 	return r
 }
 
-func (r ApiRetrieveVipListRequest) Execute() (ListVipResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveVipListRequest) Execute() (*ListVipResponse, *http.Response, error) {
 	return r.ApiService.RetrieveVipListExecute(r)
 }
 
@@ -392,10 +400,10 @@ RetrieveVipList List VIPs
 
 List and filter all vips in your account
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveVipListRequest
 */
-func (a *VIPApiService) RetrieveVipList(ctx _context.Context) ApiRetrieveVipListRequest {
+func (a *VIPAPIService) RetrieveVipList(ctx context.Context) ApiRetrieveVipListRequest {
 	return ApiRetrieveVipListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -404,76 +412,74 @@ func (a *VIPApiService) RetrieveVipList(ctx _context.Context) ApiRetrieveVipList
 
 // Execute executes the request
 //  @return ListVipResponse
-func (a *VIPApiService) RetrieveVipListExecute(r ApiRetrieveVipListRequest) (ListVipResponse, *_nethttp.Response, error) {
+func (a *VIPAPIService) RetrieveVipListExecute(r ApiRetrieveVipListRequest) (*ListVipResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListVipResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListVipResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "VIPApiService.RetrieveVipList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "VIPAPIService.RetrieveVipList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/vips"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.resourceId != nil {
-		localVarQueryParams.Add("resourceId", parameterToString(*r.resourceId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "resourceId", r.resourceId, "form", "")
 	}
 	if r.resourceType != nil {
-		localVarQueryParams.Add("resourceType", parameterToString(*r.resourceType, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "resourceType", r.resourceType, "form", "")
 	}
 	if r.resourceName != nil {
-		localVarQueryParams.Add("resourceName", parameterToString(*r.resourceName, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "resourceName", r.resourceName, "form", "")
 	}
 	if r.resourceDisplayName != nil {
-		localVarQueryParams.Add("resourceDisplayName", parameterToString(*r.resourceDisplayName, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "resourceDisplayName", r.resourceDisplayName, "form", "")
 	}
 	if r.ipVersion != nil {
-		localVarQueryParams.Add("ipVersion", parameterToString(*r.ipVersion, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "ipVersion", r.ipVersion, "form", "")
 	}
 	if r.ips != nil {
-		localVarQueryParams.Add("ips", parameterToString(*r.ips, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "ips", r.ips, "form", "")
 	}
 	if r.ip != nil {
-		localVarQueryParams.Add("ip", parameterToString(*r.ip, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "ip", r.ip, "form", "")
 	}
 	if r.type_ != nil {
-		localVarQueryParams.Add("type", parameterToString(*r.type_, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "type", r.type_, "form", "")
 	}
 	if r.dataCenter != nil {
-		localVarQueryParams.Add("dataCenter", parameterToString(*r.dataCenter, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "dataCenter", r.dataCenter, "form", "")
 	}
 	if r.region != nil {
-		localVarQueryParams.Add("region", parameterToString(*r.region, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "region", r.region, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -492,11 +498,11 @@ func (a *VIPApiService) RetrieveVipListExecute(r ApiRetrieveVipListRequest) (Lis
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -506,15 +512,15 @@ func (a *VIPApiService) RetrieveVipListExecute(r ApiRetrieveVipListRequest) (Lis
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -523,7 +529,7 @@ func (a *VIPApiService) RetrieveVipListExecute(r ApiRetrieveVipListRequest) (Lis
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -534,8 +540,8 @@ func (a *VIPApiService) RetrieveVipListExecute(r ApiRetrieveVipListRequest) (Lis
 }
 
 type ApiUnassignIpRequest struct {
-	ctx _context.Context
-	ApiService *VIPApiService
+	ctx context.Context
+	ApiService *VIPAPIService
 	xRequestId *string
 	resourceId int64
 	ip string
@@ -548,13 +554,14 @@ func (r ApiUnassignIpRequest) XRequestId(xRequestId string) ApiUnassignIpRequest
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiUnassignIpRequest) XTraceId(xTraceId string) ApiUnassignIpRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiUnassignIpRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiUnassignIpRequest) Execute() (*http.Response, error) {
 	return r.ApiService.UnassignIpExecute(r)
 }
 
@@ -563,13 +570,13 @@ UnassignIp Unassign a VIP to a VPS/VDS/Bare Metal
 
 Unassign a VIP from an VPS/VDS/Bare Metal using the machine id.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param resourceId The identifier of the resource
  @param ip The ip you want to add the instance to
  @param resourceType The resourceType using the VIP.
  @return ApiUnassignIpRequest
 */
-func (a *VIPApiService) UnassignIp(ctx _context.Context, resourceId int64, ip string, resourceType string) ApiUnassignIpRequest {
+func (a *VIPAPIService) UnassignIp(ctx context.Context, resourceId int64, ip string, resourceType string) ApiUnassignIpRequest {
 	return ApiUnassignIpRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -580,28 +587,26 @@ func (a *VIPApiService) UnassignIp(ctx _context.Context, resourceId int64, ip st
 }
 
 // Execute executes the request
-func (a *VIPApiService) UnassignIpExecute(r ApiUnassignIpRequest) (*_nethttp.Response, error) {
+func (a *VIPAPIService) UnassignIpExecute(r ApiUnassignIpRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "VIPApiService.UnassignIp")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "VIPAPIService.UnassignIp")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/vips/{ip}/{resourceType}/{resourceId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"resourceId"+"}", _neturl.PathEscape(parameterToString(r.resourceId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"ip"+"}", _neturl.PathEscape(parameterToString(r.ip, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"resourceType"+"}", _neturl.PathEscape(parameterToString(r.resourceType, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"resourceId"+"}", url.PathEscape(parameterValueToString(r.resourceId, "resourceId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"ip"+"}", url.PathEscape(parameterValueToString(r.ip, "ip")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"resourceType"+"}", url.PathEscape(parameterValueToString(r.resourceType, "resourceType")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -623,11 +628,11 @@ func (a *VIPApiService) UnassignIpExecute(r ApiUnassignIpRequest) (*_nethttp.Res
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -637,15 +642,15 @@ func (a *VIPApiService) UnassignIpExecute(r ApiUnassignIpRequest) (*_nethttp.Res
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}

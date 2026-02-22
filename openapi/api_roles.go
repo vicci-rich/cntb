@@ -13,25 +13,21 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// RolesApiService RolesApi service
-type RolesApiService service
+// RolesAPIService RolesAPI service
+type RolesAPIService service
 
 type ApiCreateRoleRequest struct {
-	ctx _context.Context
-	ApiService *RolesApiService
+	ctx context.Context
+	ApiService *RolesAPIService
 	xRequestId *string
 	createRoleRequest *CreateRoleRequest
 	xTraceId *string
@@ -42,17 +38,19 @@ func (r ApiCreateRoleRequest) XRequestId(xRequestId string) ApiCreateRoleRequest
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCreateRoleRequest) CreateRoleRequest(createRoleRequest CreateRoleRequest) ApiCreateRoleRequest {
 	r.createRoleRequest = &createRoleRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCreateRoleRequest) XTraceId(xTraceId string) ApiCreateRoleRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCreateRoleRequest) Execute() (CreateRoleResponse, *_nethttp.Response, error) {
+func (r ApiCreateRoleRequest) Execute() (*CreateRoleResponse, *http.Response, error) {
 	return r.ApiService.CreateRoleExecute(r)
 }
 
@@ -61,10 +59,10 @@ CreateRole Create a new role
 
 Create a new role. In order to get a list availbale api enpoints (apiName) and their actions please refer to the GET api-permissions endpoint. For specifying `resources` please enter tag ids. For those to take effect please assign them to a resource in the tag management api.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiCreateRoleRequest
 */
-func (a *RolesApiService) CreateRole(ctx _context.Context) ApiCreateRoleRequest {
+func (a *RolesAPIService) CreateRole(ctx context.Context) ApiCreateRoleRequest {
 	return ApiCreateRoleRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -73,26 +71,24 @@ func (a *RolesApiService) CreateRole(ctx _context.Context) ApiCreateRoleRequest 
 
 // Execute executes the request
 //  @return CreateRoleResponse
-func (a *RolesApiService) CreateRoleExecute(r ApiCreateRoleRequest) (CreateRoleResponse, *_nethttp.Response, error) {
+func (a *RolesAPIService) CreateRoleExecute(r ApiCreateRoleRequest) (*CreateRoleResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  CreateRoleResponse
+		formFiles            []formFile
+		localVarReturnValue  *CreateRoleResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "RolesApiService.CreateRole")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "RolesAPIService.CreateRole")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/roles"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -117,13 +113,13 @@ func (a *RolesApiService) CreateRoleExecute(r ApiCreateRoleRequest) (CreateRoleR
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.createRoleRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -133,15 +129,15 @@ func (a *RolesApiService) CreateRoleExecute(r ApiCreateRoleRequest) (CreateRoleR
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -150,7 +146,7 @@ func (a *RolesApiService) CreateRoleExecute(r ApiCreateRoleRequest) (CreateRoleR
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -161,8 +157,8 @@ func (a *RolesApiService) CreateRoleExecute(r ApiCreateRoleRequest) (CreateRoleR
 }
 
 type ApiDeleteRoleRequest struct {
-	ctx _context.Context
-	ApiService *RolesApiService
+	ctx context.Context
+	ApiService *RolesAPIService
 	xRequestId *string
 	roleId int64
 	xTraceId *string
@@ -173,13 +169,14 @@ func (r ApiDeleteRoleRequest) XRequestId(xRequestId string) ApiDeleteRoleRequest
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiDeleteRoleRequest) XTraceId(xTraceId string) ApiDeleteRoleRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiDeleteRoleRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiDeleteRoleRequest) Execute() (*http.Response, error) {
 	return r.ApiService.DeleteRoleExecute(r)
 }
 
@@ -188,11 +185,11 @@ DeleteRole Delete existing role by id
 
 You can't delete a role if it is still assigned to a user. In such cases please remove the role from the users.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param roleId The identifier of the role
  @return ApiDeleteRoleRequest
 */
-func (a *RolesApiService) DeleteRole(ctx _context.Context, roleId int64) ApiDeleteRoleRequest {
+func (a *RolesAPIService) DeleteRole(ctx context.Context, roleId int64) ApiDeleteRoleRequest {
 	return ApiDeleteRoleRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -201,26 +198,24 @@ func (a *RolesApiService) DeleteRole(ctx _context.Context, roleId int64) ApiDele
 }
 
 // Execute executes the request
-func (a *RolesApiService) DeleteRoleExecute(r ApiDeleteRoleRequest) (*_nethttp.Response, error) {
+func (a *RolesAPIService) DeleteRoleExecute(r ApiDeleteRoleRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "RolesApiService.DeleteRole")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "RolesAPIService.DeleteRole")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/roles/{roleId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"roleId"+"}", _neturl.PathEscape(parameterToString(r.roleId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"roleId"+"}", url.PathEscape(parameterValueToString(r.roleId, "roleId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -242,11 +237,11 @@ func (a *RolesApiService) DeleteRoleExecute(r ApiDeleteRoleRequest) (*_nethttp.R
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -256,15 +251,15 @@ func (a *RolesApiService) DeleteRoleExecute(r ApiDeleteRoleRequest) (*_nethttp.R
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -275,8 +270,8 @@ func (a *RolesApiService) DeleteRoleExecute(r ApiDeleteRoleRequest) (*_nethttp.R
 }
 
 type ApiRetrieveApiPermissionsListRequest struct {
-	ctx _context.Context
-	ApiService *RolesApiService
+	ctx context.Context
+	ApiService *RolesAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -290,33 +285,38 @@ func (r ApiRetrieveApiPermissionsListRequest) XRequestId(xRequestId string) ApiR
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveApiPermissionsListRequest) XTraceId(xTraceId string) ApiRetrieveApiPermissionsListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveApiPermissionsListRequest) Page(page int64) ApiRetrieveApiPermissionsListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveApiPermissionsListRequest) Size(size int64) ApiRetrieveApiPermissionsListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveApiPermissionsListRequest) OrderBy(orderBy []string) ApiRetrieveApiPermissionsListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // The name of api
 func (r ApiRetrieveApiPermissionsListRequest) ApiName(apiName string) ApiRetrieveApiPermissionsListRequest {
 	r.apiName = &apiName
 	return r
 }
 
-func (r ApiRetrieveApiPermissionsListRequest) Execute() (ListApiPermissionResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveApiPermissionsListRequest) Execute() (*ListApiPermissionResponse, *http.Response, error) {
 	return r.ApiService.RetrieveApiPermissionsListExecute(r)
 }
 
@@ -325,10 +325,10 @@ RetrieveApiPermissionsList List of API permissions
 
 List all available API permissions. This list serves as a reference for specifying roles. As endpoints differ in their possibilities not all actions are available for each endpoint.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveApiPermissionsListRequest
 */
-func (a *RolesApiService) RetrieveApiPermissionsList(ctx _context.Context) ApiRetrieveApiPermissionsListRequest {
+func (a *RolesAPIService) RetrieveApiPermissionsList(ctx context.Context) ApiRetrieveApiPermissionsListRequest {
 	return ApiRetrieveApiPermissionsListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -337,49 +337,47 @@ func (a *RolesApiService) RetrieveApiPermissionsList(ctx _context.Context) ApiRe
 
 // Execute executes the request
 //  @return ListApiPermissionResponse
-func (a *RolesApiService) RetrieveApiPermissionsListExecute(r ApiRetrieveApiPermissionsListRequest) (ListApiPermissionResponse, *_nethttp.Response, error) {
+func (a *RolesAPIService) RetrieveApiPermissionsListExecute(r ApiRetrieveApiPermissionsListRequest) (*ListApiPermissionResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListApiPermissionResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListApiPermissionResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "RolesApiService.RetrieveApiPermissionsList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "RolesAPIService.RetrieveApiPermissionsList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/roles/api-permissions"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.apiName != nil {
-		localVarQueryParams.Add("apiName", parameterToString(*r.apiName, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "apiName", r.apiName, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -398,11 +396,11 @@ func (a *RolesApiService) RetrieveApiPermissionsListExecute(r ApiRetrieveApiPerm
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -412,15 +410,15 @@ func (a *RolesApiService) RetrieveApiPermissionsListExecute(r ApiRetrieveApiPerm
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -429,7 +427,7 @@ func (a *RolesApiService) RetrieveApiPermissionsListExecute(r ApiRetrieveApiPerm
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -440,8 +438,8 @@ func (a *RolesApiService) RetrieveApiPermissionsListExecute(r ApiRetrieveApiPerm
 }
 
 type ApiRetrieveRoleRequest struct {
-	ctx _context.Context
-	ApiService *RolesApiService
+	ctx context.Context
+	ApiService *RolesAPIService
 	xRequestId *string
 	roleId int64
 	xTraceId *string
@@ -452,13 +450,14 @@ func (r ApiRetrieveRoleRequest) XRequestId(xRequestId string) ApiRetrieveRoleReq
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveRoleRequest) XTraceId(xTraceId string) ApiRetrieveRoleRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveRoleRequest) Execute() (FindRoleResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveRoleRequest) Execute() (*FindRoleResponse, *http.Response, error) {
 	return r.ApiService.RetrieveRoleExecute(r)
 }
 
@@ -467,11 +466,11 @@ RetrieveRole Get specific role by id
 
 Get attributes of specific role.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param roleId The identifier of the role
  @return ApiRetrieveRoleRequest
 */
-func (a *RolesApiService) RetrieveRole(ctx _context.Context, roleId int64) ApiRetrieveRoleRequest {
+func (a *RolesAPIService) RetrieveRole(ctx context.Context, roleId int64) ApiRetrieveRoleRequest {
 	return ApiRetrieveRoleRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -481,27 +480,25 @@ func (a *RolesApiService) RetrieveRole(ctx _context.Context, roleId int64) ApiRe
 
 // Execute executes the request
 //  @return FindRoleResponse
-func (a *RolesApiService) RetrieveRoleExecute(r ApiRetrieveRoleRequest) (FindRoleResponse, *_nethttp.Response, error) {
+func (a *RolesAPIService) RetrieveRoleExecute(r ApiRetrieveRoleRequest) (*FindRoleResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  FindRoleResponse
+		formFiles            []formFile
+		localVarReturnValue  *FindRoleResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "RolesApiService.RetrieveRole")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "RolesAPIService.RetrieveRole")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/roles/{roleId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"roleId"+"}", _neturl.PathEscape(parameterToString(r.roleId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"roleId"+"}", url.PathEscape(parameterValueToString(r.roleId, "roleId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -523,11 +520,11 @@ func (a *RolesApiService) RetrieveRoleExecute(r ApiRetrieveRoleRequest) (FindRol
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -537,15 +534,15 @@ func (a *RolesApiService) RetrieveRoleExecute(r ApiRetrieveRoleRequest) (FindRol
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -554,7 +551,7 @@ func (a *RolesApiService) RetrieveRoleExecute(r ApiRetrieveRoleRequest) (FindRol
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -565,8 +562,8 @@ func (a *RolesApiService) RetrieveRoleExecute(r ApiRetrieveRoleRequest) (FindRol
 }
 
 type ApiRetrieveRoleListRequest struct {
-	ctx _context.Context
-	ApiService *RolesApiService
+	ctx context.Context
+	ApiService *RolesAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -583,48 +580,56 @@ func (r ApiRetrieveRoleListRequest) XRequestId(xRequestId string) ApiRetrieveRol
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveRoleListRequest) XTraceId(xTraceId string) ApiRetrieveRoleListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveRoleListRequest) Page(page int64) ApiRetrieveRoleListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveRoleListRequest) Size(size int64) ApiRetrieveRoleListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveRoleListRequest) OrderBy(orderBy []string) ApiRetrieveRoleListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // The name of the role
 func (r ApiRetrieveRoleListRequest) Name(name string) ApiRetrieveRoleListRequest {
 	r.name = &name
 	return r
 }
+
 // The name of api
 func (r ApiRetrieveRoleListRequest) ApiName(apiName string) ApiRetrieveRoleListRequest {
 	r.apiName = &apiName
 	return r
 }
+
 // The name of the tag
 func (r ApiRetrieveRoleListRequest) TagName(tagName string) ApiRetrieveRoleListRequest {
 	r.tagName = &tagName
 	return r
 }
+
 // The type of the tag. Can be either &#x60;default&#x60; or &#x60;custom&#x60;
 func (r ApiRetrieveRoleListRequest) Type_(type_ string) ApiRetrieveRoleListRequest {
 	r.type_ = &type_
 	return r
 }
 
-func (r ApiRetrieveRoleListRequest) Execute() (ListRoleResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveRoleListRequest) Execute() (*ListRoleResponse, *http.Response, error) {
 	return r.ApiService.RetrieveRoleListExecute(r)
 }
 
@@ -633,10 +638,10 @@ RetrieveRoleList List roles
 
 List and filter all your roles. A role allows you to specify permission to api endpoints and resources like compute.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveRoleListRequest
 */
-func (a *RolesApiService) RetrieveRoleList(ctx _context.Context) ApiRetrieveRoleListRequest {
+func (a *RolesAPIService) RetrieveRoleList(ctx context.Context) ApiRetrieveRoleListRequest {
 	return ApiRetrieveRoleListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -645,58 +650,56 @@ func (a *RolesApiService) RetrieveRoleList(ctx _context.Context) ApiRetrieveRole
 
 // Execute executes the request
 //  @return ListRoleResponse
-func (a *RolesApiService) RetrieveRoleListExecute(r ApiRetrieveRoleListRequest) (ListRoleResponse, *_nethttp.Response, error) {
+func (a *RolesAPIService) RetrieveRoleListExecute(r ApiRetrieveRoleListRequest) (*ListRoleResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListRoleResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListRoleResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "RolesApiService.RetrieveRoleList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "RolesAPIService.RetrieveRoleList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/roles"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.name != nil {
-		localVarQueryParams.Add("name", parameterToString(*r.name, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "name", r.name, "form", "")
 	}
 	if r.apiName != nil {
-		localVarQueryParams.Add("apiName", parameterToString(*r.apiName, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "apiName", r.apiName, "form", "")
 	}
 	if r.tagName != nil {
-		localVarQueryParams.Add("tagName", parameterToString(*r.tagName, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "tagName", r.tagName, "form", "")
 	}
 	if r.type_ != nil {
-		localVarQueryParams.Add("type", parameterToString(*r.type_, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "type", r.type_, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -715,11 +718,11 @@ func (a *RolesApiService) RetrieveRoleListExecute(r ApiRetrieveRoleListRequest) 
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -729,15 +732,15 @@ func (a *RolesApiService) RetrieveRoleListExecute(r ApiRetrieveRoleListRequest) 
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -746,7 +749,7 @@ func (a *RolesApiService) RetrieveRoleListExecute(r ApiRetrieveRoleListRequest) 
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -757,8 +760,8 @@ func (a *RolesApiService) RetrieveRoleListExecute(r ApiRetrieveRoleListRequest) 
 }
 
 type ApiUpdateRoleRequest struct {
-	ctx _context.Context
-	ApiService *RolesApiService
+	ctx context.Context
+	ApiService *RolesAPIService
 	xRequestId *string
 	roleId int64
 	updateRoleRequest *UpdateRoleRequest
@@ -770,17 +773,19 @@ func (r ApiUpdateRoleRequest) XRequestId(xRequestId string) ApiUpdateRoleRequest
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiUpdateRoleRequest) UpdateRoleRequest(updateRoleRequest UpdateRoleRequest) ApiUpdateRoleRequest {
 	r.updateRoleRequest = &updateRoleRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiUpdateRoleRequest) XTraceId(xTraceId string) ApiUpdateRoleRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiUpdateRoleRequest) Execute() (UpdateRoleResponse, *_nethttp.Response, error) {
+func (r ApiUpdateRoleRequest) Execute() (*UpdateRoleResponse, *http.Response, error) {
 	return r.ApiService.UpdateRoleExecute(r)
 }
 
@@ -789,11 +794,11 @@ UpdateRole Update specific role by id
 
 Update attributes to your role. Attributes are optional. If not set, the attributes will retain their original values.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param roleId The identifier of the role
  @return ApiUpdateRoleRequest
 */
-func (a *RolesApiService) UpdateRole(ctx _context.Context, roleId int64) ApiUpdateRoleRequest {
+func (a *RolesAPIService) UpdateRole(ctx context.Context, roleId int64) ApiUpdateRoleRequest {
 	return ApiUpdateRoleRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -803,27 +808,25 @@ func (a *RolesApiService) UpdateRole(ctx _context.Context, roleId int64) ApiUpda
 
 // Execute executes the request
 //  @return UpdateRoleResponse
-func (a *RolesApiService) UpdateRoleExecute(r ApiUpdateRoleRequest) (UpdateRoleResponse, *_nethttp.Response, error) {
+func (a *RolesAPIService) UpdateRoleExecute(r ApiUpdateRoleRequest) (*UpdateRoleResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPut
+		localVarHTTPMethod   = http.MethodPut
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  UpdateRoleResponse
+		formFiles            []formFile
+		localVarReturnValue  *UpdateRoleResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "RolesApiService.UpdateRole")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "RolesAPIService.UpdateRole")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/roles/{roleId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"roleId"+"}", _neturl.PathEscape(parameterToString(r.roleId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"roleId"+"}", url.PathEscape(parameterValueToString(r.roleId, "roleId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -848,13 +851,13 @@ func (a *RolesApiService) UpdateRoleExecute(r ApiUpdateRoleRequest) (UpdateRoleR
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.updateRoleRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -864,15 +867,15 @@ func (a *RolesApiService) UpdateRoleExecute(r ApiUpdateRoleRequest) (UpdateRoleR
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -881,7 +884,7 @@ func (a *RolesApiService) UpdateRoleExecute(r ApiUpdateRoleRequest) (UpdateRoleR
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

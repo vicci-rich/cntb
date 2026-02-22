@@ -13,24 +13,20 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// TagAssignmentsAuditsApiService TagAssignmentsAuditsApi service
-type TagAssignmentsAuditsApiService service
+// TagAssignmentsAuditsAPIService TagAssignmentsAuditsAPI service
+type TagAssignmentsAuditsAPIService service
 
 type ApiRetrieveAssignmentsAuditsListRequest struct {
-	ctx _context.Context
-	ApiService *TagAssignmentsAuditsApiService
+	ctx context.Context
+	ApiService *TagAssignmentsAuditsAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -49,58 +45,68 @@ func (r ApiRetrieveAssignmentsAuditsListRequest) XRequestId(xRequestId string) A
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveAssignmentsAuditsListRequest) XTraceId(xTraceId string) ApiRetrieveAssignmentsAuditsListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveAssignmentsAuditsListRequest) Page(page int64) ApiRetrieveAssignmentsAuditsListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveAssignmentsAuditsListRequest) Size(size int64) ApiRetrieveAssignmentsAuditsListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveAssignmentsAuditsListRequest) OrderBy(orderBy []string) ApiRetrieveAssignmentsAuditsListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // The identifier of the tag.
 func (r ApiRetrieveAssignmentsAuditsListRequest) TagId(tagId int64) ApiRetrieveAssignmentsAuditsListRequest {
 	r.tagId = &tagId
 	return r
 }
+
 // The identifier of the resource.
 func (r ApiRetrieveAssignmentsAuditsListRequest) ResourceId(resourceId string) ApiRetrieveAssignmentsAuditsListRequest {
 	r.resourceId = &resourceId
 	return r
 }
+
 // The requestId of the API call which led to the change.
 func (r ApiRetrieveAssignmentsAuditsListRequest) RequestId(requestId string) ApiRetrieveAssignmentsAuditsListRequest {
 	r.requestId = &requestId
 	return r
 }
+
 // UserId of the user which led to the change.
 func (r ApiRetrieveAssignmentsAuditsListRequest) ChangedBy(changedBy string) ApiRetrieveAssignmentsAuditsListRequest {
 	r.changedBy = &changedBy
 	return r
 }
+
 // Start of search time range.
 func (r ApiRetrieveAssignmentsAuditsListRequest) StartDate(startDate string) ApiRetrieveAssignmentsAuditsListRequest {
 	r.startDate = &startDate
 	return r
 }
+
 // End of search time range.
 func (r ApiRetrieveAssignmentsAuditsListRequest) EndDate(endDate string) ApiRetrieveAssignmentsAuditsListRequest {
 	r.endDate = &endDate
 	return r
 }
 
-func (r ApiRetrieveAssignmentsAuditsListRequest) Execute() (ListAssignmentAuditsResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveAssignmentsAuditsListRequest) Execute() (*ListAssignmentAuditsResponse, *http.Response, error) {
 	return r.ApiService.RetrieveAssignmentsAuditsListExecute(r)
 }
 
@@ -109,10 +115,10 @@ RetrieveAssignmentsAuditsList List history about your assignments (audit)
 
 List and filters the history about your assignments.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveAssignmentsAuditsListRequest
 */
-func (a *TagAssignmentsAuditsApiService) RetrieveAssignmentsAuditsList(ctx _context.Context) ApiRetrieveAssignmentsAuditsListRequest {
+func (a *TagAssignmentsAuditsAPIService) RetrieveAssignmentsAuditsList(ctx context.Context) ApiRetrieveAssignmentsAuditsListRequest {
 	return ApiRetrieveAssignmentsAuditsListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -121,64 +127,62 @@ func (a *TagAssignmentsAuditsApiService) RetrieveAssignmentsAuditsList(ctx _cont
 
 // Execute executes the request
 //  @return ListAssignmentAuditsResponse
-func (a *TagAssignmentsAuditsApiService) RetrieveAssignmentsAuditsListExecute(r ApiRetrieveAssignmentsAuditsListRequest) (ListAssignmentAuditsResponse, *_nethttp.Response, error) {
+func (a *TagAssignmentsAuditsAPIService) RetrieveAssignmentsAuditsListExecute(r ApiRetrieveAssignmentsAuditsListRequest) (*ListAssignmentAuditsResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListAssignmentAuditsResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListAssignmentAuditsResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagAssignmentsAuditsApiService.RetrieveAssignmentsAuditsList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagAssignmentsAuditsAPIService.RetrieveAssignmentsAuditsList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/tags/assignments/audits"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.tagId != nil {
-		localVarQueryParams.Add("tagId", parameterToString(*r.tagId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "tagId", r.tagId, "form", "")
 	}
 	if r.resourceId != nil {
-		localVarQueryParams.Add("resourceId", parameterToString(*r.resourceId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "resourceId", r.resourceId, "form", "")
 	}
 	if r.requestId != nil {
-		localVarQueryParams.Add("requestId", parameterToString(*r.requestId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "requestId", r.requestId, "form", "")
 	}
 	if r.changedBy != nil {
-		localVarQueryParams.Add("changedBy", parameterToString(*r.changedBy, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "changedBy", r.changedBy, "form", "")
 	}
 	if r.startDate != nil {
-		localVarQueryParams.Add("startDate", parameterToString(*r.startDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "startDate", r.startDate, "form", "")
 	}
 	if r.endDate != nil {
-		localVarQueryParams.Add("endDate", parameterToString(*r.endDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "endDate", r.endDate, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -197,11 +201,11 @@ func (a *TagAssignmentsAuditsApiService) RetrieveAssignmentsAuditsListExecute(r 
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -211,15 +215,15 @@ func (a *TagAssignmentsAuditsApiService) RetrieveAssignmentsAuditsListExecute(r 
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -228,7 +232,7 @@ func (a *TagAssignmentsAuditsApiService) RetrieveAssignmentsAuditsListExecute(r 
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

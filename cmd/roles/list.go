@@ -19,7 +19,7 @@ var rolesGetCmd = &cobra.Command{
 	Short: "All about your role for a specific type",
 	Long:  `Retrieves information about one or multiple roles for a specific permission type. Filter by name and apiName or tag name`,
 	Run: func(cmd *cobra.Command, args []string) {
-		ApiRetrieveRolesList := client.ApiClient().RolesApi.
+		ApiRetrieveRolesList := client.ApiClient().RolesAPI.
 			RetrieveRoleList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).

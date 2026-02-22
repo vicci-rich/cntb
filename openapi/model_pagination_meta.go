@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the PaginationMeta type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &PaginationMeta{}
 
 // PaginationMeta struct for PaginationMeta
 type PaginationMeta struct {
@@ -26,6 +31,8 @@ type PaginationMeta struct {
 	// Current number of page.
 	Page float32 `json:"page"`
 }
+
+type _PaginationMeta PaginationMeta
 
 // NewPaginationMeta instantiates a new PaginationMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -61,7 +68,7 @@ func (o *PaginationMeta) GetSize() float32 {
 // GetSizeOk returns a tuple with the Size field value
 // and a boolean to check if the value has been set.
 func (o *PaginationMeta) GetSizeOk() (*float32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Size, true
@@ -85,7 +92,7 @@ func (o *PaginationMeta) GetTotalElements() float32 {
 // GetTotalElementsOk returns a tuple with the TotalElements field value
 // and a boolean to check if the value has been set.
 func (o *PaginationMeta) GetTotalElementsOk() (*float32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TotalElements, true
@@ -109,7 +116,7 @@ func (o *PaginationMeta) GetTotalPages() float32 {
 // GetTotalPagesOk returns a tuple with the TotalPages field value
 // and a boolean to check if the value has been set.
 func (o *PaginationMeta) GetTotalPagesOk() (*float32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TotalPages, true
@@ -133,7 +140,7 @@ func (o *PaginationMeta) GetPage() float32 {
 // GetPageOk returns a tuple with the Page field value
 // and a boolean to check if the value has been set.
 func (o *PaginationMeta) GetPageOk() (*float32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Page, true
@@ -145,20 +152,60 @@ func (o *PaginationMeta) SetPage(v float32) {
 }
 
 func (o PaginationMeta) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["size"] = o.Size
-	}
-	if true {
-		toSerialize["totalElements"] = o.TotalElements
-	}
-	if true {
-		toSerialize["totalPages"] = o.TotalPages
-	}
-	if true {
-		toSerialize["page"] = o.Page
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o PaginationMeta) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["size"] = o.Size
+	toSerialize["totalElements"] = o.TotalElements
+	toSerialize["totalPages"] = o.TotalPages
+	toSerialize["page"] = o.Page
+	return toSerialize, nil
+}
+
+func (o *PaginationMeta) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"size",
+		"totalElements",
+		"totalPages",
+		"page",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varPaginationMeta := _PaginationMeta{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varPaginationMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PaginationMeta(varPaginationMeta)
+
+	return err
 }
 
 type NullablePaginationMeta struct {

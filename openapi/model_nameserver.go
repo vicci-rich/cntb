@@ -13,17 +13,24 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the Nameserver type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &Nameserver{}
 
 // Nameserver struct for Nameserver
 type Nameserver struct {
 	// Nameservers
 	Hostname []string `json:"hostname"`
 	// IPv4 of nameserver
-	IpV4 *[]string `json:"ipV4,omitempty"`
+	IpV4 []string `json:"ipV4,omitempty"`
 	// IPv6 of nameserver
-	IpV6 *[]string `json:"ipV6,omitempty"`
+	IpV6 []string `json:"ipV6,omitempty"`
 }
+
+type _Nameserver Nameserver
 
 // NewNameserver instantiates a new Nameserver object
 // This constructor will assign default values to properties that have it defined,
@@ -55,11 +62,11 @@ func (o *Nameserver) GetHostname() []string {
 
 // GetHostnameOk returns a tuple with the Hostname field value
 // and a boolean to check if the value has been set.
-func (o *Nameserver) GetHostnameOk() (*[]string, bool) {
-	if o == nil  {
+func (o *Nameserver) GetHostnameOk() ([]string, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.Hostname, true
+	return o.Hostname, true
 }
 
 // SetHostname sets field value
@@ -69,17 +76,17 @@ func (o *Nameserver) SetHostname(v []string) {
 
 // GetIpV4 returns the IpV4 field value if set, zero value otherwise.
 func (o *Nameserver) GetIpV4() []string {
-	if o == nil || o.IpV4 == nil {
+	if o == nil || IsNil(o.IpV4) {
 		var ret []string
 		return ret
 	}
-	return *o.IpV4
+	return o.IpV4
 }
 
 // GetIpV4Ok returns a tuple with the IpV4 field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *Nameserver) GetIpV4Ok() (*[]string, bool) {
-	if o == nil || o.IpV4 == nil {
+func (o *Nameserver) GetIpV4Ok() ([]string, bool) {
+	if o == nil || IsNil(o.IpV4) {
 		return nil, false
 	}
 	return o.IpV4, true
@@ -87,7 +94,7 @@ func (o *Nameserver) GetIpV4Ok() (*[]string, bool) {
 
 // HasIpV4 returns a boolean if a field has been set.
 func (o *Nameserver) HasIpV4() bool {
-	if o != nil && o.IpV4 != nil {
+	if o != nil && !IsNil(o.IpV4) {
 		return true
 	}
 
@@ -96,22 +103,22 @@ func (o *Nameserver) HasIpV4() bool {
 
 // SetIpV4 gets a reference to the given []string and assigns it to the IpV4 field.
 func (o *Nameserver) SetIpV4(v []string) {
-	o.IpV4 = &v
+	o.IpV4 = v
 }
 
 // GetIpV6 returns the IpV6 field value if set, zero value otherwise.
 func (o *Nameserver) GetIpV6() []string {
-	if o == nil || o.IpV6 == nil {
+	if o == nil || IsNil(o.IpV6) {
 		var ret []string
 		return ret
 	}
-	return *o.IpV6
+	return o.IpV6
 }
 
 // GetIpV6Ok returns a tuple with the IpV6 field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *Nameserver) GetIpV6Ok() (*[]string, bool) {
-	if o == nil || o.IpV6 == nil {
+func (o *Nameserver) GetIpV6Ok() ([]string, bool) {
+	if o == nil || IsNil(o.IpV6) {
 		return nil, false
 	}
 	return o.IpV6, true
@@ -119,7 +126,7 @@ func (o *Nameserver) GetIpV6Ok() (*[]string, bool) {
 
 // HasIpV6 returns a boolean if a field has been set.
 func (o *Nameserver) HasIpV6() bool {
-	if o != nil && o.IpV6 != nil {
+	if o != nil && !IsNil(o.IpV6) {
 		return true
 	}
 
@@ -128,21 +135,64 @@ func (o *Nameserver) HasIpV6() bool {
 
 // SetIpV6 gets a reference to the given []string and assigns it to the IpV6 field.
 func (o *Nameserver) SetIpV6(v []string) {
-	o.IpV6 = &v
+	o.IpV6 = v
 }
 
 func (o Nameserver) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["hostname"] = o.Hostname
-	}
-	if o.IpV4 != nil {
-		toSerialize["ipV4"] = o.IpV4
-	}
-	if o.IpV6 != nil {
-		toSerialize["ipV6"] = o.IpV6
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o Nameserver) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["hostname"] = o.Hostname
+	if !IsNil(o.IpV4) {
+		toSerialize["ipV4"] = o.IpV4
+	}
+	if !IsNil(o.IpV6) {
+		toSerialize["ipV6"] = o.IpV6
+	}
+	return toSerialize, nil
+}
+
+func (o *Nameserver) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"hostname",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varNameserver := _Nameserver{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varNameserver)
+
+	if err != nil {
+		return err
+	}
+
+	*o = Nameserver(varNameserver)
+
+	return err
 }
 
 type NullableNameserver struct {

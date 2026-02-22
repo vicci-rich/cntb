@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the DataCenterResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &DataCenterResponse{}
 
 // DataCenterResponse struct for DataCenterResponse
 type DataCenterResponse struct {
@@ -33,6 +38,8 @@ type DataCenterResponse struct {
 	// Your customer number
 	CustomerId string `json:"customerId"`
 }
+
+type _DataCenterResponse DataCenterResponse
 
 // NewDataCenterResponse instantiates a new DataCenterResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -72,7 +79,7 @@ func (o *DataCenterResponse) GetName() string {
 // GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *DataCenterResponse) GetNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Name, true
@@ -96,7 +103,7 @@ func (o *DataCenterResponse) GetSlug() string {
 // GetSlugOk returns a tuple with the Slug field value
 // and a boolean to check if the value has been set.
 func (o *DataCenterResponse) GetSlugOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Slug, true
@@ -119,11 +126,11 @@ func (o *DataCenterResponse) GetCapabilities() []string {
 
 // GetCapabilitiesOk returns a tuple with the Capabilities field value
 // and a boolean to check if the value has been set.
-func (o *DataCenterResponse) GetCapabilitiesOk() (*[]string, bool) {
-	if o == nil  {
+func (o *DataCenterResponse) GetCapabilitiesOk() ([]string, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.Capabilities, true
+	return o.Capabilities, true
 }
 
 // SetCapabilities sets field value
@@ -144,7 +151,7 @@ func (o *DataCenterResponse) GetS3Url() string {
 // GetS3UrlOk returns a tuple with the S3Url field value
 // and a boolean to check if the value has been set.
 func (o *DataCenterResponse) GetS3UrlOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.S3Url, true
@@ -168,7 +175,7 @@ func (o *DataCenterResponse) GetRegionName() string {
 // GetRegionNameOk returns a tuple with the RegionName field value
 // and a boolean to check if the value has been set.
 func (o *DataCenterResponse) GetRegionNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.RegionName, true
@@ -192,7 +199,7 @@ func (o *DataCenterResponse) GetRegionSlug() string {
 // GetRegionSlugOk returns a tuple with the RegionSlug field value
 // and a boolean to check if the value has been set.
 func (o *DataCenterResponse) GetRegionSlugOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.RegionSlug, true
@@ -216,7 +223,7 @@ func (o *DataCenterResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *DataCenterResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -240,7 +247,7 @@ func (o *DataCenterResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *DataCenterResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -252,32 +259,68 @@ func (o *DataCenterResponse) SetCustomerId(v string) {
 }
 
 func (o DataCenterResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["name"] = o.Name
-	}
-	if true {
-		toSerialize["slug"] = o.Slug
-	}
-	if true {
-		toSerialize["capabilities"] = o.Capabilities
-	}
-	if true {
-		toSerialize["s3Url"] = o.S3Url
-	}
-	if true {
-		toSerialize["regionName"] = o.RegionName
-	}
-	if true {
-		toSerialize["regionSlug"] = o.RegionSlug
-	}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o DataCenterResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["name"] = o.Name
+	toSerialize["slug"] = o.Slug
+	toSerialize["capabilities"] = o.Capabilities
+	toSerialize["s3Url"] = o.S3Url
+	toSerialize["regionName"] = o.RegionName
+	toSerialize["regionSlug"] = o.RegionSlug
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	return toSerialize, nil
+}
+
+func (o *DataCenterResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"name",
+		"slug",
+		"capabilities",
+		"s3Url",
+		"regionName",
+		"regionSlug",
+		"tenantId",
+		"customerId",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varDataCenterResponse := _DataCenterResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varDataCenterResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DataCenterResponse(varDataCenterResponse)
+
+	return err
 }
 
 type NullableDataCenterResponse struct {

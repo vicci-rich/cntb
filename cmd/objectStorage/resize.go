@@ -66,7 +66,7 @@ var objectStorageResizeCmd = &cobra.Command{
 				Decode(&upgradeObjectStorageRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().ObjectStoragesApi.
+		resp, httpResp, err := client.ApiClient().ObjectStoragesAPI.
 			UpgradeObjectStorage(context.Background(), resizeObjectStorageId).
 			UpgradeObjectStorageRequest(upgradeObjectStorageRequest).
 			XRequestId(uuid.NewV4().String()).

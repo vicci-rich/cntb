@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the VncResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &VncResponse{}
 
 // VncResponse struct for VncResponse
 type VncResponse struct {
@@ -30,6 +35,8 @@ type VncResponse struct {
 	// VNC Port for the instance.
 	VncPort float32 `json:"vncPort"`
 }
+
+type _VncResponse VncResponse
 
 // NewVncResponse instantiates a new VncResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -67,7 +74,7 @@ func (o *VncResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *VncResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -91,7 +98,7 @@ func (o *VncResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *VncResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -115,7 +122,7 @@ func (o *VncResponse) GetInstanceId() int64 {
 // GetInstanceIdOk returns a tuple with the InstanceId field value
 // and a boolean to check if the value has been set.
 func (o *VncResponse) GetInstanceIdOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.InstanceId, true
@@ -139,7 +146,7 @@ func (o *VncResponse) GetEnabled() bool {
 // GetEnabledOk returns a tuple with the Enabled field value
 // and a boolean to check if the value has been set.
 func (o *VncResponse) GetEnabledOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Enabled, true
@@ -163,7 +170,7 @@ func (o *VncResponse) GetVncIp() string {
 // GetVncIpOk returns a tuple with the VncIp field value
 // and a boolean to check if the value has been set.
 func (o *VncResponse) GetVncIpOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.VncIp, true
@@ -187,7 +194,7 @@ func (o *VncResponse) GetVncPort() float32 {
 // GetVncPortOk returns a tuple with the VncPort field value
 // and a boolean to check if the value has been set.
 func (o *VncResponse) GetVncPortOk() (*float32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.VncPort, true
@@ -199,26 +206,64 @@ func (o *VncResponse) SetVncPort(v float32) {
 }
 
 func (o VncResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["instanceId"] = o.InstanceId
-	}
-	if true {
-		toSerialize["enabled"] = o.Enabled
-	}
-	if true {
-		toSerialize["vncIp"] = o.VncIp
-	}
-	if true {
-		toSerialize["vncPort"] = o.VncPort
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o VncResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["instanceId"] = o.InstanceId
+	toSerialize["enabled"] = o.Enabled
+	toSerialize["vncIp"] = o.VncIp
+	toSerialize["vncPort"] = o.VncPort
+	return toSerialize, nil
+}
+
+func (o *VncResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"instanceId",
+		"enabled",
+		"vncIp",
+		"vncPort",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varVncResponse := _VncResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varVncResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = VncResponse(varVncResponse)
+
+	return err
 }
 
 type NullableVncResponse struct {

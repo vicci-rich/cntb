@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the TagAssignmentSelfLinks type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &TagAssignmentSelfLinks{}
 
 // TagAssignmentSelfLinks struct for TagAssignmentSelfLinks
 type TagAssignmentSelfLinks struct {
@@ -24,6 +29,8 @@ type TagAssignmentSelfLinks struct {
 	// Link to assigned resource
 	Resource string `json:"_resource"`
 }
+
+type _TagAssignmentSelfLinks TagAssignmentSelfLinks
 
 // NewTagAssignmentSelfLinks instantiates a new TagAssignmentSelfLinks object
 // This constructor will assign default values to properties that have it defined,
@@ -58,7 +65,7 @@ func (o *TagAssignmentSelfLinks) GetSelf() string {
 // GetSelfOk returns a tuple with the Self field value
 // and a boolean to check if the value has been set.
 func (o *TagAssignmentSelfLinks) GetSelfOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Self, true
@@ -82,7 +89,7 @@ func (o *TagAssignmentSelfLinks) GetTag() string {
 // GetTagOk returns a tuple with the Tag field value
 // and a boolean to check if the value has been set.
 func (o *TagAssignmentSelfLinks) GetTagOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Tag, true
@@ -106,7 +113,7 @@ func (o *TagAssignmentSelfLinks) GetResource() string {
 // GetResourceOk returns a tuple with the Resource field value
 // and a boolean to check if the value has been set.
 func (o *TagAssignmentSelfLinks) GetResourceOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Resource, true
@@ -118,17 +125,58 @@ func (o *TagAssignmentSelfLinks) SetResource(v string) {
 }
 
 func (o TagAssignmentSelfLinks) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["self"] = o.Self
-	}
-	if true {
-		toSerialize["tag"] = o.Tag
-	}
-	if true {
-		toSerialize["_resource"] = o.Resource
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o TagAssignmentSelfLinks) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["self"] = o.Self
+	toSerialize["tag"] = o.Tag
+	toSerialize["_resource"] = o.Resource
+	return toSerialize, nil
+}
+
+func (o *TagAssignmentSelfLinks) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"self",
+		"tag",
+		"_resource",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varTagAssignmentSelfLinks := _TagAssignmentSelfLinks{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varTagAssignmentSelfLinks)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TagAssignmentSelfLinks(varTagAssignmentSelfLinks)
+
+	return err
 }
 
 type NullableTagAssignmentSelfLinks struct {

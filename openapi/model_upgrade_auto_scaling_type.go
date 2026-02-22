@@ -15,6 +15,9 @@ import (
 	"encoding/json"
 )
 
+// checks if the UpgradeAutoScalingType type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &UpgradeAutoScalingType{}
+
 // UpgradeAutoScalingType struct for UpgradeAutoScalingType
 type UpgradeAutoScalingType struct {
 	// State of the autoscaling for the current object storage.
@@ -42,7 +45,7 @@ func NewUpgradeAutoScalingTypeWithDefaults() *UpgradeAutoScalingType {
 
 // GetState returns the State field value if set, zero value otherwise.
 func (o *UpgradeAutoScalingType) GetState() string {
-	if o == nil || o.State == nil {
+	if o == nil || IsNil(o.State) {
 		var ret string
 		return ret
 	}
@@ -52,7 +55,7 @@ func (o *UpgradeAutoScalingType) GetState() string {
 // GetStateOk returns a tuple with the State field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpgradeAutoScalingType) GetStateOk() (*string, bool) {
-	if o == nil || o.State == nil {
+	if o == nil || IsNil(o.State) {
 		return nil, false
 	}
 	return o.State, true
@@ -60,7 +63,7 @@ func (o *UpgradeAutoScalingType) GetStateOk() (*string, bool) {
 
 // HasState returns a boolean if a field has been set.
 func (o *UpgradeAutoScalingType) HasState() bool {
-	if o != nil && o.State != nil {
+	if o != nil && !IsNil(o.State) {
 		return true
 	}
 
@@ -74,7 +77,7 @@ func (o *UpgradeAutoScalingType) SetState(v string) {
 
 // GetSizeLimitTB returns the SizeLimitTB field value if set, zero value otherwise.
 func (o *UpgradeAutoScalingType) GetSizeLimitTB() float64 {
-	if o == nil || o.SizeLimitTB == nil {
+	if o == nil || IsNil(o.SizeLimitTB) {
 		var ret float64
 		return ret
 	}
@@ -84,7 +87,7 @@ func (o *UpgradeAutoScalingType) GetSizeLimitTB() float64 {
 // GetSizeLimitTBOk returns a tuple with the SizeLimitTB field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpgradeAutoScalingType) GetSizeLimitTBOk() (*float64, bool) {
-	if o == nil || o.SizeLimitTB == nil {
+	if o == nil || IsNil(o.SizeLimitTB) {
 		return nil, false
 	}
 	return o.SizeLimitTB, true
@@ -92,7 +95,7 @@ func (o *UpgradeAutoScalingType) GetSizeLimitTBOk() (*float64, bool) {
 
 // HasSizeLimitTB returns a boolean if a field has been set.
 func (o *UpgradeAutoScalingType) HasSizeLimitTB() bool {
-	if o != nil && o.SizeLimitTB != nil {
+	if o != nil && !IsNil(o.SizeLimitTB) {
 		return true
 	}
 
@@ -105,14 +108,22 @@ func (o *UpgradeAutoScalingType) SetSizeLimitTB(v float64) {
 }
 
 func (o UpgradeAutoScalingType) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.State != nil {
-		toSerialize["state"] = o.State
-	}
-	if o.SizeLimitTB != nil {
-		toSerialize["sizeLimitTB"] = o.SizeLimitTB
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o UpgradeAutoScalingType) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.State) {
+		toSerialize["state"] = o.State
+	}
+	if !IsNil(o.SizeLimitTB) {
+		toSerialize["sizeLimitTB"] = o.SizeLimitTB
+	}
+	return toSerialize, nil
 }
 
 type NullableUpgradeAutoScalingType struct {

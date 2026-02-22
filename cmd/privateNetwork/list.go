@@ -22,7 +22,7 @@ var privateNetworksGetCmd = &cobra.Command{
 	Example: `cntb get privateNetworks`,
 	Run: func(cmd *cobra.Command, args []string) {
 		ApiRetrievePrivateNetworkListRequest := client.ApiClient().
-			PrivateNetworksApi.RetrievePrivateNetworkList(context.Background()).
+			PrivateNetworksAPI.RetrievePrivateNetworkList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).
 			Size(contaboCmd.Size).

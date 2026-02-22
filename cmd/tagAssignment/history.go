@@ -20,7 +20,7 @@ var tagAssignmentHistoryCmd = &cobra.Command{
 	Long:  `Show what happened to your tag assignments over time`,
 	Run: func(cmd *cobra.Command, args []string) {
 		historyRequest := client.
-			ApiClient().TagAssignmentsAuditsApi.
+			ApiClient().TagAssignmentsAuditsAPI.
 			RetrieveAssignmentsAuditsList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).

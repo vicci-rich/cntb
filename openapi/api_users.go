@@ -13,25 +13,21 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// UsersApiService UsersApi service
-type UsersApiService service
+// UsersAPIService UsersAPI service
+type UsersAPIService service
 
 type ApiCreateUserRequest struct {
-	ctx _context.Context
-	ApiService *UsersApiService
+	ctx context.Context
+	ApiService *UsersAPIService
 	xRequestId *string
 	createUserRequest *CreateUserRequest
 	xTraceId *string
@@ -42,17 +38,19 @@ func (r ApiCreateUserRequest) XRequestId(xRequestId string) ApiCreateUserRequest
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCreateUserRequest) CreateUserRequest(createUserRequest CreateUserRequest) ApiCreateUserRequest {
 	r.createUserRequest = &createUserRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCreateUserRequest) XTraceId(xTraceId string) ApiCreateUserRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCreateUserRequest) Execute() (CreateUserResponse, *_nethttp.Response, error) {
+func (r ApiCreateUserRequest) Execute() (*CreateUserResponse, *http.Response, error) {
 	return r.ApiService.CreateUserExecute(r)
 }
 
@@ -61,10 +59,10 @@ CreateUser Create a new user
 
 Create a new user with required attributes name, email, enabled, totp (=Two-factor authentication 2FA), admin (=access to all endpoints and resources), accessAllResources and roles. You can't specify any password / secrets for the user. For security reasons the user will have to specify secrets on his own.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiCreateUserRequest
 */
-func (a *UsersApiService) CreateUser(ctx _context.Context) ApiCreateUserRequest {
+func (a *UsersAPIService) CreateUser(ctx context.Context) ApiCreateUserRequest {
 	return ApiCreateUserRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -73,26 +71,24 @@ func (a *UsersApiService) CreateUser(ctx _context.Context) ApiCreateUserRequest 
 
 // Execute executes the request
 //  @return CreateUserResponse
-func (a *UsersApiService) CreateUserExecute(r ApiCreateUserRequest) (CreateUserResponse, *_nethttp.Response, error) {
+func (a *UsersAPIService) CreateUserExecute(r ApiCreateUserRequest) (*CreateUserResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  CreateUserResponse
+		formFiles            []formFile
+		localVarReturnValue  *CreateUserResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersApiService.CreateUser")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersAPIService.CreateUser")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/users"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -117,13 +113,13 @@ func (a *UsersApiService) CreateUserExecute(r ApiCreateUserRequest) (CreateUserR
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.createUserRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -133,15 +129,15 @@ func (a *UsersApiService) CreateUserExecute(r ApiCreateUserRequest) (CreateUserR
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -150,7 +146,7 @@ func (a *UsersApiService) CreateUserExecute(r ApiCreateUserRequest) (CreateUserR
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -161,8 +157,8 @@ func (a *UsersApiService) CreateUserExecute(r ApiCreateUserRequest) (CreateUserR
 }
 
 type ApiDeleteUserRequest struct {
-	ctx _context.Context
-	ApiService *UsersApiService
+	ctx context.Context
+	ApiService *UsersAPIService
 	xRequestId *string
 	userId string
 	xTraceId *string
@@ -173,13 +169,14 @@ func (r ApiDeleteUserRequest) XRequestId(xRequestId string) ApiDeleteUserRequest
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiDeleteUserRequest) XTraceId(xTraceId string) ApiDeleteUserRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiDeleteUserRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiDeleteUserRequest) Execute() (*http.Response, error) {
 	return r.ApiService.DeleteUserExecute(r)
 }
 
@@ -188,11 +185,11 @@ DeleteUser Delete existing user by id
 
 By deleting a user he will not be able to access any endpoints or resources any longer. In order to temporarily disable a user please update its `enabled` attribute.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param userId The identifier of the user.
  @return ApiDeleteUserRequest
 */
-func (a *UsersApiService) DeleteUser(ctx _context.Context, userId string) ApiDeleteUserRequest {
+func (a *UsersAPIService) DeleteUser(ctx context.Context, userId string) ApiDeleteUserRequest {
 	return ApiDeleteUserRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -201,26 +198,24 @@ func (a *UsersApiService) DeleteUser(ctx _context.Context, userId string) ApiDel
 }
 
 // Execute executes the request
-func (a *UsersApiService) DeleteUserExecute(r ApiDeleteUserRequest) (*_nethttp.Response, error) {
+func (a *UsersAPIService) DeleteUserExecute(r ApiDeleteUserRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersApiService.DeleteUser")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersAPIService.DeleteUser")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/users/{userId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", _neturl.PathEscape(parameterToString(r.userId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", url.PathEscape(parameterValueToString(r.userId, "userId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -242,11 +237,11 @@ func (a *UsersApiService) DeleteUserExecute(r ApiDeleteUserRequest) (*_nethttp.R
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -256,15 +251,15 @@ func (a *UsersApiService) DeleteUserExecute(r ApiDeleteUserRequest) (*_nethttp.R
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -275,8 +270,8 @@ func (a *UsersApiService) DeleteUserExecute(r ApiDeleteUserRequest) (*_nethttp.R
 }
 
 type ApiGenerateClientSecretRequest struct {
-	ctx _context.Context
-	ApiService *UsersApiService
+	ctx context.Context
+	ApiService *UsersAPIService
 	xRequestId *string
 	xTraceId *string
 }
@@ -286,13 +281,14 @@ func (r ApiGenerateClientSecretRequest) XRequestId(xRequestId string) ApiGenerat
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiGenerateClientSecretRequest) XTraceId(xTraceId string) ApiGenerateClientSecretRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiGenerateClientSecretRequest) Execute() (GenerateClientSecretResponse, *_nethttp.Response, error) {
+func (r ApiGenerateClientSecretRequest) Execute() (*GenerateClientSecretResponse, *http.Response, error) {
 	return r.ApiService.GenerateClientSecretExecute(r)
 }
 
@@ -301,10 +297,10 @@ GenerateClientSecret Generate new client secret
 
 Generate and get new client secret.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiGenerateClientSecretRequest
 */
-func (a *UsersApiService) GenerateClientSecret(ctx _context.Context) ApiGenerateClientSecretRequest {
+func (a *UsersAPIService) GenerateClientSecret(ctx context.Context) ApiGenerateClientSecretRequest {
 	return ApiGenerateClientSecretRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -313,26 +309,24 @@ func (a *UsersApiService) GenerateClientSecret(ctx _context.Context) ApiGenerate
 
 // Execute executes the request
 //  @return GenerateClientSecretResponse
-func (a *UsersApiService) GenerateClientSecretExecute(r ApiGenerateClientSecretRequest) (GenerateClientSecretResponse, *_nethttp.Response, error) {
+func (a *UsersAPIService) GenerateClientSecretExecute(r ApiGenerateClientSecretRequest) (*GenerateClientSecretResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPut
+		localVarHTTPMethod   = http.MethodPut
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  GenerateClientSecretResponse
+		formFiles            []formFile
+		localVarReturnValue  *GenerateClientSecretResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersApiService.GenerateClientSecret")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersAPIService.GenerateClientSecret")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/users/client/secret"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -354,11 +348,11 @@ func (a *UsersApiService) GenerateClientSecretExecute(r ApiGenerateClientSecretR
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -368,15 +362,15 @@ func (a *UsersApiService) GenerateClientSecretExecute(r ApiGenerateClientSecretR
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -385,7 +379,7 @@ func (a *UsersApiService) GenerateClientSecretExecute(r ApiGenerateClientSecretR
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -396,8 +390,8 @@ func (a *UsersApiService) GenerateClientSecretExecute(r ApiGenerateClientSecretR
 }
 
 type ApiResendEmailVerificationRequest struct {
-	ctx _context.Context
-	ApiService *UsersApiService
+	ctx context.Context
+	ApiService *UsersAPIService
 	xRequestId *string
 	userId string
 	xTraceId *string
@@ -409,18 +403,20 @@ func (r ApiResendEmailVerificationRequest) XRequestId(xRequestId string) ApiRese
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiResendEmailVerificationRequest) XTraceId(xTraceId string) ApiResendEmailVerificationRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // The redirect url used for email verification
 func (r ApiResendEmailVerificationRequest) RedirectUrl(redirectUrl string) ApiResendEmailVerificationRequest {
 	r.redirectUrl = &redirectUrl
 	return r
 }
 
-func (r ApiResendEmailVerificationRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiResendEmailVerificationRequest) Execute() (*http.Response, error) {
 	return r.ApiService.ResendEmailVerificationExecute(r)
 }
 
@@ -429,11 +425,11 @@ ResendEmailVerification Resend email verification
 
 Resend email verification for a specific user
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param userId The identifier of the user.
  @return ApiResendEmailVerificationRequest
 */
-func (a *UsersApiService) ResendEmailVerification(ctx _context.Context, userId string) ApiResendEmailVerificationRequest {
+func (a *UsersAPIService) ResendEmailVerification(ctx context.Context, userId string) ApiResendEmailVerificationRequest {
 	return ApiResendEmailVerificationRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -442,32 +438,30 @@ func (a *UsersApiService) ResendEmailVerification(ctx _context.Context, userId s
 }
 
 // Execute executes the request
-func (a *UsersApiService) ResendEmailVerificationExecute(r ApiResendEmailVerificationRequest) (*_nethttp.Response, error) {
+func (a *UsersAPIService) ResendEmailVerificationExecute(r ApiResendEmailVerificationRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersApiService.ResendEmailVerification")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersAPIService.ResendEmailVerification")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/users/{userId}/resend-email-verification"
-	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", _neturl.PathEscape(parameterToString(r.userId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", url.PathEscape(parameterValueToString(r.userId, "userId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.redirectUrl != nil {
-		localVarQueryParams.Add("redirectUrl", parameterToString(*r.redirectUrl, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "redirectUrl", r.redirectUrl, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -486,11 +480,11 @@ func (a *UsersApiService) ResendEmailVerificationExecute(r ApiResendEmailVerific
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -500,15 +494,15 @@ func (a *UsersApiService) ResendEmailVerificationExecute(r ApiResendEmailVerific
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -519,8 +513,8 @@ func (a *UsersApiService) ResendEmailVerificationExecute(r ApiResendEmailVerific
 }
 
 type ApiResetPasswordRequest struct {
-	ctx _context.Context
-	ApiService *UsersApiService
+	ctx context.Context
+	ApiService *UsersAPIService
 	xRequestId *string
 	userId string
 	xTraceId *string
@@ -532,18 +526,20 @@ func (r ApiResetPasswordRequest) XRequestId(xRequestId string) ApiResetPasswordR
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiResetPasswordRequest) XTraceId(xTraceId string) ApiResetPasswordRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // The redirect url used for resetting password
 func (r ApiResetPasswordRequest) RedirectUrl(redirectUrl string) ApiResetPasswordRequest {
 	r.redirectUrl = &redirectUrl
 	return r
 }
 
-func (r ApiResetPasswordRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiResetPasswordRequest) Execute() (*http.Response, error) {
 	return r.ApiService.ResetPasswordExecute(r)
 }
 
@@ -552,11 +548,11 @@ ResetPassword Send reset password email
 
 Send reset password email for a specific user
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param userId The identifier of the user.
  @return ApiResetPasswordRequest
 */
-func (a *UsersApiService) ResetPassword(ctx _context.Context, userId string) ApiResetPasswordRequest {
+func (a *UsersAPIService) ResetPassword(ctx context.Context, userId string) ApiResetPasswordRequest {
 	return ApiResetPasswordRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -565,32 +561,30 @@ func (a *UsersApiService) ResetPassword(ctx _context.Context, userId string) Api
 }
 
 // Execute executes the request
-func (a *UsersApiService) ResetPasswordExecute(r ApiResetPasswordRequest) (*_nethttp.Response, error) {
+func (a *UsersAPIService) ResetPasswordExecute(r ApiResetPasswordRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersApiService.ResetPassword")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersAPIService.ResetPassword")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/users/{userId}/reset-password"
-	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", _neturl.PathEscape(parameterToString(r.userId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", url.PathEscape(parameterValueToString(r.userId, "userId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.redirectUrl != nil {
-		localVarQueryParams.Add("redirectUrl", parameterToString(*r.redirectUrl, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "redirectUrl", r.redirectUrl, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -609,11 +603,11 @@ func (a *UsersApiService) ResetPasswordExecute(r ApiResetPasswordRequest) (*_net
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -623,15 +617,15 @@ func (a *UsersApiService) ResetPasswordExecute(r ApiResetPasswordRequest) (*_net
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -642,8 +636,8 @@ func (a *UsersApiService) ResetPasswordExecute(r ApiResetPasswordRequest) (*_net
 }
 
 type ApiRetrieveUserRequest struct {
-	ctx _context.Context
-	ApiService *UsersApiService
+	ctx context.Context
+	ApiService *UsersAPIService
 	xRequestId *string
 	userId string
 	xTraceId *string
@@ -654,13 +648,14 @@ func (r ApiRetrieveUserRequest) XRequestId(xRequestId string) ApiRetrieveUserReq
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveUserRequest) XTraceId(xTraceId string) ApiRetrieveUserRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveUserRequest) Execute() (FindUserResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveUserRequest) Execute() (*FindUserResponse, *http.Response, error) {
 	return r.ApiService.RetrieveUserExecute(r)
 }
 
@@ -669,11 +664,11 @@ RetrieveUser Get specific user by id
 
 Get attributes for a specific user.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param userId The identifier of the user.
  @return ApiRetrieveUserRequest
 */
-func (a *UsersApiService) RetrieveUser(ctx _context.Context, userId string) ApiRetrieveUserRequest {
+func (a *UsersAPIService) RetrieveUser(ctx context.Context, userId string) ApiRetrieveUserRequest {
 	return ApiRetrieveUserRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -683,27 +678,25 @@ func (a *UsersApiService) RetrieveUser(ctx _context.Context, userId string) ApiR
 
 // Execute executes the request
 //  @return FindUserResponse
-func (a *UsersApiService) RetrieveUserExecute(r ApiRetrieveUserRequest) (FindUserResponse, *_nethttp.Response, error) {
+func (a *UsersAPIService) RetrieveUserExecute(r ApiRetrieveUserRequest) (*FindUserResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  FindUserResponse
+		formFiles            []formFile
+		localVarReturnValue  *FindUserResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersApiService.RetrieveUser")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersAPIService.RetrieveUser")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/users/{userId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", _neturl.PathEscape(parameterToString(r.userId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", url.PathEscape(parameterValueToString(r.userId, "userId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -725,11 +718,11 @@ func (a *UsersApiService) RetrieveUserExecute(r ApiRetrieveUserRequest) (FindUse
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -739,15 +732,15 @@ func (a *UsersApiService) RetrieveUserExecute(r ApiRetrieveUserRequest) (FindUse
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -756,7 +749,7 @@ func (a *UsersApiService) RetrieveUserExecute(r ApiRetrieveUserRequest) (FindUse
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -767,8 +760,8 @@ func (a *UsersApiService) RetrieveUserExecute(r ApiRetrieveUserRequest) (FindUse
 }
 
 type ApiRetrieveUserClientRequest struct {
-	ctx _context.Context
-	ApiService *UsersApiService
+	ctx context.Context
+	ApiService *UsersAPIService
 	xRequestId *string
 	xTraceId *string
 }
@@ -778,13 +771,14 @@ func (r ApiRetrieveUserClientRequest) XRequestId(xRequestId string) ApiRetrieveU
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveUserClientRequest) XTraceId(xTraceId string) ApiRetrieveUserClientRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveUserClientRequest) Execute() (FindClientResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveUserClientRequest) Execute() (*FindClientResponse, *http.Response, error) {
 	return r.ApiService.RetrieveUserClientExecute(r)
 }
 
@@ -793,10 +787,10 @@ RetrieveUserClient Get client
 
 Get idm client.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveUserClientRequest
 */
-func (a *UsersApiService) RetrieveUserClient(ctx _context.Context) ApiRetrieveUserClientRequest {
+func (a *UsersAPIService) RetrieveUserClient(ctx context.Context) ApiRetrieveUserClientRequest {
 	return ApiRetrieveUserClientRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -805,26 +799,24 @@ func (a *UsersApiService) RetrieveUserClient(ctx _context.Context) ApiRetrieveUs
 
 // Execute executes the request
 //  @return FindClientResponse
-func (a *UsersApiService) RetrieveUserClientExecute(r ApiRetrieveUserClientRequest) (FindClientResponse, *_nethttp.Response, error) {
+func (a *UsersAPIService) RetrieveUserClientExecute(r ApiRetrieveUserClientRequest) (*FindClientResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  FindClientResponse
+		formFiles            []formFile
+		localVarReturnValue  *FindClientResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersApiService.RetrieveUserClient")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersAPIService.RetrieveUserClient")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/users/client"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -846,11 +838,11 @@ func (a *UsersApiService) RetrieveUserClientExecute(r ApiRetrieveUserClientReque
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -860,15 +852,15 @@ func (a *UsersApiService) RetrieveUserClientExecute(r ApiRetrieveUserClientReque
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -877,7 +869,7 @@ func (a *UsersApiService) RetrieveUserClientExecute(r ApiRetrieveUserClientReque
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -888,8 +880,8 @@ func (a *UsersApiService) RetrieveUserClientExecute(r ApiRetrieveUserClientReque
 }
 
 type ApiRetrieveUserIsPasswordSetRequest struct {
-	ctx _context.Context
-	ApiService *UsersApiService
+	ctx context.Context
+	ApiService *UsersAPIService
 	xRequestId *string
 	xTraceId *string
 	userId *string
@@ -900,18 +892,20 @@ func (r ApiRetrieveUserIsPasswordSetRequest) XRequestId(xRequestId string) ApiRe
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveUserIsPasswordSetRequest) XTraceId(xTraceId string) ApiRetrieveUserIsPasswordSetRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // The user ID for checking if password is set for him
 func (r ApiRetrieveUserIsPasswordSetRequest) UserId(userId string) ApiRetrieveUserIsPasswordSetRequest {
 	r.userId = &userId
 	return r
 }
 
-func (r ApiRetrieveUserIsPasswordSetRequest) Execute() (FindUserIsPasswordSetResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveUserIsPasswordSetRequest) Execute() (*FindUserIsPasswordSetResponse, *http.Response, error) {
 	return r.ApiService.RetrieveUserIsPasswordSetExecute(r)
 }
 
@@ -920,10 +914,10 @@ RetrieveUserIsPasswordSet Get user is password set status
 
 Get info about idm user if the password is set.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveUserIsPasswordSetRequest
 */
-func (a *UsersApiService) RetrieveUserIsPasswordSet(ctx _context.Context) ApiRetrieveUserIsPasswordSetRequest {
+func (a *UsersAPIService) RetrieveUserIsPasswordSet(ctx context.Context) ApiRetrieveUserIsPasswordSetRequest {
 	return ApiRetrieveUserIsPasswordSetRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -932,32 +926,30 @@ func (a *UsersApiService) RetrieveUserIsPasswordSet(ctx _context.Context) ApiRet
 
 // Execute executes the request
 //  @return FindUserIsPasswordSetResponse
-func (a *UsersApiService) RetrieveUserIsPasswordSetExecute(r ApiRetrieveUserIsPasswordSetRequest) (FindUserIsPasswordSetResponse, *_nethttp.Response, error) {
+func (a *UsersAPIService) RetrieveUserIsPasswordSetExecute(r ApiRetrieveUserIsPasswordSetRequest) (*FindUserIsPasswordSetResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  FindUserIsPasswordSetResponse
+		formFiles            []formFile
+		localVarReturnValue  *FindUserIsPasswordSetResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersApiService.RetrieveUserIsPasswordSet")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersAPIService.RetrieveUserIsPasswordSet")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/users/is-password-set"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.userId != nil {
-		localVarQueryParams.Add("userId", parameterToString(*r.userId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "userId", r.userId, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -976,11 +968,11 @@ func (a *UsersApiService) RetrieveUserIsPasswordSetExecute(r ApiRetrieveUserIsPa
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -990,15 +982,15 @@ func (a *UsersApiService) RetrieveUserIsPasswordSetExecute(r ApiRetrieveUserIsPa
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1007,7 +999,7 @@ func (a *UsersApiService) RetrieveUserIsPasswordSetExecute(r ApiRetrieveUserIsPa
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -1018,8 +1010,8 @@ func (a *UsersApiService) RetrieveUserIsPasswordSetExecute(r ApiRetrieveUserIsPa
 }
 
 type ApiRetrieveUserListRequest struct {
-	ctx _context.Context
-	ApiService *UsersApiService
+	ctx context.Context
+	ApiService *UsersAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -1035,43 +1027,50 @@ func (r ApiRetrieveUserListRequest) XRequestId(xRequestId string) ApiRetrieveUse
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveUserListRequest) XTraceId(xTraceId string) ApiRetrieveUserListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveUserListRequest) Page(page int64) ApiRetrieveUserListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveUserListRequest) Size(size int64) ApiRetrieveUserListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveUserListRequest) OrderBy(orderBy []string) ApiRetrieveUserListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // Filter as substring match for user emails.
 func (r ApiRetrieveUserListRequest) Email(email string) ApiRetrieveUserListRequest {
 	r.email = &email
 	return r
 }
+
 // Filter if user is enabled or not.
 func (r ApiRetrieveUserListRequest) Enabled(enabled bool) ApiRetrieveUserListRequest {
 	r.enabled = &enabled
 	return r
 }
+
 // Filter if user is owner or not.
 func (r ApiRetrieveUserListRequest) Owner(owner bool) ApiRetrieveUserListRequest {
 	r.owner = &owner
 	return r
 }
 
-func (r ApiRetrieveUserListRequest) Execute() (ListUserResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveUserListRequest) Execute() (*ListUserResponse, *http.Response, error) {
 	return r.ApiService.RetrieveUserListExecute(r)
 }
 
@@ -1080,10 +1079,10 @@ RetrieveUserList List users
 
 List and filter all your users.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveUserListRequest
 */
-func (a *UsersApiService) RetrieveUserList(ctx _context.Context) ApiRetrieveUserListRequest {
+func (a *UsersAPIService) RetrieveUserList(ctx context.Context) ApiRetrieveUserListRequest {
 	return ApiRetrieveUserListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -1092,55 +1091,53 @@ func (a *UsersApiService) RetrieveUserList(ctx _context.Context) ApiRetrieveUser
 
 // Execute executes the request
 //  @return ListUserResponse
-func (a *UsersApiService) RetrieveUserListExecute(r ApiRetrieveUserListRequest) (ListUserResponse, *_nethttp.Response, error) {
+func (a *UsersAPIService) RetrieveUserListExecute(r ApiRetrieveUserListRequest) (*ListUserResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListUserResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListUserResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersApiService.RetrieveUserList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersAPIService.RetrieveUserList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/users"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.email != nil {
-		localVarQueryParams.Add("email", parameterToString(*r.email, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "email", r.email, "form", "")
 	}
 	if r.enabled != nil {
-		localVarQueryParams.Add("enabled", parameterToString(*r.enabled, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "enabled", r.enabled, "form", "")
 	}
 	if r.owner != nil {
-		localVarQueryParams.Add("owner", parameterToString(*r.owner, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "owner", r.owner, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -1159,11 +1156,11 @@ func (a *UsersApiService) RetrieveUserListExecute(r ApiRetrieveUserListRequest) 
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -1173,15 +1170,15 @@ func (a *UsersApiService) RetrieveUserListExecute(r ApiRetrieveUserListRequest) 
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1190,7 +1187,7 @@ func (a *UsersApiService) RetrieveUserListExecute(r ApiRetrieveUserListRequest) 
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -1201,8 +1198,8 @@ func (a *UsersApiService) RetrieveUserListExecute(r ApiRetrieveUserListRequest) 
 }
 
 type ApiUpdateUserRequest struct {
-	ctx _context.Context
-	ApiService *UsersApiService
+	ctx context.Context
+	ApiService *UsersAPIService
 	xRequestId *string
 	userId string
 	updateUserRequest *UpdateUserRequest
@@ -1214,17 +1211,19 @@ func (r ApiUpdateUserRequest) XRequestId(xRequestId string) ApiUpdateUserRequest
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiUpdateUserRequest) UpdateUserRequest(updateUserRequest UpdateUserRequest) ApiUpdateUserRequest {
 	r.updateUserRequest = &updateUserRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiUpdateUserRequest) XTraceId(xTraceId string) ApiUpdateUserRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiUpdateUserRequest) Execute() (UpdateUserResponse, *_nethttp.Response, error) {
+func (r ApiUpdateUserRequest) Execute() (*UpdateUserResponse, *http.Response, error) {
 	return r.ApiService.UpdateUserExecute(r)
 }
 
@@ -1233,11 +1232,11 @@ UpdateUser Update specific user by id
 
 Update attributes of a user. You may only specify the attributes you want to change. If an attribute is not set, it will retain its original value.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param userId The identifier of the user.
  @return ApiUpdateUserRequest
 */
-func (a *UsersApiService) UpdateUser(ctx _context.Context, userId string) ApiUpdateUserRequest {
+func (a *UsersAPIService) UpdateUser(ctx context.Context, userId string) ApiUpdateUserRequest {
 	return ApiUpdateUserRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -1247,27 +1246,25 @@ func (a *UsersApiService) UpdateUser(ctx _context.Context, userId string) ApiUpd
 
 // Execute executes the request
 //  @return UpdateUserResponse
-func (a *UsersApiService) UpdateUserExecute(r ApiUpdateUserRequest) (UpdateUserResponse, *_nethttp.Response, error) {
+func (a *UsersAPIService) UpdateUserExecute(r ApiUpdateUserRequest) (*UpdateUserResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPatch
+		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  UpdateUserResponse
+		formFiles            []formFile
+		localVarReturnValue  *UpdateUserResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersApiService.UpdateUser")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersAPIService.UpdateUser")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/users/{userId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", _neturl.PathEscape(parameterToString(r.userId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", url.PathEscape(parameterValueToString(r.userId, "userId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -1292,13 +1289,13 @@ func (a *UsersApiService) UpdateUserExecute(r ApiUpdateUserRequest) (UpdateUserR
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.updateUserRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -1308,15 +1305,15 @@ func (a *UsersApiService) UpdateUserExecute(r ApiUpdateUserRequest) (UpdateUserR
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1325,7 +1322,7 @@ func (a *UsersApiService) UpdateUserExecute(r ApiUpdateUserRequest) (UpdateUserR
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

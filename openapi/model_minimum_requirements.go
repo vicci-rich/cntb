@@ -15,6 +15,9 @@ import (
 	"encoding/json"
 )
 
+// checks if the MinimumRequirements type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &MinimumRequirements{}
+
 // MinimumRequirements struct for MinimumRequirements
 type MinimumRequirements struct {
 	// CPU Cores Requirement
@@ -24,7 +27,7 @@ type MinimumRequirements struct {
 	// Storage Requirement in MB
 	DiskMb *float32 `json:"diskMb,omitempty"`
 	// Valid Product IDs for this application
-	ValidProductIds *[]string `json:"validProductIds,omitempty"`
+	ValidProductIds []string `json:"validProductIds,omitempty"`
 }
 
 // NewMinimumRequirements instantiates a new MinimumRequirements object
@@ -46,7 +49,7 @@ func NewMinimumRequirementsWithDefaults() *MinimumRequirements {
 
 // GetCpuCores returns the CpuCores field value if set, zero value otherwise.
 func (o *MinimumRequirements) GetCpuCores() float32 {
-	if o == nil || o.CpuCores == nil {
+	if o == nil || IsNil(o.CpuCores) {
 		var ret float32
 		return ret
 	}
@@ -56,7 +59,7 @@ func (o *MinimumRequirements) GetCpuCores() float32 {
 // GetCpuCoresOk returns a tuple with the CpuCores field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *MinimumRequirements) GetCpuCoresOk() (*float32, bool) {
-	if o == nil || o.CpuCores == nil {
+	if o == nil || IsNil(o.CpuCores) {
 		return nil, false
 	}
 	return o.CpuCores, true
@@ -64,7 +67,7 @@ func (o *MinimumRequirements) GetCpuCoresOk() (*float32, bool) {
 
 // HasCpuCores returns a boolean if a field has been set.
 func (o *MinimumRequirements) HasCpuCores() bool {
-	if o != nil && o.CpuCores != nil {
+	if o != nil && !IsNil(o.CpuCores) {
 		return true
 	}
 
@@ -78,7 +81,7 @@ func (o *MinimumRequirements) SetCpuCores(v float32) {
 
 // GetRamMb returns the RamMb field value if set, zero value otherwise.
 func (o *MinimumRequirements) GetRamMb() float32 {
-	if o == nil || o.RamMb == nil {
+	if o == nil || IsNil(o.RamMb) {
 		var ret float32
 		return ret
 	}
@@ -88,7 +91,7 @@ func (o *MinimumRequirements) GetRamMb() float32 {
 // GetRamMbOk returns a tuple with the RamMb field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *MinimumRequirements) GetRamMbOk() (*float32, bool) {
-	if o == nil || o.RamMb == nil {
+	if o == nil || IsNil(o.RamMb) {
 		return nil, false
 	}
 	return o.RamMb, true
@@ -96,7 +99,7 @@ func (o *MinimumRequirements) GetRamMbOk() (*float32, bool) {
 
 // HasRamMb returns a boolean if a field has been set.
 func (o *MinimumRequirements) HasRamMb() bool {
-	if o != nil && o.RamMb != nil {
+	if o != nil && !IsNil(o.RamMb) {
 		return true
 	}
 
@@ -110,7 +113,7 @@ func (o *MinimumRequirements) SetRamMb(v float32) {
 
 // GetDiskMb returns the DiskMb field value if set, zero value otherwise.
 func (o *MinimumRequirements) GetDiskMb() float32 {
-	if o == nil || o.DiskMb == nil {
+	if o == nil || IsNil(o.DiskMb) {
 		var ret float32
 		return ret
 	}
@@ -120,7 +123,7 @@ func (o *MinimumRequirements) GetDiskMb() float32 {
 // GetDiskMbOk returns a tuple with the DiskMb field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *MinimumRequirements) GetDiskMbOk() (*float32, bool) {
-	if o == nil || o.DiskMb == nil {
+	if o == nil || IsNil(o.DiskMb) {
 		return nil, false
 	}
 	return o.DiskMb, true
@@ -128,7 +131,7 @@ func (o *MinimumRequirements) GetDiskMbOk() (*float32, bool) {
 
 // HasDiskMb returns a boolean if a field has been set.
 func (o *MinimumRequirements) HasDiskMb() bool {
-	if o != nil && o.DiskMb != nil {
+	if o != nil && !IsNil(o.DiskMb) {
 		return true
 	}
 
@@ -142,17 +145,17 @@ func (o *MinimumRequirements) SetDiskMb(v float32) {
 
 // GetValidProductIds returns the ValidProductIds field value if set, zero value otherwise.
 func (o *MinimumRequirements) GetValidProductIds() []string {
-	if o == nil || o.ValidProductIds == nil {
+	if o == nil || IsNil(o.ValidProductIds) {
 		var ret []string
 		return ret
 	}
-	return *o.ValidProductIds
+	return o.ValidProductIds
 }
 
 // GetValidProductIdsOk returns a tuple with the ValidProductIds field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *MinimumRequirements) GetValidProductIdsOk() (*[]string, bool) {
-	if o == nil || o.ValidProductIds == nil {
+func (o *MinimumRequirements) GetValidProductIdsOk() ([]string, bool) {
+	if o == nil || IsNil(o.ValidProductIds) {
 		return nil, false
 	}
 	return o.ValidProductIds, true
@@ -160,7 +163,7 @@ func (o *MinimumRequirements) GetValidProductIdsOk() (*[]string, bool) {
 
 // HasValidProductIds returns a boolean if a field has been set.
 func (o *MinimumRequirements) HasValidProductIds() bool {
-	if o != nil && o.ValidProductIds != nil {
+	if o != nil && !IsNil(o.ValidProductIds) {
 		return true
 	}
 
@@ -169,24 +172,32 @@ func (o *MinimumRequirements) HasValidProductIds() bool {
 
 // SetValidProductIds gets a reference to the given []string and assigns it to the ValidProductIds field.
 func (o *MinimumRequirements) SetValidProductIds(v []string) {
-	o.ValidProductIds = &v
+	o.ValidProductIds = v
 }
 
 func (o MinimumRequirements) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.CpuCores != nil {
-		toSerialize["cpuCores"] = o.CpuCores
-	}
-	if o.RamMb != nil {
-		toSerialize["ramMb"] = o.RamMb
-	}
-	if o.DiskMb != nil {
-		toSerialize["diskMb"] = o.DiskMb
-	}
-	if o.ValidProductIds != nil {
-		toSerialize["validProductIds"] = o.ValidProductIds
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o MinimumRequirements) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.CpuCores) {
+		toSerialize["cpuCores"] = o.CpuCores
+	}
+	if !IsNil(o.RamMb) {
+		toSerialize["ramMb"] = o.RamMb
+	}
+	if !IsNil(o.DiskMb) {
+		toSerialize["diskMb"] = o.DiskMb
+	}
+	if !IsNil(o.ValidProductIds) {
+		toSerialize["validProductIds"] = o.ValidProductIds
+	}
+	return toSerialize, nil
 }
 
 type NullableMinimumRequirements struct {

@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CreateCustomImageFailResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CreateCustomImageFailResponse{}
 
 // CreateCustomImageFailResponse struct for CreateCustomImageFailResponse
 type CreateCustomImageFailResponse struct {
@@ -22,6 +27,8 @@ type CreateCustomImageFailResponse struct {
 	// statuscode:415
 	StatusCode int32 `json:"statusCode"`
 }
+
+type _CreateCustomImageFailResponse CreateCustomImageFailResponse
 
 // NewCreateCustomImageFailResponse instantiates a new CreateCustomImageFailResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -55,7 +62,7 @@ func (o *CreateCustomImageFailResponse) GetMessage() string {
 // GetMessageOk returns a tuple with the Message field value
 // and a boolean to check if the value has been set.
 func (o *CreateCustomImageFailResponse) GetMessageOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Message, true
@@ -79,7 +86,7 @@ func (o *CreateCustomImageFailResponse) GetStatusCode() int32 {
 // GetStatusCodeOk returns a tuple with the StatusCode field value
 // and a boolean to check if the value has been set.
 func (o *CreateCustomImageFailResponse) GetStatusCodeOk() (*int32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.StatusCode, true
@@ -91,14 +98,56 @@ func (o *CreateCustomImageFailResponse) SetStatusCode(v int32) {
 }
 
 func (o CreateCustomImageFailResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["message"] = o.Message
-	}
-	if true {
-		toSerialize["statusCode"] = o.StatusCode
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CreateCustomImageFailResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["message"] = o.Message
+	toSerialize["statusCode"] = o.StatusCode
+	return toSerialize, nil
+}
+
+func (o *CreateCustomImageFailResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"message",
+		"statusCode",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreateCustomImageFailResponse := _CreateCustomImageFailResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreateCustomImageFailResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateCustomImageFailResponse(varCreateCustomImageFailResponse)
+
+	return err
 }
 
 type NullableCreateCustomImageFailResponse struct {

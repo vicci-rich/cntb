@@ -23,7 +23,7 @@ var snapshotsGetCmd = &cobra.Command{
 	Example: `cntb get snapshots 101`,
 	Run: func(cmd *cobra.Command, args []string) {
 		ApiRetrieveSnapshotListRequest := client.ApiClient().
-			SnapshotsApi.RetrieveSnapshotList(context.Background(), listInstanceId).
+			SnapshotsAPI.RetrieveSnapshotList(context.Background(), listInstanceId).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).
 			Size(contaboCmd.Size).

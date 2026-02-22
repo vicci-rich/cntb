@@ -14,7 +14,12 @@ package openapi
 import (
 	"encoding/json"
 	"time"
+	"bytes"
+	"fmt"
 )
+
+// checks if the ListImageResponseData type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ListImageResponseData{}
 
 // ListImageResponseData struct for ListImageResponseData
 type ListImageResponseData struct {
@@ -53,6 +58,8 @@ type ListImageResponseData struct {
 	// The tags assigned to the image
 	Tags []AssignedTagResponse `json:"tags"`
 }
+
+type _ListImageResponseData ListImageResponseData
 
 // NewListImageResponseData instantiates a new ListImageResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -101,7 +108,7 @@ func (o *ListImageResponseData) GetImageId() string {
 // GetImageIdOk returns a tuple with the ImageId field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetImageIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ImageId, true
@@ -125,7 +132,7 @@ func (o *ListImageResponseData) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -149,7 +156,7 @@ func (o *ListImageResponseData) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -173,7 +180,7 @@ func (o *ListImageResponseData) GetName() string {
 // GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Name, true
@@ -197,7 +204,7 @@ func (o *ListImageResponseData) GetDescription() string {
 // GetDescriptionOk returns a tuple with the Description field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetDescriptionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Description, true
@@ -221,7 +228,7 @@ func (o *ListImageResponseData) GetUrl() string {
 // GetUrlOk returns a tuple with the Url field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetUrlOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Url, true
@@ -245,7 +252,7 @@ func (o *ListImageResponseData) GetSizeMb() float32 {
 // GetSizeMbOk returns a tuple with the SizeMb field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetSizeMbOk() (*float32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.SizeMb, true
@@ -269,7 +276,7 @@ func (o *ListImageResponseData) GetUploadedSizeMb() float32 {
 // GetUploadedSizeMbOk returns a tuple with the UploadedSizeMb field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetUploadedSizeMbOk() (*float32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.UploadedSizeMb, true
@@ -293,7 +300,7 @@ func (o *ListImageResponseData) GetOsType() string {
 // GetOsTypeOk returns a tuple with the OsType field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetOsTypeOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.OsType, true
@@ -317,7 +324,7 @@ func (o *ListImageResponseData) GetVersion() string {
 // GetVersionOk returns a tuple with the Version field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetVersionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Version, true
@@ -341,7 +348,7 @@ func (o *ListImageResponseData) GetFormat() string {
 // GetFormatOk returns a tuple with the Format field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetFormatOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Format, true
@@ -365,7 +372,7 @@ func (o *ListImageResponseData) GetStatus() string {
 // GetStatusOk returns a tuple with the Status field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetStatusOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Status, true
@@ -389,7 +396,7 @@ func (o *ListImageResponseData) GetErrorMessage() string {
 // GetErrorMessageOk returns a tuple with the ErrorMessage field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetErrorMessageOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ErrorMessage, true
@@ -413,7 +420,7 @@ func (o *ListImageResponseData) GetStandardImage() bool {
 // GetStandardImageOk returns a tuple with the StandardImage field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetStandardImageOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.StandardImage, true
@@ -437,7 +444,7 @@ func (o *ListImageResponseData) GetCreationDate() time.Time {
 // GetCreationDateOk returns a tuple with the CreationDate field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetCreationDateOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CreationDate, true
@@ -461,7 +468,7 @@ func (o *ListImageResponseData) GetLastModifiedDate() time.Time {
 // GetLastModifiedDateOk returns a tuple with the LastModifiedDate field value
 // and a boolean to check if the value has been set.
 func (o *ListImageResponseData) GetLastModifiedDateOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.LastModifiedDate, true
@@ -484,11 +491,11 @@ func (o *ListImageResponseData) GetTags() []AssignedTagResponse {
 
 // GetTagsOk returns a tuple with the Tags field value
 // and a boolean to check if the value has been set.
-func (o *ListImageResponseData) GetTagsOk() (*[]AssignedTagResponse, bool) {
-	if o == nil  {
+func (o *ListImageResponseData) GetTagsOk() ([]AssignedTagResponse, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.Tags, true
+	return o.Tags, true
 }
 
 // SetTags sets field value
@@ -497,59 +504,86 @@ func (o *ListImageResponseData) SetTags(v []AssignedTagResponse) {
 }
 
 func (o ListImageResponseData) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["imageId"] = o.ImageId
-	}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["name"] = o.Name
-	}
-	if true {
-		toSerialize["description"] = o.Description
-	}
-	if true {
-		toSerialize["url"] = o.Url
-	}
-	if true {
-		toSerialize["sizeMb"] = o.SizeMb
-	}
-	if true {
-		toSerialize["uploadedSizeMb"] = o.UploadedSizeMb
-	}
-	if true {
-		toSerialize["osType"] = o.OsType
-	}
-	if true {
-		toSerialize["version"] = o.Version
-	}
-	if true {
-		toSerialize["format"] = o.Format
-	}
-	if true {
-		toSerialize["status"] = o.Status
-	}
-	if true {
-		toSerialize["errorMessage"] = o.ErrorMessage
-	}
-	if true {
-		toSerialize["standardImage"] = o.StandardImage
-	}
-	if true {
-		toSerialize["creationDate"] = o.CreationDate
-	}
-	if true {
-		toSerialize["lastModifiedDate"] = o.LastModifiedDate
-	}
-	if true {
-		toSerialize["tags"] = o.Tags
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o ListImageResponseData) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["imageId"] = o.ImageId
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["name"] = o.Name
+	toSerialize["description"] = o.Description
+	toSerialize["url"] = o.Url
+	toSerialize["sizeMb"] = o.SizeMb
+	toSerialize["uploadedSizeMb"] = o.UploadedSizeMb
+	toSerialize["osType"] = o.OsType
+	toSerialize["version"] = o.Version
+	toSerialize["format"] = o.Format
+	toSerialize["status"] = o.Status
+	toSerialize["errorMessage"] = o.ErrorMessage
+	toSerialize["standardImage"] = o.StandardImage
+	toSerialize["creationDate"] = o.CreationDate
+	toSerialize["lastModifiedDate"] = o.LastModifiedDate
+	toSerialize["tags"] = o.Tags
+	return toSerialize, nil
+}
+
+func (o *ListImageResponseData) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"imageId",
+		"tenantId",
+		"customerId",
+		"name",
+		"description",
+		"url",
+		"sizeMb",
+		"uploadedSizeMb",
+		"osType",
+		"version",
+		"format",
+		"status",
+		"errorMessage",
+		"standardImage",
+		"creationDate",
+		"lastModifiedDate",
+		"tags",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varListImageResponseData := _ListImageResponseData{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varListImageResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListImageResponseData(varListImageResponseData)
+
+	return err
 }
 
 type NullableListImageResponseData struct {

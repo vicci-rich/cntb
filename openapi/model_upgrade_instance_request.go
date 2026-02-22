@@ -15,12 +15,15 @@ import (
 	"encoding/json"
 )
 
+// checks if the UpgradeInstanceRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &UpgradeInstanceRequest{}
+
 // UpgradeInstanceRequest struct for UpgradeInstanceRequest
 type UpgradeInstanceRequest struct {
 	// Set this attribute if you want to upgrade your instance with the Private Networking addon. Please provide an empty object for the time being as value. There will be more configuration possible in the future.
-	PrivateNetworking *map[string]interface{} `json:"privateNetworking,omitempty"`
+	PrivateNetworking map[string]interface{} `json:"privateNetworking,omitempty"`
 	// Set this attribute if you want to upgrade your instance with the Automated Backup addon.   Please provide an empty object for the time being as value. There will be more configuration possible   in the future.
-	Backup *map[string]interface{} `json:"backup,omitempty"`
+	Backup map[string]interface{} `json:"backup,omitempty"`
 }
 
 // NewUpgradeInstanceRequest instantiates a new UpgradeInstanceRequest object
@@ -42,25 +45,25 @@ func NewUpgradeInstanceRequestWithDefaults() *UpgradeInstanceRequest {
 
 // GetPrivateNetworking returns the PrivateNetworking field value if set, zero value otherwise.
 func (o *UpgradeInstanceRequest) GetPrivateNetworking() map[string]interface{} {
-	if o == nil || o.PrivateNetworking == nil {
+	if o == nil || IsNil(o.PrivateNetworking) {
 		var ret map[string]interface{}
 		return ret
 	}
-	return *o.PrivateNetworking
+	return o.PrivateNetworking
 }
 
 // GetPrivateNetworkingOk returns a tuple with the PrivateNetworking field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *UpgradeInstanceRequest) GetPrivateNetworkingOk() (*map[string]interface{}, bool) {
-	if o == nil || o.PrivateNetworking == nil {
-		return nil, false
+func (o *UpgradeInstanceRequest) GetPrivateNetworkingOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.PrivateNetworking) {
+		return map[string]interface{}{}, false
 	}
 	return o.PrivateNetworking, true
 }
 
 // HasPrivateNetworking returns a boolean if a field has been set.
 func (o *UpgradeInstanceRequest) HasPrivateNetworking() bool {
-	if o != nil && o.PrivateNetworking != nil {
+	if o != nil && !IsNil(o.PrivateNetworking) {
 		return true
 	}
 
@@ -69,30 +72,30 @@ func (o *UpgradeInstanceRequest) HasPrivateNetworking() bool {
 
 // SetPrivateNetworking gets a reference to the given map[string]interface{} and assigns it to the PrivateNetworking field.
 func (o *UpgradeInstanceRequest) SetPrivateNetworking(v map[string]interface{}) {
-	o.PrivateNetworking = &v
+	o.PrivateNetworking = v
 }
 
 // GetBackup returns the Backup field value if set, zero value otherwise.
 func (o *UpgradeInstanceRequest) GetBackup() map[string]interface{} {
-	if o == nil || o.Backup == nil {
+	if o == nil || IsNil(o.Backup) {
 		var ret map[string]interface{}
 		return ret
 	}
-	return *o.Backup
+	return o.Backup
 }
 
 // GetBackupOk returns a tuple with the Backup field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *UpgradeInstanceRequest) GetBackupOk() (*map[string]interface{}, bool) {
-	if o == nil || o.Backup == nil {
-		return nil, false
+func (o *UpgradeInstanceRequest) GetBackupOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.Backup) {
+		return map[string]interface{}{}, false
 	}
 	return o.Backup, true
 }
 
 // HasBackup returns a boolean if a field has been set.
 func (o *UpgradeInstanceRequest) HasBackup() bool {
-	if o != nil && o.Backup != nil {
+	if o != nil && !IsNil(o.Backup) {
 		return true
 	}
 
@@ -101,18 +104,26 @@ func (o *UpgradeInstanceRequest) HasBackup() bool {
 
 // SetBackup gets a reference to the given map[string]interface{} and assigns it to the Backup field.
 func (o *UpgradeInstanceRequest) SetBackup(v map[string]interface{}) {
-	o.Backup = &v
+	o.Backup = v
 }
 
 func (o UpgradeInstanceRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.PrivateNetworking != nil {
-		toSerialize["privateNetworking"] = o.PrivateNetworking
-	}
-	if o.Backup != nil {
-		toSerialize["backup"] = o.Backup
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o UpgradeInstanceRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.PrivateNetworking) {
+		toSerialize["privateNetworking"] = o.PrivateNetworking
+	}
+	if !IsNil(o.Backup) {
+		toSerialize["backup"] = o.Backup
+	}
+	return toSerialize, nil
 }
 
 type NullableUpgradeInstanceRequest struct {

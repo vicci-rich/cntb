@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CancelObjectStorageResponseData type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CancelObjectStorageResponseData{}
 
 // CancelObjectStorageResponseData struct for CancelObjectStorageResponseData
 type CancelObjectStorageResponseData struct {
@@ -28,6 +33,8 @@ type CancelObjectStorageResponseData struct {
 	// Display name for object storage.
 	DisplayName string `json:"displayName"`
 }
+
+type _CancelObjectStorageResponseData CancelObjectStorageResponseData
 
 // NewCancelObjectStorageResponseData instantiates a new CancelObjectStorageResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -64,7 +71,7 @@ func (o *CancelObjectStorageResponseData) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *CancelObjectStorageResponseData) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -88,7 +95,7 @@ func (o *CancelObjectStorageResponseData) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *CancelObjectStorageResponseData) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -112,7 +119,7 @@ func (o *CancelObjectStorageResponseData) GetObjectStorageId() string {
 // GetObjectStorageIdOk returns a tuple with the ObjectStorageId field value
 // and a boolean to check if the value has been set.
 func (o *CancelObjectStorageResponseData) GetObjectStorageIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ObjectStorageId, true
@@ -136,7 +143,7 @@ func (o *CancelObjectStorageResponseData) GetCancelDate() string {
 // GetCancelDateOk returns a tuple with the CancelDate field value
 // and a boolean to check if the value has been set.
 func (o *CancelObjectStorageResponseData) GetCancelDateOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CancelDate, true
@@ -160,7 +167,7 @@ func (o *CancelObjectStorageResponseData) GetDisplayName() string {
 // GetDisplayNameOk returns a tuple with the DisplayName field value
 // and a boolean to check if the value has been set.
 func (o *CancelObjectStorageResponseData) GetDisplayNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.DisplayName, true
@@ -172,23 +179,62 @@ func (o *CancelObjectStorageResponseData) SetDisplayName(v string) {
 }
 
 func (o CancelObjectStorageResponseData) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["objectStorageId"] = o.ObjectStorageId
-	}
-	if true {
-		toSerialize["cancelDate"] = o.CancelDate
-	}
-	if true {
-		toSerialize["displayName"] = o.DisplayName
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CancelObjectStorageResponseData) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["objectStorageId"] = o.ObjectStorageId
+	toSerialize["cancelDate"] = o.CancelDate
+	toSerialize["displayName"] = o.DisplayName
+	return toSerialize, nil
+}
+
+func (o *CancelObjectStorageResponseData) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"objectStorageId",
+		"cancelDate",
+		"displayName",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCancelObjectStorageResponseData := _CancelObjectStorageResponseData{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCancelObjectStorageResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CancelObjectStorageResponseData(varCancelObjectStorageResponseData)
+
+	return err
 }
 
 type NullableCancelObjectStorageResponseData struct {

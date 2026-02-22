@@ -18,7 +18,7 @@ var addInstanceToPrivateNetworkCmd = &cobra.Command{
 	Long:    `Add a specific instance to a specific private network using their ips`,
 	Example: `cntb assign privateNetwork 12345 100`,
 	Run: func(cmd *cobra.Command, args []string) {
-		_, httpResp, err := client.ApiClient().PrivateNetworksApi.
+		_, httpResp, err := client.ApiClient().PrivateNetworksAPI.
 			AssignInstancePrivateNetwork(context.Background(), privateNetworkId, assignInstanceId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

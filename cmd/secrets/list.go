@@ -21,7 +21,7 @@ var secretsGetCmd = &cobra.Command{
 	Example: `cntb get secrets`,
 	Run: func(cmd *cobra.Command, args []string) {
 		ApiRetrieveSecretsListRequest := client.ApiClient().
-			SecretsApi.RetrieveSecretList(context.Background()).
+			SecretsAPI.RetrieveSecretList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).
 			Size(contaboCmd.Size).

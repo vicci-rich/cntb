@@ -13,14 +13,19 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the ReinstallInstanceRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ReinstallInstanceRequest{}
 
 // ReinstallInstanceRequest struct for ReinstallInstanceRequest
 type ReinstallInstanceRequest struct {
 	// ImageId to be used to setup the compute instance.
 	ImageId string `json:"imageId"`
 	// Array of `secretId`s of public SSH keys for logging into as `defaultUser` with administrator/root privileges. Applies to Linux/BSD systems. Please refer to Secrets Management API.
-	SshKeys *[]int64 `json:"sshKeys,omitempty"`
+	SshKeys []int64 `json:"sshKeys,omitempty"`
 	// `secretId` of the password for the `defaultUser` with administrator/root privileges. For Linux/BSD please use SSH, for Windows RDP. Please refer to Secrets Management API.
 	RootPassword *int64 `json:"rootPassword,omitempty"`
 	// [Cloud-Init](https://cloud-init.io/) Config in order to customize during start of compute instance.
@@ -30,6 +35,8 @@ type ReinstallInstanceRequest struct {
 	// Application ID
 	ApplicationId *string `json:"applicationId,omitempty"`
 }
+
+type _ReinstallInstanceRequest ReinstallInstanceRequest
 
 // NewReinstallInstanceRequest instantiates a new ReinstallInstanceRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -62,7 +69,7 @@ func (o *ReinstallInstanceRequest) GetImageId() string {
 // GetImageIdOk returns a tuple with the ImageId field value
 // and a boolean to check if the value has been set.
 func (o *ReinstallInstanceRequest) GetImageIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ImageId, true
@@ -75,17 +82,17 @@ func (o *ReinstallInstanceRequest) SetImageId(v string) {
 
 // GetSshKeys returns the SshKeys field value if set, zero value otherwise.
 func (o *ReinstallInstanceRequest) GetSshKeys() []int64 {
-	if o == nil || o.SshKeys == nil {
+	if o == nil || IsNil(o.SshKeys) {
 		var ret []int64
 		return ret
 	}
-	return *o.SshKeys
+	return o.SshKeys
 }
 
 // GetSshKeysOk returns a tuple with the SshKeys field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ReinstallInstanceRequest) GetSshKeysOk() (*[]int64, bool) {
-	if o == nil || o.SshKeys == nil {
+func (o *ReinstallInstanceRequest) GetSshKeysOk() ([]int64, bool) {
+	if o == nil || IsNil(o.SshKeys) {
 		return nil, false
 	}
 	return o.SshKeys, true
@@ -93,7 +100,7 @@ func (o *ReinstallInstanceRequest) GetSshKeysOk() (*[]int64, bool) {
 
 // HasSshKeys returns a boolean if a field has been set.
 func (o *ReinstallInstanceRequest) HasSshKeys() bool {
-	if o != nil && o.SshKeys != nil {
+	if o != nil && !IsNil(o.SshKeys) {
 		return true
 	}
 
@@ -102,12 +109,12 @@ func (o *ReinstallInstanceRequest) HasSshKeys() bool {
 
 // SetSshKeys gets a reference to the given []int64 and assigns it to the SshKeys field.
 func (o *ReinstallInstanceRequest) SetSshKeys(v []int64) {
-	o.SshKeys = &v
+	o.SshKeys = v
 }
 
 // GetRootPassword returns the RootPassword field value if set, zero value otherwise.
 func (o *ReinstallInstanceRequest) GetRootPassword() int64 {
-	if o == nil || o.RootPassword == nil {
+	if o == nil || IsNil(o.RootPassword) {
 		var ret int64
 		return ret
 	}
@@ -117,7 +124,7 @@ func (o *ReinstallInstanceRequest) GetRootPassword() int64 {
 // GetRootPasswordOk returns a tuple with the RootPassword field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ReinstallInstanceRequest) GetRootPasswordOk() (*int64, bool) {
-	if o == nil || o.RootPassword == nil {
+	if o == nil || IsNil(o.RootPassword) {
 		return nil, false
 	}
 	return o.RootPassword, true
@@ -125,7 +132,7 @@ func (o *ReinstallInstanceRequest) GetRootPasswordOk() (*int64, bool) {
 
 // HasRootPassword returns a boolean if a field has been set.
 func (o *ReinstallInstanceRequest) HasRootPassword() bool {
-	if o != nil && o.RootPassword != nil {
+	if o != nil && !IsNil(o.RootPassword) {
 		return true
 	}
 
@@ -139,7 +146,7 @@ func (o *ReinstallInstanceRequest) SetRootPassword(v int64) {
 
 // GetUserData returns the UserData field value if set, zero value otherwise.
 func (o *ReinstallInstanceRequest) GetUserData() string {
-	if o == nil || o.UserData == nil {
+	if o == nil || IsNil(o.UserData) {
 		var ret string
 		return ret
 	}
@@ -149,7 +156,7 @@ func (o *ReinstallInstanceRequest) GetUserData() string {
 // GetUserDataOk returns a tuple with the UserData field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ReinstallInstanceRequest) GetUserDataOk() (*string, bool) {
-	if o == nil || o.UserData == nil {
+	if o == nil || IsNil(o.UserData) {
 		return nil, false
 	}
 	return o.UserData, true
@@ -157,7 +164,7 @@ func (o *ReinstallInstanceRequest) GetUserDataOk() (*string, bool) {
 
 // HasUserData returns a boolean if a field has been set.
 func (o *ReinstallInstanceRequest) HasUserData() bool {
-	if o != nil && o.UserData != nil {
+	if o != nil && !IsNil(o.UserData) {
 		return true
 	}
 
@@ -171,7 +178,7 @@ func (o *ReinstallInstanceRequest) SetUserData(v string) {
 
 // GetDefaultUser returns the DefaultUser field value if set, zero value otherwise.
 func (o *ReinstallInstanceRequest) GetDefaultUser() string {
-	if o == nil || o.DefaultUser == nil {
+	if o == nil || IsNil(o.DefaultUser) {
 		var ret string
 		return ret
 	}
@@ -181,7 +188,7 @@ func (o *ReinstallInstanceRequest) GetDefaultUser() string {
 // GetDefaultUserOk returns a tuple with the DefaultUser field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ReinstallInstanceRequest) GetDefaultUserOk() (*string, bool) {
-	if o == nil || o.DefaultUser == nil {
+	if o == nil || IsNil(o.DefaultUser) {
 		return nil, false
 	}
 	return o.DefaultUser, true
@@ -189,7 +196,7 @@ func (o *ReinstallInstanceRequest) GetDefaultUserOk() (*string, bool) {
 
 // HasDefaultUser returns a boolean if a field has been set.
 func (o *ReinstallInstanceRequest) HasDefaultUser() bool {
-	if o != nil && o.DefaultUser != nil {
+	if o != nil && !IsNil(o.DefaultUser) {
 		return true
 	}
 
@@ -203,7 +210,7 @@ func (o *ReinstallInstanceRequest) SetDefaultUser(v string) {
 
 // GetApplicationId returns the ApplicationId field value if set, zero value otherwise.
 func (o *ReinstallInstanceRequest) GetApplicationId() string {
-	if o == nil || o.ApplicationId == nil {
+	if o == nil || IsNil(o.ApplicationId) {
 		var ret string
 		return ret
 	}
@@ -213,7 +220,7 @@ func (o *ReinstallInstanceRequest) GetApplicationId() string {
 // GetApplicationIdOk returns a tuple with the ApplicationId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ReinstallInstanceRequest) GetApplicationIdOk() (*string, bool) {
-	if o == nil || o.ApplicationId == nil {
+	if o == nil || IsNil(o.ApplicationId) {
 		return nil, false
 	}
 	return o.ApplicationId, true
@@ -221,7 +228,7 @@ func (o *ReinstallInstanceRequest) GetApplicationIdOk() (*string, bool) {
 
 // HasApplicationId returns a boolean if a field has been set.
 func (o *ReinstallInstanceRequest) HasApplicationId() bool {
-	if o != nil && o.ApplicationId != nil {
+	if o != nil && !IsNil(o.ApplicationId) {
 		return true
 	}
 
@@ -234,26 +241,69 @@ func (o *ReinstallInstanceRequest) SetApplicationId(v string) {
 }
 
 func (o ReinstallInstanceRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["imageId"] = o.ImageId
-	}
-	if o.SshKeys != nil {
-		toSerialize["sshKeys"] = o.SshKeys
-	}
-	if o.RootPassword != nil {
-		toSerialize["rootPassword"] = o.RootPassword
-	}
-	if o.UserData != nil {
-		toSerialize["userData"] = o.UserData
-	}
-	if o.DefaultUser != nil {
-		toSerialize["defaultUser"] = o.DefaultUser
-	}
-	if o.ApplicationId != nil {
-		toSerialize["applicationId"] = o.ApplicationId
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o ReinstallInstanceRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["imageId"] = o.ImageId
+	if !IsNil(o.SshKeys) {
+		toSerialize["sshKeys"] = o.SshKeys
+	}
+	if !IsNil(o.RootPassword) {
+		toSerialize["rootPassword"] = o.RootPassword
+	}
+	if !IsNil(o.UserData) {
+		toSerialize["userData"] = o.UserData
+	}
+	if !IsNil(o.DefaultUser) {
+		toSerialize["defaultUser"] = o.DefaultUser
+	}
+	if !IsNil(o.ApplicationId) {
+		toSerialize["applicationId"] = o.ApplicationId
+	}
+	return toSerialize, nil
+}
+
+func (o *ReinstallInstanceRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"imageId",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varReinstallInstanceRequest := _ReinstallInstanceRequest{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varReinstallInstanceRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReinstallInstanceRequest(varReinstallInstanceRequest)
+
+	return err
 }
 
 type NullableReinstallInstanceRequest struct {

@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CreatePrivateNetworkRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CreatePrivateNetworkRequest{}
 
 // CreatePrivateNetworkRequest struct for CreatePrivateNetworkRequest
 type CreatePrivateNetworkRequest struct {
@@ -24,6 +29,8 @@ type CreatePrivateNetworkRequest struct {
 	// The description of the Private Network. There is a limit of 255 characters per Private Network description.
 	Description *string `json:"description,omitempty"`
 }
+
+type _CreatePrivateNetworkRequest CreatePrivateNetworkRequest
 
 // NewCreatePrivateNetworkRequest instantiates a new CreatePrivateNetworkRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -49,7 +56,7 @@ func NewCreatePrivateNetworkRequestWithDefaults() *CreatePrivateNetworkRequest {
 
 // GetRegion returns the Region field value if set, zero value otherwise.
 func (o *CreatePrivateNetworkRequest) GetRegion() string {
-	if o == nil || o.Region == nil {
+	if o == nil || IsNil(o.Region) {
 		var ret string
 		return ret
 	}
@@ -59,7 +66,7 @@ func (o *CreatePrivateNetworkRequest) GetRegion() string {
 // GetRegionOk returns a tuple with the Region field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreatePrivateNetworkRequest) GetRegionOk() (*string, bool) {
-	if o == nil || o.Region == nil {
+	if o == nil || IsNil(o.Region) {
 		return nil, false
 	}
 	return o.Region, true
@@ -67,7 +74,7 @@ func (o *CreatePrivateNetworkRequest) GetRegionOk() (*string, bool) {
 
 // HasRegion returns a boolean if a field has been set.
 func (o *CreatePrivateNetworkRequest) HasRegion() bool {
-	if o != nil && o.Region != nil {
+	if o != nil && !IsNil(o.Region) {
 		return true
 	}
 
@@ -92,7 +99,7 @@ func (o *CreatePrivateNetworkRequest) GetName() string {
 // GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *CreatePrivateNetworkRequest) GetNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Name, true
@@ -105,7 +112,7 @@ func (o *CreatePrivateNetworkRequest) SetName(v string) {
 
 // GetDescription returns the Description field value if set, zero value otherwise.
 func (o *CreatePrivateNetworkRequest) GetDescription() string {
-	if o == nil || o.Description == nil {
+	if o == nil || IsNil(o.Description) {
 		var ret string
 		return ret
 	}
@@ -115,7 +122,7 @@ func (o *CreatePrivateNetworkRequest) GetDescription() string {
 // GetDescriptionOk returns a tuple with the Description field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreatePrivateNetworkRequest) GetDescriptionOk() (*string, bool) {
-	if o == nil || o.Description == nil {
+	if o == nil || IsNil(o.Description) {
 		return nil, false
 	}
 	return o.Description, true
@@ -123,7 +130,7 @@ func (o *CreatePrivateNetworkRequest) GetDescriptionOk() (*string, bool) {
 
 // HasDescription returns a boolean if a field has been set.
 func (o *CreatePrivateNetworkRequest) HasDescription() bool {
-	if o != nil && o.Description != nil {
+	if o != nil && !IsNil(o.Description) {
 		return true
 	}
 
@@ -136,17 +143,60 @@ func (o *CreatePrivateNetworkRequest) SetDescription(v string) {
 }
 
 func (o CreatePrivateNetworkRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.Region != nil {
-		toSerialize["region"] = o.Region
-	}
-	if true {
-		toSerialize["name"] = o.Name
-	}
-	if o.Description != nil {
-		toSerialize["description"] = o.Description
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CreatePrivateNetworkRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Region) {
+		toSerialize["region"] = o.Region
+	}
+	toSerialize["name"] = o.Name
+	if !IsNil(o.Description) {
+		toSerialize["description"] = o.Description
+	}
+	return toSerialize, nil
+}
+
+func (o *CreatePrivateNetworkRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"name",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreatePrivateNetworkRequest := _CreatePrivateNetworkRequest{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreatePrivateNetworkRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatePrivateNetworkRequest(varCreatePrivateNetworkRequest)
+
+	return err
 }
 
 type NullableCreatePrivateNetworkRequest struct {

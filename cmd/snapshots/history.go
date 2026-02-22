@@ -20,7 +20,7 @@ var snapshotsHistoryCmd = &cobra.Command{
 	Long:  `Show what happend to your snapshots over time.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		historyRequest := client.ApiClient().
-			SnapshotsAuditsApi.RetrieveSnapshotsAuditsList(context.Background()).
+			SnapshotsAuditsAPI.RetrieveSnapshotsAuditsList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).
 			Size(contaboCmd.Size).

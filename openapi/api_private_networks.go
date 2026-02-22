@@ -13,25 +13,21 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// PrivateNetworksApiService PrivateNetworksApi service
-type PrivateNetworksApiService service
+// PrivateNetworksAPIService PrivateNetworksAPI service
+type PrivateNetworksAPIService service
 
 type ApiAssignInstancePrivateNetworkRequest struct {
-	ctx _context.Context
-	ApiService *PrivateNetworksApiService
+	ctx context.Context
+	ApiService *PrivateNetworksAPIService
 	xRequestId *string
 	privateNetworkId int64
 	instanceId int64
@@ -43,13 +39,14 @@ func (r ApiAssignInstancePrivateNetworkRequest) XRequestId(xRequestId string) Ap
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiAssignInstancePrivateNetworkRequest) XTraceId(xTraceId string) ApiAssignInstancePrivateNetworkRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiAssignInstancePrivateNetworkRequest) Execute() (AssignInstancePrivateNetworkResponse, *_nethttp.Response, error) {
+func (r ApiAssignInstancePrivateNetworkRequest) Execute() (*AssignInstancePrivateNetworkResponse, *http.Response, error) {
 	return r.ApiService.AssignInstancePrivateNetworkExecute(r)
 }
 
@@ -58,12 +55,12 @@ AssignInstancePrivateNetwork Add instance to a Private Network
 
 Add a specific instance to a Private Network
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param privateNetworkId The identifier of the Private Network
  @param instanceId The identifier of the instance
  @return ApiAssignInstancePrivateNetworkRequest
 */
-func (a *PrivateNetworksApiService) AssignInstancePrivateNetwork(ctx _context.Context, privateNetworkId int64, instanceId int64) ApiAssignInstancePrivateNetworkRequest {
+func (a *PrivateNetworksAPIService) AssignInstancePrivateNetwork(ctx context.Context, privateNetworkId int64, instanceId int64) ApiAssignInstancePrivateNetworkRequest {
 	return ApiAssignInstancePrivateNetworkRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -74,28 +71,26 @@ func (a *PrivateNetworksApiService) AssignInstancePrivateNetwork(ctx _context.Co
 
 // Execute executes the request
 //  @return AssignInstancePrivateNetworkResponse
-func (a *PrivateNetworksApiService) AssignInstancePrivateNetworkExecute(r ApiAssignInstancePrivateNetworkRequest) (AssignInstancePrivateNetworkResponse, *_nethttp.Response, error) {
+func (a *PrivateNetworksAPIService) AssignInstancePrivateNetworkExecute(r ApiAssignInstancePrivateNetworkRequest) (*AssignInstancePrivateNetworkResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  AssignInstancePrivateNetworkResponse
+		formFiles            []formFile
+		localVarReturnValue  *AssignInstancePrivateNetworkResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PrivateNetworksApiService.AssignInstancePrivateNetwork")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PrivateNetworksAPIService.AssignInstancePrivateNetwork")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/private-networks/{privateNetworkId}/instances/{instanceId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"privateNetworkId"+"}", _neturl.PathEscape(parameterToString(r.privateNetworkId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"privateNetworkId"+"}", url.PathEscape(parameterValueToString(r.privateNetworkId, "privateNetworkId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -117,11 +112,11 @@ func (a *PrivateNetworksApiService) AssignInstancePrivateNetworkExecute(r ApiAss
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -131,15 +126,15 @@ func (a *PrivateNetworksApiService) AssignInstancePrivateNetworkExecute(r ApiAss
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -148,7 +143,7 @@ func (a *PrivateNetworksApiService) AssignInstancePrivateNetworkExecute(r ApiAss
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -159,8 +154,8 @@ func (a *PrivateNetworksApiService) AssignInstancePrivateNetworkExecute(r ApiAss
 }
 
 type ApiCreatePrivateNetworkRequest struct {
-	ctx _context.Context
-	ApiService *PrivateNetworksApiService
+	ctx context.Context
+	ApiService *PrivateNetworksAPIService
 	xRequestId *string
 	createPrivateNetworkRequest *CreatePrivateNetworkRequest
 	xTraceId *string
@@ -171,17 +166,19 @@ func (r ApiCreatePrivateNetworkRequest) XRequestId(xRequestId string) ApiCreateP
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCreatePrivateNetworkRequest) CreatePrivateNetworkRequest(createPrivateNetworkRequest CreatePrivateNetworkRequest) ApiCreatePrivateNetworkRequest {
 	r.createPrivateNetworkRequest = &createPrivateNetworkRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCreatePrivateNetworkRequest) XTraceId(xTraceId string) ApiCreatePrivateNetworkRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCreatePrivateNetworkRequest) Execute() (CreatePrivateNetworkResponse, *_nethttp.Response, error) {
+func (r ApiCreatePrivateNetworkRequest) Execute() (*CreatePrivateNetworkResponse, *http.Response, error) {
 	return r.ApiService.CreatePrivateNetworkExecute(r)
 }
 
@@ -190,10 +187,10 @@ CreatePrivateNetwork Create a new Private Network
 
 Create a new Private Network in your account.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiCreatePrivateNetworkRequest
 */
-func (a *PrivateNetworksApiService) CreatePrivateNetwork(ctx _context.Context) ApiCreatePrivateNetworkRequest {
+func (a *PrivateNetworksAPIService) CreatePrivateNetwork(ctx context.Context) ApiCreatePrivateNetworkRequest {
 	return ApiCreatePrivateNetworkRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -202,26 +199,24 @@ func (a *PrivateNetworksApiService) CreatePrivateNetwork(ctx _context.Context) A
 
 // Execute executes the request
 //  @return CreatePrivateNetworkResponse
-func (a *PrivateNetworksApiService) CreatePrivateNetworkExecute(r ApiCreatePrivateNetworkRequest) (CreatePrivateNetworkResponse, *_nethttp.Response, error) {
+func (a *PrivateNetworksAPIService) CreatePrivateNetworkExecute(r ApiCreatePrivateNetworkRequest) (*CreatePrivateNetworkResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  CreatePrivateNetworkResponse
+		formFiles            []formFile
+		localVarReturnValue  *CreatePrivateNetworkResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PrivateNetworksApiService.CreatePrivateNetwork")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PrivateNetworksAPIService.CreatePrivateNetwork")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/private-networks"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -246,13 +241,13 @@ func (a *PrivateNetworksApiService) CreatePrivateNetworkExecute(r ApiCreatePriva
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.createPrivateNetworkRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -262,15 +257,15 @@ func (a *PrivateNetworksApiService) CreatePrivateNetworkExecute(r ApiCreatePriva
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -279,7 +274,7 @@ func (a *PrivateNetworksApiService) CreatePrivateNetworkExecute(r ApiCreatePriva
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -290,8 +285,8 @@ func (a *PrivateNetworksApiService) CreatePrivateNetworkExecute(r ApiCreatePriva
 }
 
 type ApiDeletePrivateNetworkRequest struct {
-	ctx _context.Context
-	ApiService *PrivateNetworksApiService
+	ctx context.Context
+	ApiService *PrivateNetworksAPIService
 	xRequestId *string
 	privateNetworkId int64
 	xTraceId *string
@@ -302,13 +297,14 @@ func (r ApiDeletePrivateNetworkRequest) XRequestId(xRequestId string) ApiDeleteP
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiDeletePrivateNetworkRequest) XTraceId(xTraceId string) ApiDeletePrivateNetworkRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiDeletePrivateNetworkRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiDeletePrivateNetworkRequest) Execute() (*http.Response, error) {
 	return r.ApiService.DeletePrivateNetworkExecute(r)
 }
 
@@ -317,11 +313,11 @@ DeletePrivateNetwork Delete existing Private Network by id
 
 Delete existing Virtual Private Cloud by id and automatically unassign all instances from it
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param privateNetworkId The identifier of the Private Network
  @return ApiDeletePrivateNetworkRequest
 */
-func (a *PrivateNetworksApiService) DeletePrivateNetwork(ctx _context.Context, privateNetworkId int64) ApiDeletePrivateNetworkRequest {
+func (a *PrivateNetworksAPIService) DeletePrivateNetwork(ctx context.Context, privateNetworkId int64) ApiDeletePrivateNetworkRequest {
 	return ApiDeletePrivateNetworkRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -330,26 +326,24 @@ func (a *PrivateNetworksApiService) DeletePrivateNetwork(ctx _context.Context, p
 }
 
 // Execute executes the request
-func (a *PrivateNetworksApiService) DeletePrivateNetworkExecute(r ApiDeletePrivateNetworkRequest) (*_nethttp.Response, error) {
+func (a *PrivateNetworksAPIService) DeletePrivateNetworkExecute(r ApiDeletePrivateNetworkRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PrivateNetworksApiService.DeletePrivateNetwork")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PrivateNetworksAPIService.DeletePrivateNetwork")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/private-networks/{privateNetworkId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"privateNetworkId"+"}", _neturl.PathEscape(parameterToString(r.privateNetworkId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"privateNetworkId"+"}", url.PathEscape(parameterValueToString(r.privateNetworkId, "privateNetworkId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -371,11 +365,11 @@ func (a *PrivateNetworksApiService) DeletePrivateNetworkExecute(r ApiDeletePriva
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -385,15 +379,15 @@ func (a *PrivateNetworksApiService) DeletePrivateNetworkExecute(r ApiDeletePriva
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -404,8 +398,8 @@ func (a *PrivateNetworksApiService) DeletePrivateNetworkExecute(r ApiDeletePriva
 }
 
 type ApiPatchPrivateNetworkRequest struct {
-	ctx _context.Context
-	ApiService *PrivateNetworksApiService
+	ctx context.Context
+	ApiService *PrivateNetworksAPIService
 	xRequestId *string
 	privateNetworkId int64
 	patchPrivateNetworkRequest *PatchPrivateNetworkRequest
@@ -417,17 +411,19 @@ func (r ApiPatchPrivateNetworkRequest) XRequestId(xRequestId string) ApiPatchPri
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiPatchPrivateNetworkRequest) PatchPrivateNetworkRequest(patchPrivateNetworkRequest PatchPrivateNetworkRequest) ApiPatchPrivateNetworkRequest {
 	r.patchPrivateNetworkRequest = &patchPrivateNetworkRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiPatchPrivateNetworkRequest) XTraceId(xTraceId string) ApiPatchPrivateNetworkRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiPatchPrivateNetworkRequest) Execute() (PatchPrivateNetworkResponse, *_nethttp.Response, error) {
+func (r ApiPatchPrivateNetworkRequest) Execute() (*PatchPrivateNetworkResponse, *http.Response, error) {
 	return r.ApiService.PatchPrivateNetworkExecute(r)
 }
 
@@ -436,11 +432,11 @@ PatchPrivateNetwork Update a Private Network by id
 
 Update a Private Network by id in your account.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param privateNetworkId The identifier of the Private Network
  @return ApiPatchPrivateNetworkRequest
 */
-func (a *PrivateNetworksApiService) PatchPrivateNetwork(ctx _context.Context, privateNetworkId int64) ApiPatchPrivateNetworkRequest {
+func (a *PrivateNetworksAPIService) PatchPrivateNetwork(ctx context.Context, privateNetworkId int64) ApiPatchPrivateNetworkRequest {
 	return ApiPatchPrivateNetworkRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -450,27 +446,25 @@ func (a *PrivateNetworksApiService) PatchPrivateNetwork(ctx _context.Context, pr
 
 // Execute executes the request
 //  @return PatchPrivateNetworkResponse
-func (a *PrivateNetworksApiService) PatchPrivateNetworkExecute(r ApiPatchPrivateNetworkRequest) (PatchPrivateNetworkResponse, *_nethttp.Response, error) {
+func (a *PrivateNetworksAPIService) PatchPrivateNetworkExecute(r ApiPatchPrivateNetworkRequest) (*PatchPrivateNetworkResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPatch
+		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  PatchPrivateNetworkResponse
+		formFiles            []formFile
+		localVarReturnValue  *PatchPrivateNetworkResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PrivateNetworksApiService.PatchPrivateNetwork")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PrivateNetworksAPIService.PatchPrivateNetwork")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/private-networks/{privateNetworkId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"privateNetworkId"+"}", _neturl.PathEscape(parameterToString(r.privateNetworkId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"privateNetworkId"+"}", url.PathEscape(parameterValueToString(r.privateNetworkId, "privateNetworkId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -495,13 +489,13 @@ func (a *PrivateNetworksApiService) PatchPrivateNetworkExecute(r ApiPatchPrivate
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.patchPrivateNetworkRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -511,15 +505,15 @@ func (a *PrivateNetworksApiService) PatchPrivateNetworkExecute(r ApiPatchPrivate
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -528,7 +522,7 @@ func (a *PrivateNetworksApiService) PatchPrivateNetworkExecute(r ApiPatchPrivate
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -539,8 +533,8 @@ func (a *PrivateNetworksApiService) PatchPrivateNetworkExecute(r ApiPatchPrivate
 }
 
 type ApiRetrievePrivateNetworkRequest struct {
-	ctx _context.Context
-	ApiService *PrivateNetworksApiService
+	ctx context.Context
+	ApiService *PrivateNetworksAPIService
 	xRequestId *string
 	privateNetworkId int64
 	xTraceId *string
@@ -551,13 +545,14 @@ func (r ApiRetrievePrivateNetworkRequest) XRequestId(xRequestId string) ApiRetri
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrievePrivateNetworkRequest) XTraceId(xTraceId string) ApiRetrievePrivateNetworkRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrievePrivateNetworkRequest) Execute() (FindPrivateNetworkResponse, *_nethttp.Response, error) {
+func (r ApiRetrievePrivateNetworkRequest) Execute() (*FindPrivateNetworkResponse, *http.Response, error) {
 	return r.ApiService.RetrievePrivateNetworkExecute(r)
 }
 
@@ -566,11 +561,11 @@ RetrievePrivateNetwork Get specific Private Network by id
 
 Get attributes values to a specific Private Network on your account.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param privateNetworkId The identifier of the Private Network
  @return ApiRetrievePrivateNetworkRequest
 */
-func (a *PrivateNetworksApiService) RetrievePrivateNetwork(ctx _context.Context, privateNetworkId int64) ApiRetrievePrivateNetworkRequest {
+func (a *PrivateNetworksAPIService) RetrievePrivateNetwork(ctx context.Context, privateNetworkId int64) ApiRetrievePrivateNetworkRequest {
 	return ApiRetrievePrivateNetworkRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -580,27 +575,25 @@ func (a *PrivateNetworksApiService) RetrievePrivateNetwork(ctx _context.Context,
 
 // Execute executes the request
 //  @return FindPrivateNetworkResponse
-func (a *PrivateNetworksApiService) RetrievePrivateNetworkExecute(r ApiRetrievePrivateNetworkRequest) (FindPrivateNetworkResponse, *_nethttp.Response, error) {
+func (a *PrivateNetworksAPIService) RetrievePrivateNetworkExecute(r ApiRetrievePrivateNetworkRequest) (*FindPrivateNetworkResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  FindPrivateNetworkResponse
+		formFiles            []formFile
+		localVarReturnValue  *FindPrivateNetworkResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PrivateNetworksApiService.RetrievePrivateNetwork")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PrivateNetworksAPIService.RetrievePrivateNetwork")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/private-networks/{privateNetworkId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"privateNetworkId"+"}", _neturl.PathEscape(parameterToString(r.privateNetworkId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"privateNetworkId"+"}", url.PathEscape(parameterValueToString(r.privateNetworkId, "privateNetworkId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -622,11 +615,11 @@ func (a *PrivateNetworksApiService) RetrievePrivateNetworkExecute(r ApiRetrieveP
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -636,15 +629,15 @@ func (a *PrivateNetworksApiService) RetrievePrivateNetworkExecute(r ApiRetrieveP
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -653,7 +646,7 @@ func (a *PrivateNetworksApiService) RetrievePrivateNetworkExecute(r ApiRetrieveP
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -664,8 +657,8 @@ func (a *PrivateNetworksApiService) RetrievePrivateNetworkExecute(r ApiRetrieveP
 }
 
 type ApiRetrievePrivateNetworkListRequest struct {
-	ctx _context.Context
-	ApiService *PrivateNetworksApiService
+	ctx context.Context
+	ApiService *PrivateNetworksAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -682,48 +675,56 @@ func (r ApiRetrievePrivateNetworkListRequest) XRequestId(xRequestId string) ApiR
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrievePrivateNetworkListRequest) XTraceId(xTraceId string) ApiRetrievePrivateNetworkListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrievePrivateNetworkListRequest) Page(page int64) ApiRetrievePrivateNetworkListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrievePrivateNetworkListRequest) Size(size int64) ApiRetrievePrivateNetworkListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrievePrivateNetworkListRequest) OrderBy(orderBy []string) ApiRetrievePrivateNetworkListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // The name of the Private Network
 func (r ApiRetrievePrivateNetworkListRequest) Name(name string) ApiRetrievePrivateNetworkListRequest {
 	r.name = &name
 	return r
 }
+
 // Comma separated instances identifiers
 func (r ApiRetrievePrivateNetworkListRequest) InstanceIds(instanceIds string) ApiRetrievePrivateNetworkListRequest {
 	r.instanceIds = &instanceIds
 	return r
 }
+
 // The slug of the region where your Private Network is located
 func (r ApiRetrievePrivateNetworkListRequest) Region(region string) ApiRetrievePrivateNetworkListRequest {
 	r.region = &region
 	return r
 }
+
 // The data center where your Private Network is located
 func (r ApiRetrievePrivateNetworkListRequest) DataCenter(dataCenter string) ApiRetrievePrivateNetworkListRequest {
 	r.dataCenter = &dataCenter
 	return r
 }
 
-func (r ApiRetrievePrivateNetworkListRequest) Execute() (ListPrivateNetworkResponse, *_nethttp.Response, error) {
+func (r ApiRetrievePrivateNetworkListRequest) Execute() (*ListPrivateNetworkResponse, *http.Response, error) {
 	return r.ApiService.RetrievePrivateNetworkListExecute(r)
 }
 
@@ -732,10 +733,10 @@ RetrievePrivateNetworkList List Private Networks
 
 List and filter all Private Networks in your account
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrievePrivateNetworkListRequest
 */
-func (a *PrivateNetworksApiService) RetrievePrivateNetworkList(ctx _context.Context) ApiRetrievePrivateNetworkListRequest {
+func (a *PrivateNetworksAPIService) RetrievePrivateNetworkList(ctx context.Context) ApiRetrievePrivateNetworkListRequest {
 	return ApiRetrievePrivateNetworkListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -744,58 +745,56 @@ func (a *PrivateNetworksApiService) RetrievePrivateNetworkList(ctx _context.Cont
 
 // Execute executes the request
 //  @return ListPrivateNetworkResponse
-func (a *PrivateNetworksApiService) RetrievePrivateNetworkListExecute(r ApiRetrievePrivateNetworkListRequest) (ListPrivateNetworkResponse, *_nethttp.Response, error) {
+func (a *PrivateNetworksAPIService) RetrievePrivateNetworkListExecute(r ApiRetrievePrivateNetworkListRequest) (*ListPrivateNetworkResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListPrivateNetworkResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListPrivateNetworkResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PrivateNetworksApiService.RetrievePrivateNetworkList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PrivateNetworksAPIService.RetrievePrivateNetworkList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/private-networks"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.name != nil {
-		localVarQueryParams.Add("name", parameterToString(*r.name, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "name", r.name, "form", "")
 	}
 	if r.instanceIds != nil {
-		localVarQueryParams.Add("instanceIds", parameterToString(*r.instanceIds, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "instanceIds", r.instanceIds, "form", "")
 	}
 	if r.region != nil {
-		localVarQueryParams.Add("region", parameterToString(*r.region, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "region", r.region, "form", "")
 	}
 	if r.dataCenter != nil {
-		localVarQueryParams.Add("dataCenter", parameterToString(*r.dataCenter, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "dataCenter", r.dataCenter, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -814,11 +813,11 @@ func (a *PrivateNetworksApiService) RetrievePrivateNetworkListExecute(r ApiRetri
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -828,15 +827,15 @@ func (a *PrivateNetworksApiService) RetrievePrivateNetworkListExecute(r ApiRetri
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -845,7 +844,7 @@ func (a *PrivateNetworksApiService) RetrievePrivateNetworkListExecute(r ApiRetri
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -856,8 +855,8 @@ func (a *PrivateNetworksApiService) RetrievePrivateNetworkListExecute(r ApiRetri
 }
 
 type ApiUnassignInstancePrivateNetworkRequest struct {
-	ctx _context.Context
-	ApiService *PrivateNetworksApiService
+	ctx context.Context
+	ApiService *PrivateNetworksAPIService
 	xRequestId *string
 	privateNetworkId int64
 	instanceId int64
@@ -869,13 +868,14 @@ func (r ApiUnassignInstancePrivateNetworkRequest) XRequestId(xRequestId string) 
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiUnassignInstancePrivateNetworkRequest) XTraceId(xTraceId string) ApiUnassignInstancePrivateNetworkRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiUnassignInstancePrivateNetworkRequest) Execute() (UnassignInstancePrivateNetworkResponse, *_nethttp.Response, error) {
+func (r ApiUnassignInstancePrivateNetworkRequest) Execute() (*UnassignInstancePrivateNetworkResponse, *http.Response, error) {
 	return r.ApiService.UnassignInstancePrivateNetworkExecute(r)
 }
 
@@ -884,12 +884,12 @@ UnassignInstancePrivateNetwork Remove instance from a Private Network
 
 Remove a specific instance from a Private Network
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param privateNetworkId The identifier of the Private Network
  @param instanceId The identifier of the instance
  @return ApiUnassignInstancePrivateNetworkRequest
 */
-func (a *PrivateNetworksApiService) UnassignInstancePrivateNetwork(ctx _context.Context, privateNetworkId int64, instanceId int64) ApiUnassignInstancePrivateNetworkRequest {
+func (a *PrivateNetworksAPIService) UnassignInstancePrivateNetwork(ctx context.Context, privateNetworkId int64, instanceId int64) ApiUnassignInstancePrivateNetworkRequest {
 	return ApiUnassignInstancePrivateNetworkRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -900,28 +900,26 @@ func (a *PrivateNetworksApiService) UnassignInstancePrivateNetwork(ctx _context.
 
 // Execute executes the request
 //  @return UnassignInstancePrivateNetworkResponse
-func (a *PrivateNetworksApiService) UnassignInstancePrivateNetworkExecute(r ApiUnassignInstancePrivateNetworkRequest) (UnassignInstancePrivateNetworkResponse, *_nethttp.Response, error) {
+func (a *PrivateNetworksAPIService) UnassignInstancePrivateNetworkExecute(r ApiUnassignInstancePrivateNetworkRequest) (*UnassignInstancePrivateNetworkResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  UnassignInstancePrivateNetworkResponse
+		formFiles            []formFile
+		localVarReturnValue  *UnassignInstancePrivateNetworkResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PrivateNetworksApiService.UnassignInstancePrivateNetwork")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PrivateNetworksAPIService.UnassignInstancePrivateNetwork")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/private-networks/{privateNetworkId}/instances/{instanceId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"privateNetworkId"+"}", _neturl.PathEscape(parameterToString(r.privateNetworkId, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"privateNetworkId"+"}", url.PathEscape(parameterValueToString(r.privateNetworkId, "privateNetworkId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -943,11 +941,11 @@ func (a *PrivateNetworksApiService) UnassignInstancePrivateNetworkExecute(r ApiU
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -957,15 +955,15 @@ func (a *PrivateNetworksApiService) UnassignInstancePrivateNetworkExecute(r ApiU
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -974,7 +972,7 @@ func (a *PrivateNetworksApiService) UnassignInstancePrivateNetworkExecute(r ApiU
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

@@ -48,7 +48,7 @@ var secretUpdateCmd = &cobra.Command{
 				Decode(&updateSecretRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().SecretsApi.
+		resp, httpResp, err := client.ApiClient().SecretsAPI.
 			UpdateSecret(context.Background(), updateSecretId).
 			UpdateSecretRequest(updateSecretRequest).
 			XRequestId(uuid.NewV4().String()).

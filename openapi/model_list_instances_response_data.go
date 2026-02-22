@@ -14,7 +14,12 @@ package openapi
 import (
 	"encoding/json"
 	"time"
+	"bytes"
+	"fmt"
 )
+
+// checks if the ListInstancesResponseData type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ListInstancesResponseData{}
 
 // ListInstancesResponseData struct for ListInstancesResponseData
 type ListInstancesResponseData struct {
@@ -55,7 +60,7 @@ type ListInstancesResponseData struct {
 	// The creation date for the instance
 	CreatedDate time.Time `json:"createdDate"`
 	// The date on which the instance will be cancelled
-	CancelDate string `json:"cancelDate"`
+	CancelDate string `json:"cancelDate" validate:"regexp=yyyy-mm-dd"`
 	// Instance's status
 	Status InstanceStatus `json:"status"`
 	// ID of host system
@@ -76,6 +81,8 @@ type ListInstancesResponseData struct {
 	// Application ID
 	ApplicationId string `json:"applicationId"`
 }
+
+type _ListInstancesResponseData ListInstancesResponseData
 
 // NewListInstancesResponseData instantiates a new ListInstancesResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -135,7 +142,7 @@ func (o *ListInstancesResponseData) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -159,7 +166,7 @@ func (o *ListInstancesResponseData) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -182,11 +189,11 @@ func (o *ListInstancesResponseData) GetAdditionalIps() []AdditionalIp {
 
 // GetAdditionalIpsOk returns a tuple with the AdditionalIps field value
 // and a boolean to check if the value has been set.
-func (o *ListInstancesResponseData) GetAdditionalIpsOk() (*[]AdditionalIp, bool) {
-	if o == nil  {
+func (o *ListInstancesResponseData) GetAdditionalIpsOk() ([]AdditionalIp, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.AdditionalIps, true
+	return o.AdditionalIps, true
 }
 
 // SetAdditionalIps sets field value
@@ -207,7 +214,7 @@ func (o *ListInstancesResponseData) GetName() string {
 // GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Name, true
@@ -231,7 +238,7 @@ func (o *ListInstancesResponseData) GetDisplayName() string {
 // GetDisplayNameOk returns a tuple with the DisplayName field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetDisplayNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.DisplayName, true
@@ -255,7 +262,7 @@ func (o *ListInstancesResponseData) GetInstanceId() int64 {
 // GetInstanceIdOk returns a tuple with the InstanceId field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetInstanceIdOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.InstanceId, true
@@ -279,7 +286,7 @@ func (o *ListInstancesResponseData) GetDataCenter() string {
 // GetDataCenterOk returns a tuple with the DataCenter field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetDataCenterOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.DataCenter, true
@@ -303,7 +310,7 @@ func (o *ListInstancesResponseData) GetRegion() string {
 // GetRegionOk returns a tuple with the Region field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetRegionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Region, true
@@ -327,7 +334,7 @@ func (o *ListInstancesResponseData) GetRegionName() string {
 // GetRegionNameOk returns a tuple with the RegionName field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetRegionNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.RegionName, true
@@ -351,7 +358,7 @@ func (o *ListInstancesResponseData) GetProductId() string {
 // GetProductIdOk returns a tuple with the ProductId field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetProductIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ProductId, true
@@ -375,7 +382,7 @@ func (o *ListInstancesResponseData) GetImageId() string {
 // GetImageIdOk returns a tuple with the ImageId field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetImageIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ImageId, true
@@ -399,7 +406,7 @@ func (o *ListInstancesResponseData) GetIpConfig() IpConfig1 {
 // GetIpConfigOk returns a tuple with the IpConfig field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetIpConfigOk() (*IpConfig1, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.IpConfig, true
@@ -423,7 +430,7 @@ func (o *ListInstancesResponseData) GetMacAddress() string {
 // GetMacAddressOk returns a tuple with the MacAddress field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetMacAddressOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.MacAddress, true
@@ -447,7 +454,7 @@ func (o *ListInstancesResponseData) GetRamMb() float32 {
 // GetRamMbOk returns a tuple with the RamMb field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetRamMbOk() (*float32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.RamMb, true
@@ -471,7 +478,7 @@ func (o *ListInstancesResponseData) GetCpuCores() int64 {
 // GetCpuCoresOk returns a tuple with the CpuCores field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetCpuCoresOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CpuCores, true
@@ -495,7 +502,7 @@ func (o *ListInstancesResponseData) GetOsType() string {
 // GetOsTypeOk returns a tuple with the OsType field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetOsTypeOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.OsType, true
@@ -519,7 +526,7 @@ func (o *ListInstancesResponseData) GetDiskMb() float32 {
 // GetDiskMbOk returns a tuple with the DiskMb field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetDiskMbOk() (*float32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.DiskMb, true
@@ -542,11 +549,11 @@ func (o *ListInstancesResponseData) GetSshKeys() []int64 {
 
 // GetSshKeysOk returns a tuple with the SshKeys field value
 // and a boolean to check if the value has been set.
-func (o *ListInstancesResponseData) GetSshKeysOk() (*[]int64, bool) {
-	if o == nil  {
+func (o *ListInstancesResponseData) GetSshKeysOk() ([]int64, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.SshKeys, true
+	return o.SshKeys, true
 }
 
 // SetSshKeys sets field value
@@ -567,7 +574,7 @@ func (o *ListInstancesResponseData) GetCreatedDate() time.Time {
 // GetCreatedDateOk returns a tuple with the CreatedDate field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetCreatedDateOk() (*time.Time, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CreatedDate, true
@@ -591,7 +598,7 @@ func (o *ListInstancesResponseData) GetCancelDate() string {
 // GetCancelDateOk returns a tuple with the CancelDate field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetCancelDateOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CancelDate, true
@@ -615,7 +622,7 @@ func (o *ListInstancesResponseData) GetStatus() InstanceStatus {
 // GetStatusOk returns a tuple with the Status field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetStatusOk() (*InstanceStatus, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Status, true
@@ -639,7 +646,7 @@ func (o *ListInstancesResponseData) GetVHostId() int64 {
 // GetVHostIdOk returns a tuple with the VHostId field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetVHostIdOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.VHostId, true
@@ -663,7 +670,7 @@ func (o *ListInstancesResponseData) GetVHostNumber() int64 {
 // GetVHostNumberOk returns a tuple with the VHostNumber field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetVHostNumberOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.VHostNumber, true
@@ -687,7 +694,7 @@ func (o *ListInstancesResponseData) GetVHostName() string {
 // GetVHostNameOk returns a tuple with the VHostName field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetVHostNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.VHostName, true
@@ -710,11 +717,11 @@ func (o *ListInstancesResponseData) GetAddOns() []AddOnResponse {
 
 // GetAddOnsOk returns a tuple with the AddOns field value
 // and a boolean to check if the value has been set.
-func (o *ListInstancesResponseData) GetAddOnsOk() (*[]AddOnResponse, bool) {
-	if o == nil  {
+func (o *ListInstancesResponseData) GetAddOnsOk() ([]AddOnResponse, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.AddOns, true
+	return o.AddOns, true
 }
 
 // SetAddOns sets field value
@@ -724,7 +731,7 @@ func (o *ListInstancesResponseData) SetAddOns(v []AddOnResponse) {
 
 // GetErrorMessage returns the ErrorMessage field value if set, zero value otherwise.
 func (o *ListInstancesResponseData) GetErrorMessage() string {
-	if o == nil || o.ErrorMessage == nil {
+	if o == nil || IsNil(o.ErrorMessage) {
 		var ret string
 		return ret
 	}
@@ -734,7 +741,7 @@ func (o *ListInstancesResponseData) GetErrorMessage() string {
 // GetErrorMessageOk returns a tuple with the ErrorMessage field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetErrorMessageOk() (*string, bool) {
-	if o == nil || o.ErrorMessage == nil {
+	if o == nil || IsNil(o.ErrorMessage) {
 		return nil, false
 	}
 	return o.ErrorMessage, true
@@ -742,7 +749,7 @@ func (o *ListInstancesResponseData) GetErrorMessageOk() (*string, bool) {
 
 // HasErrorMessage returns a boolean if a field has been set.
 func (o *ListInstancesResponseData) HasErrorMessage() bool {
-	if o != nil && o.ErrorMessage != nil {
+	if o != nil && !IsNil(o.ErrorMessage) {
 		return true
 	}
 
@@ -767,7 +774,7 @@ func (o *ListInstancesResponseData) GetProductType() string {
 // GetProductTypeOk returns a tuple with the ProductType field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetProductTypeOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ProductType, true
@@ -791,7 +798,7 @@ func (o *ListInstancesResponseData) GetProductName() string {
 // GetProductNameOk returns a tuple with the ProductName field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetProductNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ProductName, true
@@ -804,7 +811,7 @@ func (o *ListInstancesResponseData) SetProductName(v string) {
 
 // GetDefaultUser returns the DefaultUser field value if set, zero value otherwise.
 func (o *ListInstancesResponseData) GetDefaultUser() string {
-	if o == nil || o.DefaultUser == nil {
+	if o == nil || IsNil(o.DefaultUser) {
 		var ret string
 		return ret
 	}
@@ -814,7 +821,7 @@ func (o *ListInstancesResponseData) GetDefaultUser() string {
 // GetDefaultUserOk returns a tuple with the DefaultUser field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetDefaultUserOk() (*string, bool) {
-	if o == nil || o.DefaultUser == nil {
+	if o == nil || IsNil(o.DefaultUser) {
 		return nil, false
 	}
 	return o.DefaultUser, true
@@ -822,7 +829,7 @@ func (o *ListInstancesResponseData) GetDefaultUserOk() (*string, bool) {
 
 // HasDefaultUser returns a boolean if a field has been set.
 func (o *ListInstancesResponseData) HasDefaultUser() bool {
-	if o != nil && o.DefaultUser != nil {
+	if o != nil && !IsNil(o.DefaultUser) {
 		return true
 	}
 
@@ -847,7 +854,7 @@ func (o *ListInstancesResponseData) GetApplicationId() string {
 // GetApplicationIdOk returns a tuple with the ApplicationId field value
 // and a boolean to check if the value has been set.
 func (o *ListInstancesResponseData) GetApplicationIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ApplicationId, true
@@ -859,98 +866,114 @@ func (o *ListInstancesResponseData) SetApplicationId(v string) {
 }
 
 func (o ListInstancesResponseData) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["additionalIps"] = o.AdditionalIps
-	}
-	if true {
-		toSerialize["name"] = o.Name
-	}
-	if true {
-		toSerialize["displayName"] = o.DisplayName
-	}
-	if true {
-		toSerialize["instanceId"] = o.InstanceId
-	}
-	if true {
-		toSerialize["dataCenter"] = o.DataCenter
-	}
-	if true {
-		toSerialize["region"] = o.Region
-	}
-	if true {
-		toSerialize["regionName"] = o.RegionName
-	}
-	if true {
-		toSerialize["productId"] = o.ProductId
-	}
-	if true {
-		toSerialize["imageId"] = o.ImageId
-	}
-	if true {
-		toSerialize["ipConfig"] = o.IpConfig
-	}
-	if true {
-		toSerialize["macAddress"] = o.MacAddress
-	}
-	if true {
-		toSerialize["ramMb"] = o.RamMb
-	}
-	if true {
-		toSerialize["cpuCores"] = o.CpuCores
-	}
-	if true {
-		toSerialize["osType"] = o.OsType
-	}
-	if true {
-		toSerialize["diskMb"] = o.DiskMb
-	}
-	if true {
-		toSerialize["sshKeys"] = o.SshKeys
-	}
-	if true {
-		toSerialize["createdDate"] = o.CreatedDate
-	}
-	if true {
-		toSerialize["cancelDate"] = o.CancelDate
-	}
-	if true {
-		toSerialize["status"] = o.Status
-	}
-	if true {
-		toSerialize["vHostId"] = o.VHostId
-	}
-	if true {
-		toSerialize["vHostNumber"] = o.VHostNumber
-	}
-	if true {
-		toSerialize["vHostName"] = o.VHostName
-	}
-	if true {
-		toSerialize["addOns"] = o.AddOns
-	}
-	if o.ErrorMessage != nil {
-		toSerialize["errorMessage"] = o.ErrorMessage
-	}
-	if true {
-		toSerialize["productType"] = o.ProductType
-	}
-	if true {
-		toSerialize["productName"] = o.ProductName
-	}
-	if o.DefaultUser != nil {
-		toSerialize["defaultUser"] = o.DefaultUser
-	}
-	if true {
-		toSerialize["applicationId"] = o.ApplicationId
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o ListInstancesResponseData) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["additionalIps"] = o.AdditionalIps
+	toSerialize["name"] = o.Name
+	toSerialize["displayName"] = o.DisplayName
+	toSerialize["instanceId"] = o.InstanceId
+	toSerialize["dataCenter"] = o.DataCenter
+	toSerialize["region"] = o.Region
+	toSerialize["regionName"] = o.RegionName
+	toSerialize["productId"] = o.ProductId
+	toSerialize["imageId"] = o.ImageId
+	toSerialize["ipConfig"] = o.IpConfig
+	toSerialize["macAddress"] = o.MacAddress
+	toSerialize["ramMb"] = o.RamMb
+	toSerialize["cpuCores"] = o.CpuCores
+	toSerialize["osType"] = o.OsType
+	toSerialize["diskMb"] = o.DiskMb
+	toSerialize["sshKeys"] = o.SshKeys
+	toSerialize["createdDate"] = o.CreatedDate
+	toSerialize["cancelDate"] = o.CancelDate
+	toSerialize["status"] = o.Status
+	toSerialize["vHostId"] = o.VHostId
+	toSerialize["vHostNumber"] = o.VHostNumber
+	toSerialize["vHostName"] = o.VHostName
+	toSerialize["addOns"] = o.AddOns
+	if !IsNil(o.ErrorMessage) {
+		toSerialize["errorMessage"] = o.ErrorMessage
+	}
+	toSerialize["productType"] = o.ProductType
+	toSerialize["productName"] = o.ProductName
+	if !IsNil(o.DefaultUser) {
+		toSerialize["defaultUser"] = o.DefaultUser
+	}
+	toSerialize["applicationId"] = o.ApplicationId
+	return toSerialize, nil
+}
+
+func (o *ListInstancesResponseData) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"additionalIps",
+		"name",
+		"displayName",
+		"instanceId",
+		"dataCenter",
+		"region",
+		"regionName",
+		"productId",
+		"imageId",
+		"ipConfig",
+		"macAddress",
+		"ramMb",
+		"cpuCores",
+		"osType",
+		"diskMb",
+		"sshKeys",
+		"createdDate",
+		"cancelDate",
+		"status",
+		"vHostId",
+		"vHostNumber",
+		"vHostName",
+		"addOns",
+		"productType",
+		"productName",
+		"applicationId",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varListInstancesResponseData := _ListInstancesResponseData{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varListInstancesResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInstancesResponseData(varListInstancesResponseData)
+
+	return err
 }
 
 type NullableListInstancesResponseData struct {

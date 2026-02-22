@@ -13,25 +13,21 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// TagsApiService TagsApi service
-type TagsApiService service
+// TagsAPIService TagsAPI service
+type TagsAPIService service
 
 type ApiCreateTagRequest struct {
-	ctx _context.Context
-	ApiService *TagsApiService
+	ctx context.Context
+	ApiService *TagsAPIService
 	xRequestId *string
 	createTagRequest *CreateTagRequest
 	xTraceId *string
@@ -42,17 +38,19 @@ func (r ApiCreateTagRequest) XRequestId(xRequestId string) ApiCreateTagRequest {
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCreateTagRequest) CreateTagRequest(createTagRequest CreateTagRequest) ApiCreateTagRequest {
 	r.createTagRequest = &createTagRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCreateTagRequest) XTraceId(xTraceId string) ApiCreateTagRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCreateTagRequest) Execute() (CreateTagResponse, *_nethttp.Response, error) {
+func (r ApiCreateTagRequest) Execute() (*CreateTagResponse, *http.Response, error) {
 	return r.ApiService.CreateTagExecute(r)
 }
 
@@ -61,10 +59,10 @@ CreateTag Create a new tag
 
 Create a new tag in your account with attribute name and optional attribute color.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiCreateTagRequest
 */
-func (a *TagsApiService) CreateTag(ctx _context.Context) ApiCreateTagRequest {
+func (a *TagsAPIService) CreateTag(ctx context.Context) ApiCreateTagRequest {
 	return ApiCreateTagRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -73,26 +71,24 @@ func (a *TagsApiService) CreateTag(ctx _context.Context) ApiCreateTagRequest {
 
 // Execute executes the request
 //  @return CreateTagResponse
-func (a *TagsApiService) CreateTagExecute(r ApiCreateTagRequest) (CreateTagResponse, *_nethttp.Response, error) {
+func (a *TagsAPIService) CreateTagExecute(r ApiCreateTagRequest) (*CreateTagResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  CreateTagResponse
+		formFiles            []formFile
+		localVarReturnValue  *CreateTagResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagsApiService.CreateTag")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagsAPIService.CreateTag")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/tags"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -117,13 +113,13 @@ func (a *TagsApiService) CreateTagExecute(r ApiCreateTagRequest) (CreateTagRespo
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.createTagRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -133,15 +129,15 @@ func (a *TagsApiService) CreateTagExecute(r ApiCreateTagRequest) (CreateTagRespo
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -150,7 +146,7 @@ func (a *TagsApiService) CreateTagExecute(r ApiCreateTagRequest) (CreateTagRespo
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -161,8 +157,8 @@ func (a *TagsApiService) CreateTagExecute(r ApiCreateTagRequest) (CreateTagRespo
 }
 
 type ApiDeleteTagRequest struct {
-	ctx _context.Context
-	ApiService *TagsApiService
+	ctx context.Context
+	ApiService *TagsAPIService
 	xRequestId *string
 	tagId int64
 	xTraceId *string
@@ -173,13 +169,14 @@ func (r ApiDeleteTagRequest) XRequestId(xRequestId string) ApiDeleteTagRequest {
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiDeleteTagRequest) XTraceId(xTraceId string) ApiDeleteTagRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiDeleteTagRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiDeleteTagRequest) Execute() (*http.Response, error) {
 	return r.ApiService.DeleteTagExecute(r)
 }
 
@@ -188,11 +185,11 @@ DeleteTag Delete existing tag by id
 
 Your tag can be deleted if it is not assigned to any resource on your account. Check tag assigments before deleting tag.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param tagId The identifier of the tag
  @return ApiDeleteTagRequest
 */
-func (a *TagsApiService) DeleteTag(ctx _context.Context, tagId int64) ApiDeleteTagRequest {
+func (a *TagsAPIService) DeleteTag(ctx context.Context, tagId int64) ApiDeleteTagRequest {
 	return ApiDeleteTagRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -201,26 +198,24 @@ func (a *TagsApiService) DeleteTag(ctx _context.Context, tagId int64) ApiDeleteT
 }
 
 // Execute executes the request
-func (a *TagsApiService) DeleteTagExecute(r ApiDeleteTagRequest) (*_nethttp.Response, error) {
+func (a *TagsAPIService) DeleteTagExecute(r ApiDeleteTagRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagsApiService.DeleteTag")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagsAPIService.DeleteTag")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/tags/{tagId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"tagId"+"}", _neturl.PathEscape(parameterToString(r.tagId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"tagId"+"}", url.PathEscape(parameterValueToString(r.tagId, "tagId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -242,11 +237,11 @@ func (a *TagsApiService) DeleteTagExecute(r ApiDeleteTagRequest) (*_nethttp.Resp
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -256,15 +251,15 @@ func (a *TagsApiService) DeleteTagExecute(r ApiDeleteTagRequest) (*_nethttp.Resp
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -275,8 +270,8 @@ func (a *TagsApiService) DeleteTagExecute(r ApiDeleteTagRequest) (*_nethttp.Resp
 }
 
 type ApiRetrieveTagRequest struct {
-	ctx _context.Context
-	ApiService *TagsApiService
+	ctx context.Context
+	ApiService *TagsAPIService
 	xRequestId *string
 	tagId int64
 	xTraceId *string
@@ -287,13 +282,14 @@ func (r ApiRetrieveTagRequest) XRequestId(xRequestId string) ApiRetrieveTagReque
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveTagRequest) XTraceId(xTraceId string) ApiRetrieveTagRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveTagRequest) Execute() (FindTagResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveTagRequest) Execute() (*FindTagResponse, *http.Response, error) {
 	return r.ApiService.RetrieveTagExecute(r)
 }
 
@@ -302,11 +298,11 @@ RetrieveTag Get specific tag by id
 
 Get attributes values to a specific tag on your account.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param tagId The identifier of the tag
  @return ApiRetrieveTagRequest
 */
-func (a *TagsApiService) RetrieveTag(ctx _context.Context, tagId int64) ApiRetrieveTagRequest {
+func (a *TagsAPIService) RetrieveTag(ctx context.Context, tagId int64) ApiRetrieveTagRequest {
 	return ApiRetrieveTagRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -316,27 +312,25 @@ func (a *TagsApiService) RetrieveTag(ctx _context.Context, tagId int64) ApiRetri
 
 // Execute executes the request
 //  @return FindTagResponse
-func (a *TagsApiService) RetrieveTagExecute(r ApiRetrieveTagRequest) (FindTagResponse, *_nethttp.Response, error) {
+func (a *TagsAPIService) RetrieveTagExecute(r ApiRetrieveTagRequest) (*FindTagResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  FindTagResponse
+		formFiles            []formFile
+		localVarReturnValue  *FindTagResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagsApiService.RetrieveTag")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagsAPIService.RetrieveTag")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/tags/{tagId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"tagId"+"}", _neturl.PathEscape(parameterToString(r.tagId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"tagId"+"}", url.PathEscape(parameterValueToString(r.tagId, "tagId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -358,11 +352,11 @@ func (a *TagsApiService) RetrieveTagExecute(r ApiRetrieveTagRequest) (FindTagRes
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -372,15 +366,15 @@ func (a *TagsApiService) RetrieveTagExecute(r ApiRetrieveTagRequest) (FindTagRes
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -389,7 +383,7 @@ func (a *TagsApiService) RetrieveTagExecute(r ApiRetrieveTagRequest) (FindTagRes
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -400,8 +394,8 @@ func (a *TagsApiService) RetrieveTagExecute(r ApiRetrieveTagRequest) (FindTagRes
 }
 
 type ApiRetrieveTagListRequest struct {
-	ctx _context.Context
-	ApiService *TagsApiService
+	ctx context.Context
+	ApiService *TagsAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -415,33 +409,38 @@ func (r ApiRetrieveTagListRequest) XRequestId(xRequestId string) ApiRetrieveTagL
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveTagListRequest) XTraceId(xTraceId string) ApiRetrieveTagListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveTagListRequest) Page(page int64) ApiRetrieveTagListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveTagListRequest) Size(size int64) ApiRetrieveTagListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveTagListRequest) OrderBy(orderBy []string) ApiRetrieveTagListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // Filter as substring match for tag names. Tags may contain letters, numbers, colons, dashes, and underscores. There is a limit of 255 characters per tag.
 func (r ApiRetrieveTagListRequest) Name(name string) ApiRetrieveTagListRequest {
 	r.name = &name
 	return r
 }
 
-func (r ApiRetrieveTagListRequest) Execute() (ListTagResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveTagListRequest) Execute() (*ListTagResponse, *http.Response, error) {
 	return r.ApiService.RetrieveTagListExecute(r)
 }
 
@@ -450,10 +449,10 @@ RetrieveTagList List tags
 
 List and filter all tags in your account
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveTagListRequest
 */
-func (a *TagsApiService) RetrieveTagList(ctx _context.Context) ApiRetrieveTagListRequest {
+func (a *TagsAPIService) RetrieveTagList(ctx context.Context) ApiRetrieveTagListRequest {
 	return ApiRetrieveTagListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -462,49 +461,47 @@ func (a *TagsApiService) RetrieveTagList(ctx _context.Context) ApiRetrieveTagLis
 
 // Execute executes the request
 //  @return ListTagResponse
-func (a *TagsApiService) RetrieveTagListExecute(r ApiRetrieveTagListRequest) (ListTagResponse, *_nethttp.Response, error) {
+func (a *TagsAPIService) RetrieveTagListExecute(r ApiRetrieveTagListRequest) (*ListTagResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListTagResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListTagResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagsApiService.RetrieveTagList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagsAPIService.RetrieveTagList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/tags"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.name != nil {
-		localVarQueryParams.Add("name", parameterToString(*r.name, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "name", r.name, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -523,11 +520,11 @@ func (a *TagsApiService) RetrieveTagListExecute(r ApiRetrieveTagListRequest) (Li
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -537,15 +534,15 @@ func (a *TagsApiService) RetrieveTagListExecute(r ApiRetrieveTagListRequest) (Li
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -554,7 +551,7 @@ func (a *TagsApiService) RetrieveTagListExecute(r ApiRetrieveTagListRequest) (Li
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -565,8 +562,8 @@ func (a *TagsApiService) RetrieveTagListExecute(r ApiRetrieveTagListRequest) (Li
 }
 
 type ApiUpdateTagRequest struct {
-	ctx _context.Context
-	ApiService *TagsApiService
+	ctx context.Context
+	ApiService *TagsAPIService
 	xRequestId *string
 	tagId int64
 	updateTagRequest *UpdateTagRequest
@@ -578,17 +575,19 @@ func (r ApiUpdateTagRequest) XRequestId(xRequestId string) ApiUpdateTagRequest {
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiUpdateTagRequest) UpdateTagRequest(updateTagRequest UpdateTagRequest) ApiUpdateTagRequest {
 	r.updateTagRequest = &updateTagRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiUpdateTagRequest) XTraceId(xTraceId string) ApiUpdateTagRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiUpdateTagRequest) Execute() (UpdateTagResponse, *_nethttp.Response, error) {
+func (r ApiUpdateTagRequest) Execute() (*UpdateTagResponse, *http.Response, error) {
 	return r.ApiService.UpdateTagExecute(r)
 }
 
@@ -597,11 +596,11 @@ UpdateTag Update specific tag by id
 
 Update attributes to your tag. Attributes are optional. If not set, the attributes will retain their original values.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param tagId The identifier of the tag
  @return ApiUpdateTagRequest
 */
-func (a *TagsApiService) UpdateTag(ctx _context.Context, tagId int64) ApiUpdateTagRequest {
+func (a *TagsAPIService) UpdateTag(ctx context.Context, tagId int64) ApiUpdateTagRequest {
 	return ApiUpdateTagRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -611,27 +610,25 @@ func (a *TagsApiService) UpdateTag(ctx _context.Context, tagId int64) ApiUpdateT
 
 // Execute executes the request
 //  @return UpdateTagResponse
-func (a *TagsApiService) UpdateTagExecute(r ApiUpdateTagRequest) (UpdateTagResponse, *_nethttp.Response, error) {
+func (a *TagsAPIService) UpdateTagExecute(r ApiUpdateTagRequest) (*UpdateTagResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPatch
+		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  UpdateTagResponse
+		formFiles            []formFile
+		localVarReturnValue  *UpdateTagResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagsApiService.UpdateTag")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TagsAPIService.UpdateTag")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/tags/{tagId}"
-	localVarPath = strings.Replace(localVarPath, "{"+"tagId"+"}", _neturl.PathEscape(parameterToString(r.tagId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"tagId"+"}", url.PathEscape(parameterValueToString(r.tagId, "tagId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -656,13 +653,13 @@ func (a *TagsApiService) UpdateTagExecute(r ApiUpdateTagRequest) (UpdateTagRespo
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.updateTagRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -672,15 +669,15 @@ func (a *TagsApiService) UpdateTagExecute(r ApiUpdateTagRequest) (UpdateTagRespo
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -689,7 +686,7 @@ func (a *TagsApiService) UpdateTagExecute(r ApiUpdateTagRequest) (UpdateTagRespo
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

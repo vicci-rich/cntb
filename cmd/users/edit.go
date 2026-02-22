@@ -24,7 +24,7 @@ var userEditCmd = &cobra.Command{
 	Long:  `Modify an existing user in your editor`,
 	Run: func(cmd *cobra.Command, args []string) {
 		// get original content
-		resp, httpResp, err := client.ApiClient().UsersApi.RetrieveUser(context.Background(), editUserId).XRequestId(uuid.NewV4().String()).Execute()
+		resp, httpResp, err := client.ApiClient().UsersAPI.RetrieveUser(context.Background(), editUserId).XRequestId(uuid.NewV4().String()).Execute()
 
 		util.HandleErrors(err, httpResp, "while editing users")
 
@@ -52,7 +52,7 @@ var userEditCmd = &cobra.Command{
 		normalizedContent, _ := json.Marshal(normalized[0])
 		var requestFromNewContent userManagementClient.UpdateUserRequest
 		json.Unmarshal(normalizedContent, &requestFromNewContent)
-		requestFromNewContent.Roles = &roleIds
+		requestFromNewContent.Roles = roleIds
 		originalContent, _ := json.MarshalIndent(requestFromNewContent, "", "  ")
 
 		// launch editor with originalContent and expect newContent to be returned
@@ -72,7 +72,7 @@ var userEditCmd = &cobra.Command{
 			// merge updateUserRequest with one from file to have the defaults there
 			json.NewDecoder(strings.NewReader(string(newContent))).Decode(&updateUserRequest)
 
-			resp, httpResp, err := client.ApiClient().UsersApi.UpdateUser(context.Background(), editUserId).
+			resp, httpResp, err := client.ApiClient().UsersAPI.UpdateUser(context.Background(), editUserId).
 				XRequestId(uuid.NewV4().String()).UpdateUserRequest(updateUserRequest).Execute()
 
 			util.HandleErrors(err, httpResp, "while editing users")

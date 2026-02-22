@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the AutoScalingTypeRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &AutoScalingTypeRequest{}
 
 // AutoScalingTypeRequest struct for AutoScalingTypeRequest
 type AutoScalingTypeRequest struct {
@@ -22,6 +27,8 @@ type AutoScalingTypeRequest struct {
 	// Autoscaling size limit for the current object storage.
 	SizeLimitTB float64 `json:"sizeLimitTB"`
 }
+
+type _AutoScalingTypeRequest AutoScalingTypeRequest
 
 // NewAutoScalingTypeRequest instantiates a new AutoScalingTypeRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -55,7 +62,7 @@ func (o *AutoScalingTypeRequest) GetState() string {
 // GetStateOk returns a tuple with the State field value
 // and a boolean to check if the value has been set.
 func (o *AutoScalingTypeRequest) GetStateOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.State, true
@@ -79,7 +86,7 @@ func (o *AutoScalingTypeRequest) GetSizeLimitTB() float64 {
 // GetSizeLimitTBOk returns a tuple with the SizeLimitTB field value
 // and a boolean to check if the value has been set.
 func (o *AutoScalingTypeRequest) GetSizeLimitTBOk() (*float64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.SizeLimitTB, true
@@ -91,14 +98,56 @@ func (o *AutoScalingTypeRequest) SetSizeLimitTB(v float64) {
 }
 
 func (o AutoScalingTypeRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["state"] = o.State
-	}
-	if true {
-		toSerialize["sizeLimitTB"] = o.SizeLimitTB
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o AutoScalingTypeRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["state"] = o.State
+	toSerialize["sizeLimitTB"] = o.SizeLimitTB
+	return toSerialize, nil
+}
+
+func (o *AutoScalingTypeRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"state",
+		"sizeLimitTB",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varAutoScalingTypeRequest := _AutoScalingTypeRequest{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varAutoScalingTypeRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutoScalingTypeRequest(varAutoScalingTypeRequest)
+
+	return err
 }
 
 type NullableAutoScalingTypeRequest struct {

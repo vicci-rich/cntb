@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CreateCustomImageRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CreateCustomImageRequest{}
 
 // CreateCustomImageRequest struct for CreateCustomImageRequest
 type CreateCustomImageRequest struct {
@@ -28,6 +33,8 @@ type CreateCustomImageRequest struct {
 	// Version number to distinguish the contents of an image. Could be the version of the operating system for example.
 	Version string `json:"version"`
 }
+
+type _CreateCustomImageRequest CreateCustomImageRequest
 
 // NewCreateCustomImageRequest instantiates a new CreateCustomImageRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -63,7 +70,7 @@ func (o *CreateCustomImageRequest) GetName() string {
 // GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *CreateCustomImageRequest) GetNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Name, true
@@ -76,7 +83,7 @@ func (o *CreateCustomImageRequest) SetName(v string) {
 
 // GetDescription returns the Description field value if set, zero value otherwise.
 func (o *CreateCustomImageRequest) GetDescription() string {
-	if o == nil || o.Description == nil {
+	if o == nil || IsNil(o.Description) {
 		var ret string
 		return ret
 	}
@@ -86,7 +93,7 @@ func (o *CreateCustomImageRequest) GetDescription() string {
 // GetDescriptionOk returns a tuple with the Description field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateCustomImageRequest) GetDescriptionOk() (*string, bool) {
-	if o == nil || o.Description == nil {
+	if o == nil || IsNil(o.Description) {
 		return nil, false
 	}
 	return o.Description, true
@@ -94,7 +101,7 @@ func (o *CreateCustomImageRequest) GetDescriptionOk() (*string, bool) {
 
 // HasDescription returns a boolean if a field has been set.
 func (o *CreateCustomImageRequest) HasDescription() bool {
-	if o != nil && o.Description != nil {
+	if o != nil && !IsNil(o.Description) {
 		return true
 	}
 
@@ -119,7 +126,7 @@ func (o *CreateCustomImageRequest) GetUrl() string {
 // GetUrlOk returns a tuple with the Url field value
 // and a boolean to check if the value has been set.
 func (o *CreateCustomImageRequest) GetUrlOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Url, true
@@ -143,7 +150,7 @@ func (o *CreateCustomImageRequest) GetOsType() string {
 // GetOsTypeOk returns a tuple with the OsType field value
 // and a boolean to check if the value has been set.
 func (o *CreateCustomImageRequest) GetOsTypeOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.OsType, true
@@ -167,7 +174,7 @@ func (o *CreateCustomImageRequest) GetVersion() string {
 // GetVersionOk returns a tuple with the Version field value
 // and a boolean to check if the value has been set.
 func (o *CreateCustomImageRequest) GetVersionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Version, true
@@ -179,23 +186,63 @@ func (o *CreateCustomImageRequest) SetVersion(v string) {
 }
 
 func (o CreateCustomImageRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["name"] = o.Name
-	}
-	if o.Description != nil {
-		toSerialize["description"] = o.Description
-	}
-	if true {
-		toSerialize["url"] = o.Url
-	}
-	if true {
-		toSerialize["osType"] = o.OsType
-	}
-	if true {
-		toSerialize["version"] = o.Version
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CreateCustomImageRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["name"] = o.Name
+	if !IsNil(o.Description) {
+		toSerialize["description"] = o.Description
+	}
+	toSerialize["url"] = o.Url
+	toSerialize["osType"] = o.OsType
+	toSerialize["version"] = o.Version
+	return toSerialize, nil
+}
+
+func (o *CreateCustomImageRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"name",
+		"url",
+		"osType",
+		"version",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreateCustomImageRequest := _CreateCustomImageRequest{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreateCustomImageRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateCustomImageRequest(varCreateCustomImageRequest)
+
+	return err
 }
 
 type NullableCreateCustomImageRequest struct {

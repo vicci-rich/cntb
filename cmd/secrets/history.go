@@ -20,7 +20,7 @@ var secretsHistoryCmd = &cobra.Command{
 	Long:  `Show what happend to your secrets over time.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		historyRequest := client.ApiClient().
-			SecretsAuditsApi.RetrieveSecretAuditsList(context.Background()).
+			SecretsAuditsAPI.RetrieveSecretAuditsList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).
 			Size(contaboCmd.Size).

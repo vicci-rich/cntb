@@ -45,7 +45,7 @@ var tagUpdateCmd = &cobra.Command{
 			json.NewDecoder(strings.NewReader(string(content))).Decode(&updateTagRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().TagsApi.
+		resp, httpResp, err := client.ApiClient().TagsAPI.
 			UpdateTag(context.Background(), updateTagId).UpdateTagRequest(updateTagRequest).
 			XRequestId(uuid.NewV4().String()).Execute()
 

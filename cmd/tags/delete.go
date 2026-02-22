@@ -18,7 +18,7 @@ var tagDeleteCmd = &cobra.Command{
 	Short: "Deletes a specific tag.",
 	Long:  `Specify a tag id to delete the specified tag. A tag might not be deleted if it is still assigned.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		httpResp, err := client.ApiClient().TagsApi.
+		httpResp, err := client.ApiClient().TagsAPI.
 			DeleteTag(context.Background(), deleteTagId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

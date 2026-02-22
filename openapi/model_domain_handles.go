@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the DomainHandles type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &DomainHandles{}
 
 // DomainHandles struct for DomainHandles
 type DomainHandles struct {
@@ -26,6 +31,8 @@ type DomainHandles struct {
 	// Domain's zone handle
 	Zone string `json:"zone"`
 }
+
+type _DomainHandles DomainHandles
 
 // NewDomainHandles instantiates a new DomainHandles object
 // This constructor will assign default values to properties that have it defined,
@@ -61,7 +68,7 @@ func (o *DomainHandles) GetOwner() string {
 // GetOwnerOk returns a tuple with the Owner field value
 // and a boolean to check if the value has been set.
 func (o *DomainHandles) GetOwnerOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Owner, true
@@ -85,7 +92,7 @@ func (o *DomainHandles) GetAdmin() string {
 // GetAdminOk returns a tuple with the Admin field value
 // and a boolean to check if the value has been set.
 func (o *DomainHandles) GetAdminOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Admin, true
@@ -109,7 +116,7 @@ func (o *DomainHandles) GetTech() string {
 // GetTechOk returns a tuple with the Tech field value
 // and a boolean to check if the value has been set.
 func (o *DomainHandles) GetTechOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Tech, true
@@ -133,7 +140,7 @@ func (o *DomainHandles) GetZone() string {
 // GetZoneOk returns a tuple with the Zone field value
 // and a boolean to check if the value has been set.
 func (o *DomainHandles) GetZoneOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Zone, true
@@ -145,20 +152,60 @@ func (o *DomainHandles) SetZone(v string) {
 }
 
 func (o DomainHandles) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["owner"] = o.Owner
-	}
-	if true {
-		toSerialize["admin"] = o.Admin
-	}
-	if true {
-		toSerialize["tech"] = o.Tech
-	}
-	if true {
-		toSerialize["zone"] = o.Zone
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o DomainHandles) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["owner"] = o.Owner
+	toSerialize["admin"] = o.Admin
+	toSerialize["tech"] = o.Tech
+	toSerialize["zone"] = o.Zone
+	return toSerialize, nil
+}
+
+func (o *DomainHandles) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"owner",
+		"admin",
+		"tech",
+		"zone",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varDomainHandles := _DomainHandles{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varDomainHandles)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DomainHandles(varDomainHandles)
+
+	return err
 }
 
 type NullableDomainHandles struct {

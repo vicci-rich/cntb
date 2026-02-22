@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the DnsZoneResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &DnsZoneResponse{}
 
 // DnsZoneResponse struct for DnsZoneResponse
 type DnsZoneResponse struct {
@@ -24,6 +29,8 @@ type DnsZoneResponse struct {
 	// Zone name
 	ZoneName string `json:"zoneName"`
 }
+
+type _DnsZoneResponse DnsZoneResponse
 
 // NewDnsZoneResponse instantiates a new DnsZoneResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -58,7 +65,7 @@ func (o *DnsZoneResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *DnsZoneResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -82,7 +89,7 @@ func (o *DnsZoneResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *DnsZoneResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -106,7 +113,7 @@ func (o *DnsZoneResponse) GetZoneName() string {
 // GetZoneNameOk returns a tuple with the ZoneName field value
 // and a boolean to check if the value has been set.
 func (o *DnsZoneResponse) GetZoneNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ZoneName, true
@@ -118,17 +125,58 @@ func (o *DnsZoneResponse) SetZoneName(v string) {
 }
 
 func (o DnsZoneResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["zoneName"] = o.ZoneName
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o DnsZoneResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["zoneName"] = o.ZoneName
+	return toSerialize, nil
+}
+
+func (o *DnsZoneResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"zoneName",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varDnsZoneResponse := _DnsZoneResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varDnsZoneResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DnsZoneResponse(varDnsZoneResponse)
+
+	return err
 }
 
 type NullableDnsZoneResponse struct {

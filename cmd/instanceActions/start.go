@@ -23,7 +23,7 @@ var startInstanceCmd = &cobra.Command{
 	Example: `cntb start instance 12345`,
 	Run: func(cmd *cobra.Command, args []string) {
 		resp, httpResp, err := client.ApiClient().
-			InstanceActionsApi.Start(context.Background(), startInstanceId).
+			InstanceActionsAPI.Start(context.Background(), startInstanceId).
 			XRequestId(uuid.NewV4().String()).Execute()
 
 		util.HandleErrors(err, httpResp, "while starting instance")

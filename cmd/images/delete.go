@@ -18,7 +18,7 @@ var deleteCmd = &cobra.Command{
 	Long:    `Delete an image you created by its id.`,
 	Example: `cntb delete image 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d`,
 	Run: func(cmd *cobra.Command, args []string) {
-		httpResp, err := client.ApiClient().ImagesApi.
+		httpResp, err := client.ApiClient().ImagesAPI.
 			DeleteImage(context.Background(), deleteImageId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

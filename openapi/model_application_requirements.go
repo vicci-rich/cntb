@@ -15,6 +15,9 @@ import (
 	"encoding/json"
 )
 
+// checks if the ApplicationRequirements type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ApplicationRequirements{}
+
 // ApplicationRequirements struct for ApplicationRequirements
 type ApplicationRequirements struct {
 	// Application minimum requirements
@@ -42,7 +45,7 @@ func NewApplicationRequirementsWithDefaults() *ApplicationRequirements {
 
 // GetMinimum returns the Minimum field value if set, zero value otherwise.
 func (o *ApplicationRequirements) GetMinimum() MinimumRequirements {
-	if o == nil || o.Minimum == nil {
+	if o == nil || IsNil(o.Minimum) {
 		var ret MinimumRequirements
 		return ret
 	}
@@ -52,7 +55,7 @@ func (o *ApplicationRequirements) GetMinimum() MinimumRequirements {
 // GetMinimumOk returns a tuple with the Minimum field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ApplicationRequirements) GetMinimumOk() (*MinimumRequirements, bool) {
-	if o == nil || o.Minimum == nil {
+	if o == nil || IsNil(o.Minimum) {
 		return nil, false
 	}
 	return o.Minimum, true
@@ -60,7 +63,7 @@ func (o *ApplicationRequirements) GetMinimumOk() (*MinimumRequirements, bool) {
 
 // HasMinimum returns a boolean if a field has been set.
 func (o *ApplicationRequirements) HasMinimum() bool {
-	if o != nil && o.Minimum != nil {
+	if o != nil && !IsNil(o.Minimum) {
 		return true
 	}
 
@@ -74,7 +77,7 @@ func (o *ApplicationRequirements) SetMinimum(v MinimumRequirements) {
 
 // GetOptimal returns the Optimal field value if set, zero value otherwise.
 func (o *ApplicationRequirements) GetOptimal() OptimalRequirements {
-	if o == nil || o.Optimal == nil {
+	if o == nil || IsNil(o.Optimal) {
 		var ret OptimalRequirements
 		return ret
 	}
@@ -84,7 +87,7 @@ func (o *ApplicationRequirements) GetOptimal() OptimalRequirements {
 // GetOptimalOk returns a tuple with the Optimal field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ApplicationRequirements) GetOptimalOk() (*OptimalRequirements, bool) {
-	if o == nil || o.Optimal == nil {
+	if o == nil || IsNil(o.Optimal) {
 		return nil, false
 	}
 	return o.Optimal, true
@@ -92,7 +95,7 @@ func (o *ApplicationRequirements) GetOptimalOk() (*OptimalRequirements, bool) {
 
 // HasOptimal returns a boolean if a field has been set.
 func (o *ApplicationRequirements) HasOptimal() bool {
-	if o != nil && o.Optimal != nil {
+	if o != nil && !IsNil(o.Optimal) {
 		return true
 	}
 
@@ -105,14 +108,22 @@ func (o *ApplicationRequirements) SetOptimal(v OptimalRequirements) {
 }
 
 func (o ApplicationRequirements) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.Minimum != nil {
-		toSerialize["minimum"] = o.Minimum
-	}
-	if o.Optimal != nil {
-		toSerialize["optimal"] = o.Optimal
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o ApplicationRequirements) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Minimum) {
+		toSerialize["minimum"] = o.Minimum
+	}
+	if !IsNil(o.Optimal) {
+		toSerialize["optimal"] = o.Optimal
+	}
+	return toSerialize, nil
 }
 
 type NullableApplicationRequirements struct {

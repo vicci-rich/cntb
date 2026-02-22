@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the IpV6 type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &IpV6{}
 
 // IpV6 struct for IpV6
 type IpV6 struct {
@@ -24,6 +29,8 @@ type IpV6 struct {
 	// Gateway
 	Gateway string `json:"gateway"`
 }
+
+type _IpV6 IpV6
 
 // NewIpV6 instantiates a new IpV6 object
 // This constructor will assign default values to properties that have it defined,
@@ -58,7 +65,7 @@ func (o *IpV6) GetIp() string {
 // GetIpOk returns a tuple with the Ip field value
 // and a boolean to check if the value has been set.
 func (o *IpV6) GetIpOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Ip, true
@@ -82,7 +89,7 @@ func (o *IpV6) GetNetmaskCidr() int32 {
 // GetNetmaskCidrOk returns a tuple with the NetmaskCidr field value
 // and a boolean to check if the value has been set.
 func (o *IpV6) GetNetmaskCidrOk() (*int32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.NetmaskCidr, true
@@ -106,7 +113,7 @@ func (o *IpV6) GetGateway() string {
 // GetGatewayOk returns a tuple with the Gateway field value
 // and a boolean to check if the value has been set.
 func (o *IpV6) GetGatewayOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Gateway, true
@@ -118,17 +125,58 @@ func (o *IpV6) SetGateway(v string) {
 }
 
 func (o IpV6) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["ip"] = o.Ip
-	}
-	if true {
-		toSerialize["netmaskCidr"] = o.NetmaskCidr
-	}
-	if true {
-		toSerialize["gateway"] = o.Gateway
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o IpV6) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["ip"] = o.Ip
+	toSerialize["netmaskCidr"] = o.NetmaskCidr
+	toSerialize["gateway"] = o.Gateway
+	return toSerialize, nil
+}
+
+func (o *IpV6) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"ip",
+		"netmaskCidr",
+		"gateway",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varIpV6 := _IpV6{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varIpV6)
+
+	if err != nil {
+		return err
+	}
+
+	*o = IpV6(varIpV6)
+
+	return err
 }
 
 type NullableIpV6 struct {

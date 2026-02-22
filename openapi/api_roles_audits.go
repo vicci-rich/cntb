@@ -13,24 +13,20 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// RolesAuditsApiService RolesAuditsApi service
-type RolesAuditsApiService service
+// RolesAuditsAPIService RolesAuditsAPI service
+type RolesAuditsAPIService service
 
 type ApiRetrieveRoleAuditsListRequest struct {
-	ctx _context.Context
-	ApiService *RolesAuditsApiService
+	ctx context.Context
+	ApiService *RolesAuditsAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -48,53 +44,62 @@ func (r ApiRetrieveRoleAuditsListRequest) XRequestId(xRequestId string) ApiRetri
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveRoleAuditsListRequest) XTraceId(xTraceId string) ApiRetrieveRoleAuditsListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveRoleAuditsListRequest) Page(page int64) ApiRetrieveRoleAuditsListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveRoleAuditsListRequest) Size(size int64) ApiRetrieveRoleAuditsListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveRoleAuditsListRequest) OrderBy(orderBy []string) ApiRetrieveRoleAuditsListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // The identifier of the role.
 func (r ApiRetrieveRoleAuditsListRequest) RoleId(roleId int64) ApiRetrieveRoleAuditsListRequest {
 	r.roleId = &roleId
 	return r
 }
+
 // The requestId of the API call which led to the change.
 func (r ApiRetrieveRoleAuditsListRequest) RequestId(requestId string) ApiRetrieveRoleAuditsListRequest {
 	r.requestId = &requestId
 	return r
 }
+
 // changedBy of the user which led to the change.
 func (r ApiRetrieveRoleAuditsListRequest) ChangedBy(changedBy string) ApiRetrieveRoleAuditsListRequest {
 	r.changedBy = &changedBy
 	return r
 }
+
 // Start of search time range.
 func (r ApiRetrieveRoleAuditsListRequest) StartDate(startDate string) ApiRetrieveRoleAuditsListRequest {
 	r.startDate = &startDate
 	return r
 }
+
 // End of search time range.
 func (r ApiRetrieveRoleAuditsListRequest) EndDate(endDate string) ApiRetrieveRoleAuditsListRequest {
 	r.endDate = &endDate
 	return r
 }
 
-func (r ApiRetrieveRoleAuditsListRequest) Execute() (ListRoleAuditResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveRoleAuditsListRequest) Execute() (*ListRoleAuditResponse, *http.Response, error) {
 	return r.ApiService.RetrieveRoleAuditsListExecute(r)
 }
 
@@ -103,10 +108,10 @@ RetrieveRoleAuditsList List history about your roles (audit)
 
 List and filter the history about your roles.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveRoleAuditsListRequest
 */
-func (a *RolesAuditsApiService) RetrieveRoleAuditsList(ctx _context.Context) ApiRetrieveRoleAuditsListRequest {
+func (a *RolesAuditsAPIService) RetrieveRoleAuditsList(ctx context.Context) ApiRetrieveRoleAuditsListRequest {
 	return ApiRetrieveRoleAuditsListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -115,61 +120,59 @@ func (a *RolesAuditsApiService) RetrieveRoleAuditsList(ctx _context.Context) Api
 
 // Execute executes the request
 //  @return ListRoleAuditResponse
-func (a *RolesAuditsApiService) RetrieveRoleAuditsListExecute(r ApiRetrieveRoleAuditsListRequest) (ListRoleAuditResponse, *_nethttp.Response, error) {
+func (a *RolesAuditsAPIService) RetrieveRoleAuditsListExecute(r ApiRetrieveRoleAuditsListRequest) (*ListRoleAuditResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListRoleAuditResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListRoleAuditResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "RolesAuditsApiService.RetrieveRoleAuditsList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "RolesAuditsAPIService.RetrieveRoleAuditsList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/roles/audits"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.roleId != nil {
-		localVarQueryParams.Add("roleId", parameterToString(*r.roleId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "roleId", r.roleId, "form", "")
 	}
 	if r.requestId != nil {
-		localVarQueryParams.Add("requestId", parameterToString(*r.requestId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "requestId", r.requestId, "form", "")
 	}
 	if r.changedBy != nil {
-		localVarQueryParams.Add("changedBy", parameterToString(*r.changedBy, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "changedBy", r.changedBy, "form", "")
 	}
 	if r.startDate != nil {
-		localVarQueryParams.Add("startDate", parameterToString(*r.startDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "startDate", r.startDate, "form", "")
 	}
 	if r.endDate != nil {
-		localVarQueryParams.Add("endDate", parameterToString(*r.endDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "endDate", r.endDate, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -188,11 +191,11 @@ func (a *RolesAuditsApiService) RetrieveRoleAuditsListExecute(r ApiRetrieveRoleA
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -202,15 +205,15 @@ func (a *RolesAuditsApiService) RetrieveRoleAuditsListExecute(r ApiRetrieveRoleA
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -219,7 +222,7 @@ func (a *RolesAuditsApiService) RetrieveRoleAuditsListExecute(r ApiRetrieveRoleA
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

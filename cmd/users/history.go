@@ -18,7 +18,7 @@ var userHistoryCmd = &cobra.Command{
 	Short: "History of your users",
 	Long:  `Show what happend to your users over time.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		historyRequest := client.ApiClient().UsersAuditsApi.
+		historyRequest := client.ApiClient().UsersAuditsAPI.
 			RetrieveUserAuditsList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).

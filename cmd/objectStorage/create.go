@@ -54,7 +54,7 @@ var objectStorageCreateCmd = &cobra.Command{
 			json.NewDecoder(strings.NewReader(string(content))).Decode(&createObjectStorageRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().ObjectStoragesApi.
+		resp, httpResp, err := client.ApiClient().ObjectStoragesAPI.
 			CreateObjectStorage(context.Background()).XRequestId(uuid.NewV4().String()).
 			CreateObjectStorageRequest(createObjectStorageRequest).Execute()
 

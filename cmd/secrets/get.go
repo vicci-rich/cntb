@@ -22,7 +22,7 @@ var secretGetCmd = &cobra.Command{
 	Example: `cntb get secret 21`,
 	Run: func(cmd *cobra.Command, args []string) {
 		ApiRetrieveSecretRequest := client.ApiClient().
-			SecretsApi.RetrieveSecret(context.Background(), getSecretId).
+			SecretsAPI.RetrieveSecret(context.Background(), getSecretId).
 			XRequestId(uuid.NewV4().String())
 
 		resp, httpResp, err := ApiRetrieveSecretRequest.Execute()

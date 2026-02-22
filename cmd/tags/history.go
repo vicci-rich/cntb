@@ -20,7 +20,7 @@ var tagsCmd = &cobra.Command{
 	Long:  `Show what happend to your tags over time.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		historyRequest := client.ApiClient().
-			TagsAuditsApi.RetrieveTagAuditsList(context.Background()).
+			TagsAuditsAPI.RetrieveTagAuditsList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).
 			Size(contaboCmd.Size).

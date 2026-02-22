@@ -15,6 +15,9 @@ import (
 	"encoding/json"
 )
 
+// checks if the PatchInstanceRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &PatchInstanceRequest{}
+
 // PatchInstanceRequest struct for PatchInstanceRequest
 type PatchInstanceRequest struct {
 	// The display name of the instance
@@ -40,7 +43,7 @@ func NewPatchInstanceRequestWithDefaults() *PatchInstanceRequest {
 
 // GetDisplayName returns the DisplayName field value if set, zero value otherwise.
 func (o *PatchInstanceRequest) GetDisplayName() string {
-	if o == nil || o.DisplayName == nil {
+	if o == nil || IsNil(o.DisplayName) {
 		var ret string
 		return ret
 	}
@@ -50,7 +53,7 @@ func (o *PatchInstanceRequest) GetDisplayName() string {
 // GetDisplayNameOk returns a tuple with the DisplayName field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *PatchInstanceRequest) GetDisplayNameOk() (*string, bool) {
-	if o == nil || o.DisplayName == nil {
+	if o == nil || IsNil(o.DisplayName) {
 		return nil, false
 	}
 	return o.DisplayName, true
@@ -58,7 +61,7 @@ func (o *PatchInstanceRequest) GetDisplayNameOk() (*string, bool) {
 
 // HasDisplayName returns a boolean if a field has been set.
 func (o *PatchInstanceRequest) HasDisplayName() bool {
-	if o != nil && o.DisplayName != nil {
+	if o != nil && !IsNil(o.DisplayName) {
 		return true
 	}
 
@@ -71,11 +74,19 @@ func (o *PatchInstanceRequest) SetDisplayName(v string) {
 }
 
 func (o PatchInstanceRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.DisplayName != nil {
-		toSerialize["displayName"] = o.DisplayName
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o PatchInstanceRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.DisplayName) {
+		toSerialize["displayName"] = o.DisplayName
+	}
+	return toSerialize, nil
 }
 
 type NullablePatchInstanceRequest struct {

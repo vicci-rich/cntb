@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the HandleAddress type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &HandleAddress{}
 
 // HandleAddress struct for HandleAddress
 type HandleAddress struct {
@@ -32,6 +37,8 @@ type HandleAddress struct {
 	// Region
 	Region *string `json:"region,omitempty"`
 }
+
+type _HandleAddress HandleAddress
 
 // NewHandleAddress instantiates a new HandleAddress object
 // This constructor will assign default values to properties that have it defined,
@@ -68,7 +75,7 @@ func (o *HandleAddress) GetStreet() string {
 // GetStreetOk returns a tuple with the Street field value
 // and a boolean to check if the value has been set.
 func (o *HandleAddress) GetStreetOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Street, true
@@ -92,7 +99,7 @@ func (o *HandleAddress) GetStreetNumber() string {
 // GetStreetNumberOk returns a tuple with the StreetNumber field value
 // and a boolean to check if the value has been set.
 func (o *HandleAddress) GetStreetNumberOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.StreetNumber, true
@@ -116,7 +123,7 @@ func (o *HandleAddress) GetCity() string {
 // GetCityOk returns a tuple with the City field value
 // and a boolean to check if the value has been set.
 func (o *HandleAddress) GetCityOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.City, true
@@ -140,7 +147,7 @@ func (o *HandleAddress) GetCountry() string {
 // GetCountryOk returns a tuple with the Country field value
 // and a boolean to check if the value has been set.
 func (o *HandleAddress) GetCountryOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Country, true
@@ -164,7 +171,7 @@ func (o *HandleAddress) GetZipCode() string {
 // GetZipCodeOk returns a tuple with the ZipCode field value
 // and a boolean to check if the value has been set.
 func (o *HandleAddress) GetZipCodeOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ZipCode, true
@@ -177,7 +184,7 @@ func (o *HandleAddress) SetZipCode(v string) {
 
 // GetSiret returns the Siret field value if set, zero value otherwise.
 func (o *HandleAddress) GetSiret() string {
-	if o == nil || o.Siret == nil {
+	if o == nil || IsNil(o.Siret) {
 		var ret string
 		return ret
 	}
@@ -187,7 +194,7 @@ func (o *HandleAddress) GetSiret() string {
 // GetSiretOk returns a tuple with the Siret field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *HandleAddress) GetSiretOk() (*string, bool) {
-	if o == nil || o.Siret == nil {
+	if o == nil || IsNil(o.Siret) {
 		return nil, false
 	}
 	return o.Siret, true
@@ -195,7 +202,7 @@ func (o *HandleAddress) GetSiretOk() (*string, bool) {
 
 // HasSiret returns a boolean if a field has been set.
 func (o *HandleAddress) HasSiret() bool {
-	if o != nil && o.Siret != nil {
+	if o != nil && !IsNil(o.Siret) {
 		return true
 	}
 
@@ -209,7 +216,7 @@ func (o *HandleAddress) SetSiret(v string) {
 
 // GetRegion returns the Region field value if set, zero value otherwise.
 func (o *HandleAddress) GetRegion() string {
-	if o == nil || o.Region == nil {
+	if o == nil || IsNil(o.Region) {
 		var ret string
 		return ret
 	}
@@ -219,7 +226,7 @@ func (o *HandleAddress) GetRegion() string {
 // GetRegionOk returns a tuple with the Region field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *HandleAddress) GetRegionOk() (*string, bool) {
-	if o == nil || o.Region == nil {
+	if o == nil || IsNil(o.Region) {
 		return nil, false
 	}
 	return o.Region, true
@@ -227,7 +234,7 @@ func (o *HandleAddress) GetRegionOk() (*string, bool) {
 
 // HasRegion returns a boolean if a field has been set.
 func (o *HandleAddress) HasRegion() bool {
-	if o != nil && o.Region != nil {
+	if o != nil && !IsNil(o.Region) {
 		return true
 	}
 
@@ -240,29 +247,68 @@ func (o *HandleAddress) SetRegion(v string) {
 }
 
 func (o HandleAddress) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["street"] = o.Street
-	}
-	if true {
-		toSerialize["streetNumber"] = o.StreetNumber
-	}
-	if true {
-		toSerialize["city"] = o.City
-	}
-	if true {
-		toSerialize["country"] = o.Country
-	}
-	if true {
-		toSerialize["zipCode"] = o.ZipCode
-	}
-	if o.Siret != nil {
-		toSerialize["siret"] = o.Siret
-	}
-	if o.Region != nil {
-		toSerialize["region"] = o.Region
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o HandleAddress) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["street"] = o.Street
+	toSerialize["streetNumber"] = o.StreetNumber
+	toSerialize["city"] = o.City
+	toSerialize["country"] = o.Country
+	toSerialize["zipCode"] = o.ZipCode
+	if !IsNil(o.Siret) {
+		toSerialize["siret"] = o.Siret
+	}
+	if !IsNil(o.Region) {
+		toSerialize["region"] = o.Region
+	}
+	return toSerialize, nil
+}
+
+func (o *HandleAddress) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"street",
+		"streetNumber",
+		"city",
+		"country",
+		"zipCode",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varHandleAddress := _HandleAddress{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varHandleAddress)
+
+	if err != nil {
+		return err
+	}
+
+	*o = HandleAddress(varHandleAddress)
+
+	return err
 }
 
 type NullableHandleAddress struct {

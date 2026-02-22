@@ -45,13 +45,13 @@ var roleCreateCmd = &cobra.Command{
 					// add empty array to resources list if it is not given
 					if permission.Resources == nil {
 						resources := make([]int64, 0)
-						permissionsRequest[index].Resources = &resources
+						permissionsRequest[index].Resources = resources
 					}
 				}
-				createRoleRequest.Permissions = &permissionsRequest
+				createRoleRequest.Permissions = permissionsRequest
 			} else if createAdmin {
 				createdAdmin := make([]userManagementClient.PermissionRequest, 0)
-				createRoleRequest.Permissions = &createdAdmin
+				createRoleRequest.Permissions = createdAdmin
 			}
 		default:
 			// from file / stdin
@@ -64,7 +64,7 @@ var roleCreateCmd = &cobra.Command{
 			json.NewDecoder(strings.NewReader(string(content))).Decode(&createRoleRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().RolesApi.CreateRole(context.Background()).
+		resp, httpResp, err := client.ApiClient().RolesAPI.CreateRole(context.Background()).
 			XRequestId(uuid.NewV4().String()).CreateRoleRequest(createRoleRequest).Execute()
 
 		util.HandleErrors(err, httpResp, "creating role")

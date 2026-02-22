@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the ClientResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ClientResponse{}
 
 // ClientResponse struct for ClientResponse
 type ClientResponse struct {
@@ -28,6 +33,8 @@ type ClientResponse struct {
 	// IDM client secret
 	Secret string `json:"secret"`
 }
+
+type _ClientResponse ClientResponse
 
 // NewClientResponse instantiates a new ClientResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -64,7 +71,7 @@ func (o *ClientResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *ClientResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -88,7 +95,7 @@ func (o *ClientResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *ClientResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -112,7 +119,7 @@ func (o *ClientResponse) GetId() string {
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
 func (o *ClientResponse) GetIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Id, true
@@ -136,7 +143,7 @@ func (o *ClientResponse) GetClientId() string {
 // GetClientIdOk returns a tuple with the ClientId field value
 // and a boolean to check if the value has been set.
 func (o *ClientResponse) GetClientIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ClientId, true
@@ -160,7 +167,7 @@ func (o *ClientResponse) GetSecret() string {
 // GetSecretOk returns a tuple with the Secret field value
 // and a boolean to check if the value has been set.
 func (o *ClientResponse) GetSecretOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Secret, true
@@ -172,23 +179,62 @@ func (o *ClientResponse) SetSecret(v string) {
 }
 
 func (o ClientResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["id"] = o.Id
-	}
-	if true {
-		toSerialize["clientId"] = o.ClientId
-	}
-	if true {
-		toSerialize["secret"] = o.Secret
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o ClientResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["id"] = o.Id
+	toSerialize["clientId"] = o.ClientId
+	toSerialize["secret"] = o.Secret
+	return toSerialize, nil
+}
+
+func (o *ClientResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"id",
+		"clientId",
+		"secret",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varClientResponse := _ClientResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varClientResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ClientResponse(varClientResponse)
+
+	return err
 }
 
 type NullableClientResponse struct {

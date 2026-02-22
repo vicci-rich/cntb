@@ -18,7 +18,7 @@ var roleHistoryCmd = &cobra.Command{
 	Short: "History of your roles",
 	Long:  `Show what happend to your roles over time.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		historyRequest := client.ApiClient().RolesAuditsApi.
+		historyRequest := client.ApiClient().RolesAuditsAPI.
 			RetrieveRoleAuditsList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).

@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the UserResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &UserResponse{}
 
 // UserResponse struct for UserResponse
 type UserResponse struct {
@@ -42,6 +47,8 @@ type UserResponse struct {
 	// If user is owner he will have permissions to all API endpoints and resources. Enabling this will superseed all role definitions and `accessAllResources`.
 	Owner bool `json:"owner"`
 }
+
+type _UserResponse UserResponse
 
 // NewUserResponse instantiates a new UserResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +92,7 @@ func (o *UserResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *UserResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -109,7 +116,7 @@ func (o *UserResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *UserResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -133,7 +140,7 @@ func (o *UserResponse) GetUserId() string {
 // GetUserIdOk returns a tuple with the UserId field value
 // and a boolean to check if the value has been set.
 func (o *UserResponse) GetUserIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.UserId, true
@@ -157,7 +164,7 @@ func (o *UserResponse) GetFirstName() string {
 // GetFirstNameOk returns a tuple with the FirstName field value
 // and a boolean to check if the value has been set.
 func (o *UserResponse) GetFirstNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.FirstName, true
@@ -181,7 +188,7 @@ func (o *UserResponse) GetLastName() string {
 // GetLastNameOk returns a tuple with the LastName field value
 // and a boolean to check if the value has been set.
 func (o *UserResponse) GetLastNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.LastName, true
@@ -205,7 +212,7 @@ func (o *UserResponse) GetEmail() string {
 // GetEmailOk returns a tuple with the Email field value
 // and a boolean to check if the value has been set.
 func (o *UserResponse) GetEmailOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Email, true
@@ -229,7 +236,7 @@ func (o *UserResponse) GetEmailVerified() bool {
 // GetEmailVerifiedOk returns a tuple with the EmailVerified field value
 // and a boolean to check if the value has been set.
 func (o *UserResponse) GetEmailVerifiedOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.EmailVerified, true
@@ -253,7 +260,7 @@ func (o *UserResponse) GetEnabled() bool {
 // GetEnabledOk returns a tuple with the Enabled field value
 // and a boolean to check if the value has been set.
 func (o *UserResponse) GetEnabledOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Enabled, true
@@ -277,7 +284,7 @@ func (o *UserResponse) GetTotp() bool {
 // GetTotpOk returns a tuple with the Totp field value
 // and a boolean to check if the value has been set.
 func (o *UserResponse) GetTotpOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Totp, true
@@ -301,7 +308,7 @@ func (o *UserResponse) GetLocale() string {
 // GetLocaleOk returns a tuple with the Locale field value
 // and a boolean to check if the value has been set.
 func (o *UserResponse) GetLocaleOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Locale, true
@@ -324,11 +331,11 @@ func (o *UserResponse) GetRoles() []RoleResponse {
 
 // GetRolesOk returns a tuple with the Roles field value
 // and a boolean to check if the value has been set.
-func (o *UserResponse) GetRolesOk() (*[]RoleResponse, bool) {
-	if o == nil  {
+func (o *UserResponse) GetRolesOk() ([]RoleResponse, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.Roles, true
+	return o.Roles, true
 }
 
 // SetRoles sets field value
@@ -349,7 +356,7 @@ func (o *UserResponse) GetOwner() bool {
 // GetOwnerOk returns a tuple with the Owner field value
 // and a boolean to check if the value has been set.
 func (o *UserResponse) GetOwnerOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Owner, true
@@ -361,44 +368,76 @@ func (o *UserResponse) SetOwner(v bool) {
 }
 
 func (o UserResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["userId"] = o.UserId
-	}
-	if true {
-		toSerialize["firstName"] = o.FirstName
-	}
-	if true {
-		toSerialize["lastName"] = o.LastName
-	}
-	if true {
-		toSerialize["email"] = o.Email
-	}
-	if true {
-		toSerialize["emailVerified"] = o.EmailVerified
-	}
-	if true {
-		toSerialize["enabled"] = o.Enabled
-	}
-	if true {
-		toSerialize["totp"] = o.Totp
-	}
-	if true {
-		toSerialize["locale"] = o.Locale
-	}
-	if true {
-		toSerialize["roles"] = o.Roles
-	}
-	if true {
-		toSerialize["owner"] = o.Owner
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o UserResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["userId"] = o.UserId
+	toSerialize["firstName"] = o.FirstName
+	toSerialize["lastName"] = o.LastName
+	toSerialize["email"] = o.Email
+	toSerialize["emailVerified"] = o.EmailVerified
+	toSerialize["enabled"] = o.Enabled
+	toSerialize["totp"] = o.Totp
+	toSerialize["locale"] = o.Locale
+	toSerialize["roles"] = o.Roles
+	toSerialize["owner"] = o.Owner
+	return toSerialize, nil
+}
+
+func (o *UserResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"userId",
+		"firstName",
+		"lastName",
+		"email",
+		"emailVerified",
+		"enabled",
+		"totp",
+		"locale",
+		"roles",
+		"owner",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varUserResponse := _UserResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varUserResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UserResponse(varUserResponse)
+
+	return err
 }
 
 type NullableUserResponse struct {

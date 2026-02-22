@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the InstanceResetPasswordActionResponseData type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &InstanceResetPasswordActionResponseData{}
 
 // InstanceResetPasswordActionResponseData struct for InstanceResetPasswordActionResponseData
 type InstanceResetPasswordActionResponseData struct {
@@ -26,6 +31,8 @@ type InstanceResetPasswordActionResponseData struct {
 	// Action that was triggered
 	Action string `json:"action"`
 }
+
+type _InstanceResetPasswordActionResponseData InstanceResetPasswordActionResponseData
 
 // NewInstanceResetPasswordActionResponseData instantiates a new InstanceResetPasswordActionResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -61,7 +68,7 @@ func (o *InstanceResetPasswordActionResponseData) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *InstanceResetPasswordActionResponseData) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -85,7 +92,7 @@ func (o *InstanceResetPasswordActionResponseData) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *InstanceResetPasswordActionResponseData) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -109,7 +116,7 @@ func (o *InstanceResetPasswordActionResponseData) GetInstanceId() int64 {
 // GetInstanceIdOk returns a tuple with the InstanceId field value
 // and a boolean to check if the value has been set.
 func (o *InstanceResetPasswordActionResponseData) GetInstanceIdOk() (*int64, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.InstanceId, true
@@ -133,7 +140,7 @@ func (o *InstanceResetPasswordActionResponseData) GetAction() string {
 // GetActionOk returns a tuple with the Action field value
 // and a boolean to check if the value has been set.
 func (o *InstanceResetPasswordActionResponseData) GetActionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Action, true
@@ -145,20 +152,60 @@ func (o *InstanceResetPasswordActionResponseData) SetAction(v string) {
 }
 
 func (o InstanceResetPasswordActionResponseData) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["instanceId"] = o.InstanceId
-	}
-	if true {
-		toSerialize["action"] = o.Action
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o InstanceResetPasswordActionResponseData) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["instanceId"] = o.InstanceId
+	toSerialize["action"] = o.Action
+	return toSerialize, nil
+}
+
+func (o *InstanceResetPasswordActionResponseData) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"instanceId",
+		"action",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varInstanceResetPasswordActionResponseData := _InstanceResetPasswordActionResponseData{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varInstanceResetPasswordActionResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InstanceResetPasswordActionResponseData(varInstanceResetPasswordActionResponseData)
+
+	return err
 }
 
 type NullableInstanceResetPasswordActionResponseData struct {

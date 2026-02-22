@@ -18,7 +18,7 @@ var deleteTagAssignmentCmd = &cobra.Command{
 	Short: "Delete a Tag assignment",
 	Long:  `Deleting a specific Tag assignment that belongs to a tag, resource type and resource id`,
 	Run: func(cmd *cobra.Command, args []string) {
-		httpResp, err := client.ApiClient().TagAssignmentsApi.
+		httpResp, err := client.ApiClient().TagAssignmentsAPI.
 			DeleteAssignment(context.Background(), tagId, resourceType, resourceId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

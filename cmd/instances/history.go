@@ -21,7 +21,7 @@ var instanceHistoryCmd = &cobra.Command{
 	Long:    `Show what happend to your instances over time.`,
 	Example: `cntb history instances`,
 	Run: func(cmd *cobra.Command, args []string) {
-		historyRequest := client.ApiClient().InstancesAuditsApi.
+		historyRequest := client.ApiClient().InstancesAuditsAPI.
 			RetrieveInstancesAuditsList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).

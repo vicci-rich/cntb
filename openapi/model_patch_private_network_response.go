@@ -13,13 +13,20 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the PatchPrivateNetworkResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &PatchPrivateNetworkResponse{}
 
 // PatchPrivateNetworkResponse struct for PatchPrivateNetworkResponse
 type PatchPrivateNetworkResponse struct {
 	Data []PrivateNetworkResponse `json:"data"`
 	Links SelfLinks `json:"_links"`
 }
+
+type _PatchPrivateNetworkResponse PatchPrivateNetworkResponse
 
 // NewPatchPrivateNetworkResponse instantiates a new PatchPrivateNetworkResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -52,11 +59,11 @@ func (o *PatchPrivateNetworkResponse) GetData() []PrivateNetworkResponse {
 
 // GetDataOk returns a tuple with the Data field value
 // and a boolean to check if the value has been set.
-func (o *PatchPrivateNetworkResponse) GetDataOk() (*[]PrivateNetworkResponse, bool) {
-	if o == nil  {
+func (o *PatchPrivateNetworkResponse) GetDataOk() ([]PrivateNetworkResponse, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.Data, true
+	return o.Data, true
 }
 
 // SetData sets field value
@@ -77,7 +84,7 @@ func (o *PatchPrivateNetworkResponse) GetLinks() SelfLinks {
 // GetLinksOk returns a tuple with the Links field value
 // and a boolean to check if the value has been set.
 func (o *PatchPrivateNetworkResponse) GetLinksOk() (*SelfLinks, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Links, true
@@ -89,14 +96,56 @@ func (o *PatchPrivateNetworkResponse) SetLinks(v SelfLinks) {
 }
 
 func (o PatchPrivateNetworkResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["data"] = o.Data
-	}
-	if true {
-		toSerialize["_links"] = o.Links
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o PatchPrivateNetworkResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["data"] = o.Data
+	toSerialize["_links"] = o.Links
+	return toSerialize, nil
+}
+
+func (o *PatchPrivateNetworkResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"data",
+		"_links",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varPatchPrivateNetworkResponse := _PatchPrivateNetworkResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varPatchPrivateNetworkResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PatchPrivateNetworkResponse(varPatchPrivateNetworkResponse)
+
+	return err
 }
 
 type NullablePatchPrivateNetworkResponse struct {

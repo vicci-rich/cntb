@@ -13,25 +13,21 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// DomainsApiService DomainsApi service
-type DomainsApiService service
+// DomainsAPIService DomainsAPI service
+type DomainsAPIService service
 
 type ApiCancelDomainRequest struct {
-	ctx _context.Context
-	ApiService *DomainsApiService
+	ctx context.Context
+	ApiService *DomainsAPIService
 	xRequestId *string
 	domain string
 	cancelDomainRequest *CancelDomainRequest
@@ -43,17 +39,19 @@ func (r ApiCancelDomainRequest) XRequestId(xRequestId string) ApiCancelDomainReq
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiCancelDomainRequest) CancelDomainRequest(cancelDomainRequest CancelDomainRequest) ApiCancelDomainRequest {
 	r.cancelDomainRequest = &cancelDomainRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiCancelDomainRequest) XTraceId(xTraceId string) ApiCancelDomainRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiCancelDomainRequest) Execute() (DomainCancelResponse, *_nethttp.Response, error) {
+func (r ApiCancelDomainRequest) Execute() (*DomainCancelResponse, *http.Response, error) {
 	return r.ApiService.CancelDomainExecute(r)
 }
 
@@ -62,11 +60,11 @@ CancelDomain Cancel a specific domain
 
 Cancel a specific domain
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param domain Domain Name
  @return ApiCancelDomainRequest
 */
-func (a *DomainsApiService) CancelDomain(ctx _context.Context, domain string) ApiCancelDomainRequest {
+func (a *DomainsAPIService) CancelDomain(ctx context.Context, domain string) ApiCancelDomainRequest {
 	return ApiCancelDomainRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -76,27 +74,25 @@ func (a *DomainsApiService) CancelDomain(ctx _context.Context, domain string) Ap
 
 // Execute executes the request
 //  @return DomainCancelResponse
-func (a *DomainsApiService) CancelDomainExecute(r ApiCancelDomainRequest) (DomainCancelResponse, *_nethttp.Response, error) {
+func (a *DomainsAPIService) CancelDomainExecute(r ApiCancelDomainRequest) (*DomainCancelResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  DomainCancelResponse
+		formFiles            []formFile
+		localVarReturnValue  *DomainCancelResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsApiService.CancelDomain")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsAPIService.CancelDomain")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains/{domain}/cancel"
-	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", _neturl.PathEscape(parameterToString(r.domain, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", url.PathEscape(parameterValueToString(r.domain, "domain")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -121,13 +117,13 @@ func (a *DomainsApiService) CancelDomainExecute(r ApiCancelDomainRequest) (Domai
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.cancelDomainRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -137,15 +133,15 @@ func (a *DomainsApiService) CancelDomainExecute(r ApiCancelDomainRequest) (Domai
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -154,7 +150,7 @@ func (a *DomainsApiService) CancelDomainExecute(r ApiCancelDomainRequest) (Domai
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -165,8 +161,8 @@ func (a *DomainsApiService) CancelDomainExecute(r ApiCancelDomainRequest) (Domai
 }
 
 type ApiConfirmDomainTransferOutRequest struct {
-	ctx _context.Context
-	ApiService *DomainsApiService
+	ctx context.Context
+	ApiService *DomainsAPIService
 	xRequestId *string
 	domain string
 	xTraceId *string
@@ -177,13 +173,14 @@ func (r ApiConfirmDomainTransferOutRequest) XRequestId(xRequestId string) ApiCon
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiConfirmDomainTransferOutRequest) XTraceId(xTraceId string) ApiConfirmDomainTransferOutRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiConfirmDomainTransferOutRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiConfirmDomainTransferOutRequest) Execute() (*http.Response, error) {
 	return r.ApiService.ConfirmDomainTransferOutExecute(r)
 }
 
@@ -192,11 +189,11 @@ ConfirmDomainTransferOut Confirm transfer out for a domain
 
 Confirm transfer out for a domain
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param domain Domain Name
  @return ApiConfirmDomainTransferOutRequest
 */
-func (a *DomainsApiService) ConfirmDomainTransferOut(ctx _context.Context, domain string) ApiConfirmDomainTransferOutRequest {
+func (a *DomainsAPIService) ConfirmDomainTransferOut(ctx context.Context, domain string) ApiConfirmDomainTransferOutRequest {
 	return ApiConfirmDomainTransferOutRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -205,26 +202,24 @@ func (a *DomainsApiService) ConfirmDomainTransferOut(ctx _context.Context, domai
 }
 
 // Execute executes the request
-func (a *DomainsApiService) ConfirmDomainTransferOutExecute(r ApiConfirmDomainTransferOutRequest) (*_nethttp.Response, error) {
+func (a *DomainsAPIService) ConfirmDomainTransferOutExecute(r ApiConfirmDomainTransferOutRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsApiService.ConfirmDomainTransferOut")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsAPIService.ConfirmDomainTransferOut")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains/{domain}/transfer-out"
-	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", _neturl.PathEscape(parameterToString(r.domain, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", url.PathEscape(parameterValueToString(r.domain, "domain")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -246,11 +241,11 @@ func (a *DomainsApiService) ConfirmDomainTransferOutExecute(r ApiConfirmDomainTr
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -260,15 +255,15 @@ func (a *DomainsApiService) ConfirmDomainTransferOutExecute(r ApiConfirmDomainTr
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -279,8 +274,8 @@ func (a *DomainsApiService) ConfirmDomainTransferOutExecute(r ApiConfirmDomainTr
 }
 
 type ApiConfirmDomainTransferOut_0Request struct {
-	ctx _context.Context
-	ApiService *DomainsApiService
+	ctx context.Context
+	ApiService *DomainsAPIService
 	xRequestId *string
 	domain string
 	xTraceId *string
@@ -291,13 +286,14 @@ func (r ApiConfirmDomainTransferOut_0Request) XRequestId(xRequestId string) ApiC
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiConfirmDomainTransferOut_0Request) XTraceId(xTraceId string) ApiConfirmDomainTransferOut_0Request {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiConfirmDomainTransferOut_0Request) Execute() (*_nethttp.Response, error) {
+func (r ApiConfirmDomainTransferOut_0Request) Execute() (*http.Response, error) {
 	return r.ApiService.ConfirmDomainTransferOut_1Execute(r)
 }
 
@@ -306,11 +302,11 @@ ConfirmDomainTransferOut_0 Confirm transfer out for a domain
 
 Confirm transfer out for a domain
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param domain Domain Name
  @return ApiConfirmDomainTransferOut_0Request
 */
-func (a *DomainsApiService) ConfirmDomainTransferOut_1(ctx _context.Context, domain string) ApiConfirmDomainTransferOut_0Request {
+func (a *DomainsAPIService) ConfirmDomainTransferOut_1(ctx context.Context, domain string) ApiConfirmDomainTransferOut_0Request {
 	return ApiConfirmDomainTransferOut_0Request{
 		ApiService: a,
 		ctx: ctx,
@@ -319,26 +315,24 @@ func (a *DomainsApiService) ConfirmDomainTransferOut_1(ctx _context.Context, dom
 }
 
 // Execute executes the request
-func (a *DomainsApiService) ConfirmDomainTransferOut_1Execute(r ApiConfirmDomainTransferOut_0Request) (*_nethttp.Response, error) {
+func (a *DomainsAPIService) ConfirmDomainTransferOut_1Execute(r ApiConfirmDomainTransferOut_0Request) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsApiService.ConfirmDomainTransferOut_1")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsAPIService.ConfirmDomainTransferOut_1")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains/{domain}/transfer-out"
-	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", _neturl.PathEscape(parameterToString(r.domain, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", url.PathEscape(parameterValueToString(r.domain, "domain")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -360,11 +354,11 @@ func (a *DomainsApiService) ConfirmDomainTransferOut_1Execute(r ApiConfirmDomain
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -374,15 +368,15 @@ func (a *DomainsApiService) ConfirmDomainTransferOut_1Execute(r ApiConfirmDomain
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -393,8 +387,8 @@ func (a *DomainsApiService) ConfirmDomainTransferOut_1Execute(r ApiConfirmDomain
 }
 
 type ApiGetAuthCodeRequest struct {
-	ctx _context.Context
-	ApiService *DomainsApiService
+	ctx context.Context
+	ApiService *DomainsAPIService
 	xRequestId *string
 	domain string
 	xTraceId *string
@@ -405,13 +399,14 @@ func (r ApiGetAuthCodeRequest) XRequestId(xRequestId string) ApiGetAuthCodeReque
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiGetAuthCodeRequest) XTraceId(xTraceId string) ApiGetAuthCodeRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiGetAuthCodeRequest) Execute() (DomainAuthCodeRegenerateResponse, *_nethttp.Response, error) {
+func (r ApiGetAuthCodeRequest) Execute() (*DomainAuthCodeRegenerateResponse, *http.Response, error) {
 	return r.ApiService.GetAuthCodeExecute(r)
 }
 
@@ -420,11 +415,11 @@ GetAuthCode Get auth code for a domain
 
 Get auth code for a domain by id
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param domain Domain Name
  @return ApiGetAuthCodeRequest
 */
-func (a *DomainsApiService) GetAuthCode(ctx _context.Context, domain string) ApiGetAuthCodeRequest {
+func (a *DomainsAPIService) GetAuthCode(ctx context.Context, domain string) ApiGetAuthCodeRequest {
 	return ApiGetAuthCodeRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -434,27 +429,25 @@ func (a *DomainsApiService) GetAuthCode(ctx _context.Context, domain string) Api
 
 // Execute executes the request
 //  @return DomainAuthCodeRegenerateResponse
-func (a *DomainsApiService) GetAuthCodeExecute(r ApiGetAuthCodeRequest) (DomainAuthCodeRegenerateResponse, *_nethttp.Response, error) {
+func (a *DomainsAPIService) GetAuthCodeExecute(r ApiGetAuthCodeRequest) (*DomainAuthCodeRegenerateResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  DomainAuthCodeRegenerateResponse
+		formFiles            []formFile
+		localVarReturnValue  *DomainAuthCodeRegenerateResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsApiService.GetAuthCode")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsAPIService.GetAuthCode")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains/{domain}/generate-auth-code"
-	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", _neturl.PathEscape(parameterToString(r.domain, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", url.PathEscape(parameterValueToString(r.domain, "domain")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -476,11 +469,11 @@ func (a *DomainsApiService) GetAuthCodeExecute(r ApiGetAuthCodeRequest) (DomainA
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -490,15 +483,15 @@ func (a *DomainsApiService) GetAuthCodeExecute(r ApiGetAuthCodeRequest) (DomainA
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -507,7 +500,7 @@ func (a *DomainsApiService) GetAuthCodeExecute(r ApiGetAuthCodeRequest) (DomainA
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -518,8 +511,8 @@ func (a *DomainsApiService) GetAuthCodeExecute(r ApiGetAuthCodeRequest) (DomainA
 }
 
 type ApiListDomainsRequest struct {
-	ctx _context.Context
-	ApiService *DomainsApiService
+	ctx context.Context
+	ApiService *DomainsAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -535,43 +528,50 @@ func (r ApiListDomainsRequest) XRequestId(xRequestId string) ApiListDomainsReque
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiListDomainsRequest) XTraceId(xTraceId string) ApiListDomainsRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiListDomainsRequest) Page(page int64) ApiListDomainsRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiListDomainsRequest) Size(size int64) ApiListDomainsRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiListDomainsRequest) OrderBy(orderBy []string) ApiListDomainsRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // Filter as substring match for domain sld.
 func (r ApiListDomainsRequest) Sld(sld string) ApiListDomainsRequest {
 	r.sld = &sld
 	return r
 }
+
 // Filter as substring match for domain tld.
 func (r ApiListDomainsRequest) Tld(tld string) ApiListDomainsRequest {
 	r.tld = &tld
 	return r
 }
+
 // Filter domains by status
 func (r ApiListDomainsRequest) Status(status string) ApiListDomainsRequest {
 	r.status = &status
 	return r
 }
 
-func (r ApiListDomainsRequest) Execute() (DomainsListResponse, *_nethttp.Response, error) {
+func (r ApiListDomainsRequest) Execute() (*DomainsListResponse, *http.Response, error) {
 	return r.ApiService.ListDomainsExecute(r)
 }
 
@@ -580,10 +580,10 @@ ListDomains List all domains
 
 List and filter all your domains
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiListDomainsRequest
 */
-func (a *DomainsApiService) ListDomains(ctx _context.Context) ApiListDomainsRequest {
+func (a *DomainsAPIService) ListDomains(ctx context.Context) ApiListDomainsRequest {
 	return ApiListDomainsRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -592,55 +592,53 @@ func (a *DomainsApiService) ListDomains(ctx _context.Context) ApiListDomainsRequ
 
 // Execute executes the request
 //  @return DomainsListResponse
-func (a *DomainsApiService) ListDomainsExecute(r ApiListDomainsRequest) (DomainsListResponse, *_nethttp.Response, error) {
+func (a *DomainsAPIService) ListDomainsExecute(r ApiListDomainsRequest) (*DomainsListResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  DomainsListResponse
+		formFiles            []formFile
+		localVarReturnValue  *DomainsListResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsApiService.ListDomains")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsAPIService.ListDomains")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.sld != nil {
-		localVarQueryParams.Add("sld", parameterToString(*r.sld, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "sld", r.sld, "form", "")
 	}
 	if r.tld != nil {
-		localVarQueryParams.Add("tld", parameterToString(*r.tld, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "tld", r.tld, "form", "")
 	}
 	if r.status != nil {
-		localVarQueryParams.Add("status", parameterToString(*r.status, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "status", r.status, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -659,11 +657,11 @@ func (a *DomainsApiService) ListDomainsExecute(r ApiListDomainsRequest) (Domains
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -673,15 +671,15 @@ func (a *DomainsApiService) ListDomainsExecute(r ApiListDomainsRequest) (Domains
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -690,7 +688,7 @@ func (a *DomainsApiService) ListDomainsExecute(r ApiListDomainsRequest) (Domains
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -701,8 +699,8 @@ func (a *DomainsApiService) ListDomainsExecute(r ApiListDomainsRequest) (Domains
 }
 
 type ApiOrderDomainRequest struct {
-	ctx _context.Context
-	ApiService *DomainsApiService
+	ctx context.Context
+	ApiService *DomainsAPIService
 	xRequestId *string
 	domainCreateRequest *DomainCreateRequest
 	xTraceId *string
@@ -713,17 +711,19 @@ func (r ApiOrderDomainRequest) XRequestId(xRequestId string) ApiOrderDomainReque
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiOrderDomainRequest) DomainCreateRequest(domainCreateRequest DomainCreateRequest) ApiOrderDomainRequest {
 	r.domainCreateRequest = &domainCreateRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiOrderDomainRequest) XTraceId(xTraceId string) ApiOrderDomainRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiOrderDomainRequest) Execute() (DomainCreateResponse, *_nethttp.Response, error) {
+func (r ApiOrderDomainRequest) Execute() (*DomainCreateResponse, *http.Response, error) {
 	return r.ApiService.OrderDomainExecute(r)
 }
 
@@ -732,10 +732,10 @@ OrderDomain Create or transfer a domain
 
 Create or transfer a domain
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiOrderDomainRequest
 */
-func (a *DomainsApiService) OrderDomain(ctx _context.Context) ApiOrderDomainRequest {
+func (a *DomainsAPIService) OrderDomain(ctx context.Context) ApiOrderDomainRequest {
 	return ApiOrderDomainRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -744,26 +744,24 @@ func (a *DomainsApiService) OrderDomain(ctx _context.Context) ApiOrderDomainRequ
 
 // Execute executes the request
 //  @return DomainCreateResponse
-func (a *DomainsApiService) OrderDomainExecute(r ApiOrderDomainRequest) (DomainCreateResponse, *_nethttp.Response, error) {
+func (a *DomainsAPIService) OrderDomainExecute(r ApiOrderDomainRequest) (*DomainCreateResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  DomainCreateResponse
+		formFiles            []formFile
+		localVarReturnValue  *DomainCreateResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsApiService.OrderDomain")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsAPIService.OrderDomain")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -788,13 +786,13 @@ func (a *DomainsApiService) OrderDomainExecute(r ApiOrderDomainRequest) (DomainC
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.domainCreateRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -804,15 +802,15 @@ func (a *DomainsApiService) OrderDomainExecute(r ApiOrderDomainRequest) (DomainC
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -821,7 +819,7 @@ func (a *DomainsApiService) OrderDomainExecute(r ApiOrderDomainRequest) (DomainC
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -832,8 +830,8 @@ func (a *DomainsApiService) OrderDomainExecute(r ApiOrderDomainRequest) (DomainC
 }
 
 type ApiRetrieveDomainRequest struct {
-	ctx _context.Context
-	ApiService *DomainsApiService
+	ctx context.Context
+	ApiService *DomainsAPIService
 	xRequestId *string
 	domain string
 	xTraceId *string
@@ -844,13 +842,14 @@ func (r ApiRetrieveDomainRequest) XRequestId(xRequestId string) ApiRetrieveDomai
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveDomainRequest) XTraceId(xTraceId string) ApiRetrieveDomainRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRetrieveDomainRequest) Execute() (DomainFindResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveDomainRequest) Execute() (*DomainFindResponse, *http.Response, error) {
 	return r.ApiService.RetrieveDomainExecute(r)
 }
 
@@ -859,11 +858,11 @@ RetrieveDomain List specific domain
 
 List specific domain
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param domain Domain Name
  @return ApiRetrieveDomainRequest
 */
-func (a *DomainsApiService) RetrieveDomain(ctx _context.Context, domain string) ApiRetrieveDomainRequest {
+func (a *DomainsAPIService) RetrieveDomain(ctx context.Context, domain string) ApiRetrieveDomainRequest {
 	return ApiRetrieveDomainRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -873,27 +872,25 @@ func (a *DomainsApiService) RetrieveDomain(ctx _context.Context, domain string) 
 
 // Execute executes the request
 //  @return DomainFindResponse
-func (a *DomainsApiService) RetrieveDomainExecute(r ApiRetrieveDomainRequest) (DomainFindResponse, *_nethttp.Response, error) {
+func (a *DomainsAPIService) RetrieveDomainExecute(r ApiRetrieveDomainRequest) (*DomainFindResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  DomainFindResponse
+		formFiles            []formFile
+		localVarReturnValue  *DomainFindResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsApiService.RetrieveDomain")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsAPIService.RetrieveDomain")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains/{domain}"
-	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", _neturl.PathEscape(parameterToString(r.domain, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", url.PathEscape(parameterValueToString(r.domain, "domain")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -915,11 +912,11 @@ func (a *DomainsApiService) RetrieveDomainExecute(r ApiRetrieveDomainRequest) (D
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -929,15 +926,15 @@ func (a *DomainsApiService) RetrieveDomainExecute(r ApiRetrieveDomainRequest) (D
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -946,7 +943,7 @@ func (a *DomainsApiService) RetrieveDomainExecute(r ApiRetrieveDomainRequest) (D
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -957,8 +954,8 @@ func (a *DomainsApiService) RetrieveDomainExecute(r ApiRetrieveDomainRequest) (D
 }
 
 type ApiRevokeCancelDomainRequest struct {
-	ctx _context.Context
-	ApiService *DomainsApiService
+	ctx context.Context
+	ApiService *DomainsAPIService
 	xRequestId *string
 	domain string
 	xTraceId *string
@@ -969,13 +966,14 @@ func (r ApiRevokeCancelDomainRequest) XRequestId(xRequestId string) ApiRevokeCan
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRevokeCancelDomainRequest) XTraceId(xTraceId string) ApiRevokeCancelDomainRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRevokeCancelDomainRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiRevokeCancelDomainRequest) Execute() (*http.Response, error) {
 	return r.ApiService.RevokeCancelDomainExecute(r)
 }
 
@@ -984,11 +982,11 @@ RevokeCancelDomain Revoke cancellation for a specific domain
 
 Revoke cancellation for a specific domain
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param domain Domain Name
  @return ApiRevokeCancelDomainRequest
 */
-func (a *DomainsApiService) RevokeCancelDomain(ctx _context.Context, domain string) ApiRevokeCancelDomainRequest {
+func (a *DomainsAPIService) RevokeCancelDomain(ctx context.Context, domain string) ApiRevokeCancelDomainRequest {
 	return ApiRevokeCancelDomainRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -997,26 +995,24 @@ func (a *DomainsApiService) RevokeCancelDomain(ctx _context.Context, domain stri
 }
 
 // Execute executes the request
-func (a *DomainsApiService) RevokeCancelDomainExecute(r ApiRevokeCancelDomainRequest) (*_nethttp.Response, error) {
+func (a *DomainsAPIService) RevokeCancelDomainExecute(r ApiRevokeCancelDomainRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsApiService.RevokeCancelDomain")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsAPIService.RevokeCancelDomain")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains/{domain}/revoke-cancellation"
-	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", _neturl.PathEscape(parameterToString(r.domain, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", url.PathEscape(parameterValueToString(r.domain, "domain")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -1038,11 +1034,11 @@ func (a *DomainsApiService) RevokeCancelDomainExecute(r ApiRevokeCancelDomainReq
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -1052,15 +1048,15 @@ func (a *DomainsApiService) RevokeCancelDomainExecute(r ApiRevokeCancelDomainReq
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1071,8 +1067,8 @@ func (a *DomainsApiService) RevokeCancelDomainExecute(r ApiRevokeCancelDomainReq
 }
 
 type ApiRevokeDomainTransferOutRequest struct {
-	ctx _context.Context
-	ApiService *DomainsApiService
+	ctx context.Context
+	ApiService *DomainsAPIService
 	xRequestId *string
 	domain string
 	xTraceId *string
@@ -1083,13 +1079,14 @@ func (r ApiRevokeDomainTransferOutRequest) XRequestId(xRequestId string) ApiRevo
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRevokeDomainTransferOutRequest) XTraceId(xTraceId string) ApiRevokeDomainTransferOutRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRevokeDomainTransferOutRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiRevokeDomainTransferOutRequest) Execute() (*http.Response, error) {
 	return r.ApiService.RevokeDomainTransferOutExecute(r)
 }
 
@@ -1098,11 +1095,11 @@ RevokeDomainTransferOut Revoke transfer out for a domain
 
 Revoke transfer out for a domain
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param domain Domain Name
  @return ApiRevokeDomainTransferOutRequest
 */
-func (a *DomainsApiService) RevokeDomainTransferOut(ctx _context.Context, domain string) ApiRevokeDomainTransferOutRequest {
+func (a *DomainsAPIService) RevokeDomainTransferOut(ctx context.Context, domain string) ApiRevokeDomainTransferOutRequest {
 	return ApiRevokeDomainTransferOutRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -1111,26 +1108,24 @@ func (a *DomainsApiService) RevokeDomainTransferOut(ctx _context.Context, domain
 }
 
 // Execute executes the request
-func (a *DomainsApiService) RevokeDomainTransferOutExecute(r ApiRevokeDomainTransferOutRequest) (*_nethttp.Response, error) {
+func (a *DomainsAPIService) RevokeDomainTransferOutExecute(r ApiRevokeDomainTransferOutRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsApiService.RevokeDomainTransferOut")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsAPIService.RevokeDomainTransferOut")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains/{domain}/transfer-out"
-	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", _neturl.PathEscape(parameterToString(r.domain, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", url.PathEscape(parameterValueToString(r.domain, "domain")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -1152,11 +1147,11 @@ func (a *DomainsApiService) RevokeDomainTransferOutExecute(r ApiRevokeDomainTran
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -1166,15 +1161,15 @@ func (a *DomainsApiService) RevokeDomainTransferOutExecute(r ApiRevokeDomainTran
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1185,8 +1180,8 @@ func (a *DomainsApiService) RevokeDomainTransferOutExecute(r ApiRevokeDomainTran
 }
 
 type ApiRevokeDomainTransferOut_0Request struct {
-	ctx _context.Context
-	ApiService *DomainsApiService
+	ctx context.Context
+	ApiService *DomainsAPIService
 	xRequestId *string
 	domain string
 	xTraceId *string
@@ -1197,13 +1192,14 @@ func (r ApiRevokeDomainTransferOut_0Request) XRequestId(xRequestId string) ApiRe
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRevokeDomainTransferOut_0Request) XTraceId(xTraceId string) ApiRevokeDomainTransferOut_0Request {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRevokeDomainTransferOut_0Request) Execute() (*_nethttp.Response, error) {
+func (r ApiRevokeDomainTransferOut_0Request) Execute() (*http.Response, error) {
 	return r.ApiService.RevokeDomainTransferOut_2Execute(r)
 }
 
@@ -1212,11 +1208,11 @@ RevokeDomainTransferOut_0 Revoke transfer out for a domain
 
 Revoke transfer out for a domain
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param domain Domain Name
  @return ApiRevokeDomainTransferOut_0Request
 */
-func (a *DomainsApiService) RevokeDomainTransferOut_2(ctx _context.Context, domain string) ApiRevokeDomainTransferOut_0Request {
+func (a *DomainsAPIService) RevokeDomainTransferOut_2(ctx context.Context, domain string) ApiRevokeDomainTransferOut_0Request {
 	return ApiRevokeDomainTransferOut_0Request{
 		ApiService: a,
 		ctx: ctx,
@@ -1225,26 +1221,24 @@ func (a *DomainsApiService) RevokeDomainTransferOut_2(ctx _context.Context, doma
 }
 
 // Execute executes the request
-func (a *DomainsApiService) RevokeDomainTransferOut_2Execute(r ApiRevokeDomainTransferOut_0Request) (*_nethttp.Response, error) {
+func (a *DomainsAPIService) RevokeDomainTransferOut_2Execute(r ApiRevokeDomainTransferOut_0Request) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodDelete
+		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsApiService.RevokeDomainTransferOut_2")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsAPIService.RevokeDomainTransferOut_2")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains/{domain}/transfer-out"
-	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", _neturl.PathEscape(parameterToString(r.domain, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", url.PathEscape(parameterValueToString(r.domain, "domain")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -1266,11 +1260,11 @@ func (a *DomainsApiService) RevokeDomainTransferOut_2Execute(r ApiRevokeDomainTr
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -1280,15 +1274,15 @@ func (a *DomainsApiService) RevokeDomainTransferOut_2Execute(r ApiRevokeDomainTr
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1299,8 +1293,8 @@ func (a *DomainsApiService) RevokeDomainTransferOut_2Execute(r ApiRevokeDomainTr
 }
 
 type ApiUpdateDomainRequest struct {
-	ctx _context.Context
-	ApiService *DomainsApiService
+	ctx context.Context
+	ApiService *DomainsAPIService
 	xRequestId *string
 	domain string
 	domainPatchRequest *DomainPatchRequest
@@ -1312,17 +1306,19 @@ func (r ApiUpdateDomainRequest) XRequestId(xRequestId string) ApiUpdateDomainReq
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiUpdateDomainRequest) DomainPatchRequest(domainPatchRequest DomainPatchRequest) ApiUpdateDomainRequest {
 	r.domainPatchRequest = &domainPatchRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiUpdateDomainRequest) XTraceId(xTraceId string) ApiUpdateDomainRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiUpdateDomainRequest) Execute() (DomainPatchResponse, *_nethttp.Response, error) {
+func (r ApiUpdateDomainRequest) Execute() (*DomainPatchResponse, *http.Response, error) {
 	return r.ApiService.UpdateDomainExecute(r)
 }
 
@@ -1331,11 +1327,11 @@ UpdateDomain Update a specific domain
 
 Update nameservers and handles for a specific domain
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param domain Domain Name
  @return ApiUpdateDomainRequest
 */
-func (a *DomainsApiService) UpdateDomain(ctx _context.Context, domain string) ApiUpdateDomainRequest {
+func (a *DomainsAPIService) UpdateDomain(ctx context.Context, domain string) ApiUpdateDomainRequest {
 	return ApiUpdateDomainRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -1345,27 +1341,25 @@ func (a *DomainsApiService) UpdateDomain(ctx _context.Context, domain string) Ap
 
 // Execute executes the request
 //  @return DomainPatchResponse
-func (a *DomainsApiService) UpdateDomainExecute(r ApiUpdateDomainRequest) (DomainPatchResponse, *_nethttp.Response, error) {
+func (a *DomainsAPIService) UpdateDomainExecute(r ApiUpdateDomainRequest) (*DomainPatchResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPatch
+		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  DomainPatchResponse
+		formFiles            []formFile
+		localVarReturnValue  *DomainPatchResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsApiService.UpdateDomain")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsAPIService.UpdateDomain")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/domains/{domain}"
-	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", _neturl.PathEscape(parameterToString(r.domain, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", url.PathEscape(parameterValueToString(r.domain, "domain")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -1390,13 +1384,13 @@ func (a *DomainsApiService) UpdateDomainExecute(r ApiUpdateDomainRequest) (Domai
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.domainPatchRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -1406,15 +1400,15 @@ func (a *DomainsApiService) UpdateDomainExecute(r ApiUpdateDomainRequest) (Domai
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -1423,7 +1417,7 @@ func (a *DomainsApiService) UpdateDomainExecute(r ApiUpdateDomainRequest) (Domai
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -1434,8 +1428,8 @@ func (a *DomainsApiService) UpdateDomainExecute(r ApiUpdateDomainRequest) (Domai
 }
 
 type ApiValidateDomainAvailabilityRequest struct {
-	ctx _context.Context
-	ApiService *DomainsApiService
+	ctx context.Context
+	ApiService *DomainsAPIService
 	xRequestId *string
 	domain string
 	xTraceId *string
@@ -1446,13 +1440,14 @@ func (r ApiValidateDomainAvailabilityRequest) XRequestId(xRequestId string) ApiV
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiValidateDomainAvailabilityRequest) XTraceId(xTraceId string) ApiValidateDomainAvailabilityRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiValidateDomainAvailabilityRequest) Execute() (*_nethttp.Response, error) {
+func (r ApiValidateDomainAvailabilityRequest) Execute() (*http.Response, error) {
 	return r.ApiService.ValidateDomainAvailabilityExecute(r)
 }
 
@@ -1461,11 +1456,11 @@ ValidateDomainAvailability Check domain availablility
 
 Check if a specific domain is available or not
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param domain Domain Name
  @return ApiValidateDomainAvailabilityRequest
 */
-func (a *DomainsApiService) ValidateDomainAvailability(ctx _context.Context, domain string) ApiValidateDomainAvailabilityRequest {
+func (a *DomainsAPIService) ValidateDomainAvailability(ctx context.Context, domain string) ApiValidateDomainAvailabilityRequest {
 	return ApiValidateDomainAvailabilityRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -1474,26 +1469,24 @@ func (a *DomainsApiService) ValidateDomainAvailability(ctx _context.Context, dom
 }
 
 // Execute executes the request
-func (a *DomainsApiService) ValidateDomainAvailabilityExecute(r ApiValidateDomainAvailabilityRequest) (*_nethttp.Response, error) {
+func (a *DomainsAPIService) ValidateDomainAvailabilityExecute(r ApiValidateDomainAvailabilityRequest) (*http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
+		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsApiService.ValidateDomainAvailability")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsAPIService.ValidateDomainAvailability")
 	if err != nil {
-		return nil, GenericOpenAPIError{error: err.Error()}
+		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/registries-domains/{domain}/check-availability"
-	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", _neturl.PathEscape(parameterToString(r.domain, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"domain"+"}", url.PathEscape(parameterValueToString(r.domain, "domain")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return nil, reportError("xRequestId is required and must be specified")
 	}
@@ -1515,11 +1508,11 @@ func (a *DomainsApiService) ValidateDomainAvailabilityExecute(r ApiValidateDomai
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
 	}
@@ -1529,15 +1522,15 @@ func (a *DomainsApiService) ValidateDomainAvailabilityExecute(r ApiValidateDomai
 		return localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}

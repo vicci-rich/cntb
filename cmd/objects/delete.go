@@ -48,7 +48,7 @@ var objectDeleteCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		// get list of object storage
 		ApiRetrieveObjectStorageRequest := client.ApiClient().
-			ObjectStoragesApi.RetrieveObjectStorage(context.Background(), deleteObjectObjectStorageId).
+			ObjectStoragesAPI.RetrieveObjectStorage(context.Background(), deleteObjectObjectStorageId).
 			XRequestId(uuid.NewV4().String())
 
 		objStorageRetrieveResponse, httpResp, err := ApiRetrieveObjectStorageRequest.Execute()

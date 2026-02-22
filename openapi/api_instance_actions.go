@@ -13,24 +13,20 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// InstanceActionsApiService InstanceActionsApi service
-type InstanceActionsApiService service
+// InstanceActionsAPIService InstanceActionsAPI service
+type InstanceActionsAPIService service
 
 type ApiRescueRequest struct {
-	ctx _context.Context
-	ApiService *InstanceActionsApiService
+	ctx context.Context
+	ApiService *InstanceActionsAPIService
 	xRequestId *string
 	instanceId int64
 	instancesActionsRescueRequest *InstancesActionsRescueRequest
@@ -42,17 +38,19 @@ func (r ApiRescueRequest) XRequestId(xRequestId string) ApiRescueRequest {
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiRescueRequest) InstancesActionsRescueRequest(instancesActionsRescueRequest InstancesActionsRescueRequest) ApiRescueRequest {
 	r.instancesActionsRescueRequest = &instancesActionsRescueRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRescueRequest) XTraceId(xTraceId string) ApiRescueRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRescueRequest) Execute() (InstanceRescueActionResponse, *_nethttp.Response, error) {
+func (r ApiRescueRequest) Execute() (*InstanceRescueActionResponse, *http.Response, error) {
 	return r.ApiService.RescueExecute(r)
 }
 
@@ -61,11 +59,11 @@ Rescue Rescue a compute instance / resource identified by its id
 
 You can reboot your instance in rescue mode to resolve system issues. Rescue system is Linux based and its booted instead of your regular operating system. The disk containing your operating sytstem, software and your data is already mounted for you to access and repair/modify files. After a reboot your compute instance will boot your operating system. Please note that this is for advanced users.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the compute instance / resource to be started in rescue mode.
  @return ApiRescueRequest
 */
-func (a *InstanceActionsApiService) Rescue(ctx _context.Context, instanceId int64) ApiRescueRequest {
+func (a *InstanceActionsAPIService) Rescue(ctx context.Context, instanceId int64) ApiRescueRequest {
 	return ApiRescueRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -75,27 +73,25 @@ func (a *InstanceActionsApiService) Rescue(ctx _context.Context, instanceId int6
 
 // Execute executes the request
 //  @return InstanceRescueActionResponse
-func (a *InstanceActionsApiService) RescueExecute(r ApiRescueRequest) (InstanceRescueActionResponse, *_nethttp.Response, error) {
+func (a *InstanceActionsAPIService) RescueExecute(r ApiRescueRequest) (*InstanceRescueActionResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  InstanceRescueActionResponse
+		formFiles            []formFile
+		localVarReturnValue  *InstanceRescueActionResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstanceActionsApiService.Rescue")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstanceActionsAPIService.Rescue")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}/actions/rescue"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -120,13 +116,13 @@ func (a *InstanceActionsApiService) RescueExecute(r ApiRescueRequest) (InstanceR
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.instancesActionsRescueRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -136,15 +132,15 @@ func (a *InstanceActionsApiService) RescueExecute(r ApiRescueRequest) (InstanceR
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -153,7 +149,7 @@ func (a *InstanceActionsApiService) RescueExecute(r ApiRescueRequest) (InstanceR
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -164,8 +160,8 @@ func (a *InstanceActionsApiService) RescueExecute(r ApiRescueRequest) (InstanceR
 }
 
 type ApiResetPasswordActionRequest struct {
-	ctx _context.Context
-	ApiService *InstanceActionsApiService
+	ctx context.Context
+	ApiService *InstanceActionsAPIService
 	xRequestId *string
 	instanceId int64
 	instancesResetPasswordActionsRequest *InstancesResetPasswordActionsRequest
@@ -177,17 +173,19 @@ func (r ApiResetPasswordActionRequest) XRequestId(xRequestId string) ApiResetPas
 	r.xRequestId = &xRequestId
 	return r
 }
+
 func (r ApiResetPasswordActionRequest) InstancesResetPasswordActionsRequest(instancesResetPasswordActionsRequest InstancesResetPasswordActionsRequest) ApiResetPasswordActionRequest {
 	r.instancesResetPasswordActionsRequest = &instancesResetPasswordActionsRequest
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiResetPasswordActionRequest) XTraceId(xTraceId string) ApiResetPasswordActionRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiResetPasswordActionRequest) Execute() (InstanceResetPasswordActionResponse, *_nethttp.Response, error) {
+func (r ApiResetPasswordActionRequest) Execute() (*InstanceResetPasswordActionResponse, *http.Response, error) {
 	return r.ApiService.ResetPasswordActionExecute(r)
 }
 
@@ -196,11 +194,11 @@ ResetPasswordAction Reset password for a compute instance / resource referenced 
 
 Reset password for a compute instance / resource referenced by an id. This will reset the current password to the password that you provided in the body of this request.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the compute instance / resource to be started in rescue mode.
  @return ApiResetPasswordActionRequest
 */
-func (a *InstanceActionsApiService) ResetPasswordAction(ctx _context.Context, instanceId int64) ApiResetPasswordActionRequest {
+func (a *InstanceActionsAPIService) ResetPasswordAction(ctx context.Context, instanceId int64) ApiResetPasswordActionRequest {
 	return ApiResetPasswordActionRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -210,27 +208,25 @@ func (a *InstanceActionsApiService) ResetPasswordAction(ctx _context.Context, in
 
 // Execute executes the request
 //  @return InstanceResetPasswordActionResponse
-func (a *InstanceActionsApiService) ResetPasswordActionExecute(r ApiResetPasswordActionRequest) (InstanceResetPasswordActionResponse, *_nethttp.Response, error) {
+func (a *InstanceActionsAPIService) ResetPasswordActionExecute(r ApiResetPasswordActionRequest) (*InstanceResetPasswordActionResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  InstanceResetPasswordActionResponse
+		formFiles            []formFile
+		localVarReturnValue  *InstanceResetPasswordActionResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstanceActionsApiService.ResetPasswordAction")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstanceActionsAPIService.ResetPasswordAction")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}/actions/resetPassword"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -255,13 +251,13 @@ func (a *InstanceActionsApiService) ResetPasswordActionExecute(r ApiResetPasswor
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.instancesResetPasswordActionsRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -271,15 +267,15 @@ func (a *InstanceActionsApiService) ResetPasswordActionExecute(r ApiResetPasswor
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -288,7 +284,7 @@ func (a *InstanceActionsApiService) ResetPasswordActionExecute(r ApiResetPasswor
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -299,8 +295,8 @@ func (a *InstanceActionsApiService) ResetPasswordActionExecute(r ApiResetPasswor
 }
 
 type ApiRestartRequest struct {
-	ctx _context.Context
-	ApiService *InstanceActionsApiService
+	ctx context.Context
+	ApiService *InstanceActionsAPIService
 	xRequestId *string
 	instanceId int64
 	xTraceId *string
@@ -311,13 +307,14 @@ func (r ApiRestartRequest) XRequestId(xRequestId string) ApiRestartRequest {
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRestartRequest) XTraceId(xTraceId string) ApiRestartRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiRestartRequest) Execute() (InstanceRestartActionResponse, *_nethttp.Response, error) {
+func (r ApiRestartRequest) Execute() (*InstanceRestartActionResponse, *http.Response, error) {
 	return r.ApiService.RestartExecute(r)
 }
 
@@ -326,11 +323,11 @@ Restart Restart a compute instance / resource identified by its id.
 
 To restart a compute instance that has been identified by its id, you should perform a restart action on it.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the compute instance / resource to be started in rescue mode.
  @return ApiRestartRequest
 */
-func (a *InstanceActionsApiService) Restart(ctx _context.Context, instanceId int64) ApiRestartRequest {
+func (a *InstanceActionsAPIService) Restart(ctx context.Context, instanceId int64) ApiRestartRequest {
 	return ApiRestartRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -340,27 +337,25 @@ func (a *InstanceActionsApiService) Restart(ctx _context.Context, instanceId int
 
 // Execute executes the request
 //  @return InstanceRestartActionResponse
-func (a *InstanceActionsApiService) RestartExecute(r ApiRestartRequest) (InstanceRestartActionResponse, *_nethttp.Response, error) {
+func (a *InstanceActionsAPIService) RestartExecute(r ApiRestartRequest) (*InstanceRestartActionResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  InstanceRestartActionResponse
+		formFiles            []formFile
+		localVarReturnValue  *InstanceRestartActionResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstanceActionsApiService.Restart")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstanceActionsAPIService.Restart")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}/actions/restart"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -382,11 +377,11 @@ func (a *InstanceActionsApiService) RestartExecute(r ApiRestartRequest) (Instanc
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -396,15 +391,15 @@ func (a *InstanceActionsApiService) RestartExecute(r ApiRestartRequest) (Instanc
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -413,7 +408,7 @@ func (a *InstanceActionsApiService) RestartExecute(r ApiRestartRequest) (Instanc
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -424,8 +419,8 @@ func (a *InstanceActionsApiService) RestartExecute(r ApiRestartRequest) (Instanc
 }
 
 type ApiShutdownRequest struct {
-	ctx _context.Context
-	ApiService *InstanceActionsApiService
+	ctx context.Context
+	ApiService *InstanceActionsAPIService
 	xRequestId *string
 	instanceId int64
 	xTraceId *string
@@ -436,13 +431,14 @@ func (r ApiShutdownRequest) XRequestId(xRequestId string) ApiShutdownRequest {
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiShutdownRequest) XTraceId(xTraceId string) ApiShutdownRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiShutdownRequest) Execute() (InstanceShutdownActionResponse, *_nethttp.Response, error) {
+func (r ApiShutdownRequest) Execute() (*InstanceShutdownActionResponse, *http.Response, error) {
 	return r.ApiService.ShutdownExecute(r)
 }
 
@@ -451,11 +447,11 @@ Shutdown Shutdown compute instance / resource by its id
 
 Shutdown an compute instance / resource. This is similar to pressing the power button on a physical machine. This will send an ACPI event for the guest OS, which should then proceed to a clean shutdown.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the compute instance / resource to be started in rescue mode.
  @return ApiShutdownRequest
 */
-func (a *InstanceActionsApiService) Shutdown(ctx _context.Context, instanceId int64) ApiShutdownRequest {
+func (a *InstanceActionsAPIService) Shutdown(ctx context.Context, instanceId int64) ApiShutdownRequest {
 	return ApiShutdownRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -465,27 +461,25 @@ func (a *InstanceActionsApiService) Shutdown(ctx _context.Context, instanceId in
 
 // Execute executes the request
 //  @return InstanceShutdownActionResponse
-func (a *InstanceActionsApiService) ShutdownExecute(r ApiShutdownRequest) (InstanceShutdownActionResponse, *_nethttp.Response, error) {
+func (a *InstanceActionsAPIService) ShutdownExecute(r ApiShutdownRequest) (*InstanceShutdownActionResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  InstanceShutdownActionResponse
+		formFiles            []formFile
+		localVarReturnValue  *InstanceShutdownActionResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstanceActionsApiService.Shutdown")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstanceActionsAPIService.Shutdown")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}/actions/shutdown"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -507,11 +501,11 @@ func (a *InstanceActionsApiService) ShutdownExecute(r ApiShutdownRequest) (Insta
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -521,15 +515,15 @@ func (a *InstanceActionsApiService) ShutdownExecute(r ApiShutdownRequest) (Insta
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -538,7 +532,7 @@ func (a *InstanceActionsApiService) ShutdownExecute(r ApiShutdownRequest) (Insta
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -549,8 +543,8 @@ func (a *InstanceActionsApiService) ShutdownExecute(r ApiShutdownRequest) (Insta
 }
 
 type ApiStartRequest struct {
-	ctx _context.Context
-	ApiService *InstanceActionsApiService
+	ctx context.Context
+	ApiService *InstanceActionsAPIService
 	xRequestId *string
 	instanceId int64
 	xTraceId *string
@@ -561,13 +555,14 @@ func (r ApiStartRequest) XRequestId(xRequestId string) ApiStartRequest {
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiStartRequest) XTraceId(xTraceId string) ApiStartRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiStartRequest) Execute() (InstanceStartActionResponse, *_nethttp.Response, error) {
+func (r ApiStartRequest) Execute() (*InstanceStartActionResponse, *http.Response, error) {
 	return r.ApiService.StartExecute(r)
 }
 
@@ -576,11 +571,11 @@ Start Start a compute instance / resource identified by its id
 
 Starting a compute instance / resource is like powering on a real server. If the compute instance / resource is already started nothing will happen. You may check the current status anytime when getting information about a compute instance / resource.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the compute instance / resource to be started in rescue mode.
  @return ApiStartRequest
 */
-func (a *InstanceActionsApiService) Start(ctx _context.Context, instanceId int64) ApiStartRequest {
+func (a *InstanceActionsAPIService) Start(ctx context.Context, instanceId int64) ApiStartRequest {
 	return ApiStartRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -590,27 +585,25 @@ func (a *InstanceActionsApiService) Start(ctx _context.Context, instanceId int64
 
 // Execute executes the request
 //  @return InstanceStartActionResponse
-func (a *InstanceActionsApiService) StartExecute(r ApiStartRequest) (InstanceStartActionResponse, *_nethttp.Response, error) {
+func (a *InstanceActionsAPIService) StartExecute(r ApiStartRequest) (*InstanceStartActionResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  InstanceStartActionResponse
+		formFiles            []formFile
+		localVarReturnValue  *InstanceStartActionResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstanceActionsApiService.Start")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstanceActionsAPIService.Start")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}/actions/start"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -632,11 +625,11 @@ func (a *InstanceActionsApiService) StartExecute(r ApiStartRequest) (InstanceSta
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -646,15 +639,15 @@ func (a *InstanceActionsApiService) StartExecute(r ApiStartRequest) (InstanceSta
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -663,7 +656,7 @@ func (a *InstanceActionsApiService) StartExecute(r ApiStartRequest) (InstanceSta
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}
@@ -674,8 +667,8 @@ func (a *InstanceActionsApiService) StartExecute(r ApiStartRequest) (InstanceSta
 }
 
 type ApiStopRequest struct {
-	ctx _context.Context
-	ApiService *InstanceActionsApiService
+	ctx context.Context
+	ApiService *InstanceActionsAPIService
 	xRequestId *string
 	instanceId int64
 	xTraceId *string
@@ -686,13 +679,14 @@ func (r ApiStopRequest) XRequestId(xRequestId string) ApiStopRequest {
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiStopRequest) XTraceId(xTraceId string) ApiStopRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
 
-func (r ApiStopRequest) Execute() (InstanceStopActionResponse, *_nethttp.Response, error) {
+func (r ApiStopRequest) Execute() (*InstanceStopActionResponse, *http.Response, error) {
 	return r.ApiService.StopExecute(r)
 }
 
@@ -701,11 +695,11 @@ Stop Stop compute instance / resource by its id
 
 Stopping a compute instance / resource is like powering off a real server. So please be aware that data may be lost. Alternatively you may log in and shut your compute instance / resource gracefully via the operating system. If the compute instance / resource is already stopped nothing will happen. You may check the current status anytime when getting information about a compute instance / resource.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param instanceId The identifier of the compute instance / resource to be started in rescue mode.
  @return ApiStopRequest
 */
-func (a *InstanceActionsApiService) Stop(ctx _context.Context, instanceId int64) ApiStopRequest {
+func (a *InstanceActionsAPIService) Stop(ctx context.Context, instanceId int64) ApiStopRequest {
 	return ApiStopRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -715,27 +709,25 @@ func (a *InstanceActionsApiService) Stop(ctx _context.Context, instanceId int64)
 
 // Execute executes the request
 //  @return InstanceStopActionResponse
-func (a *InstanceActionsApiService) StopExecute(r ApiStopRequest) (InstanceStopActionResponse, *_nethttp.Response, error) {
+func (a *InstanceActionsAPIService) StopExecute(r ApiStopRequest) (*InstanceStopActionResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  InstanceStopActionResponse
+		formFiles            []formFile
+		localVarReturnValue  *InstanceStopActionResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstanceActionsApiService.Stop")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "InstanceActionsAPIService.Stop")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/compute/instances/{instanceId}/actions/stop"
-	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", _neturl.PathEscape(parameterToString(r.instanceId, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"instanceId"+"}", url.PathEscape(parameterValueToString(r.instanceId, "instanceId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
@@ -757,11 +749,11 @@ func (a *InstanceActionsApiService) StopExecute(r ApiStopRequest) (InstanceStopA
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -771,15 +763,15 @@ func (a *InstanceActionsApiService) StopExecute(r ApiStopRequest) (InstanceStopA
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -788,7 +780,7 @@ func (a *InstanceActionsApiService) StopExecute(r ApiStopRequest) (InstanceStopA
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

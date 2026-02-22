@@ -19,7 +19,7 @@ var userGetCmd = &cobra.Command{
 	Long:  `Retrieves information about one user identified by id.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		resp, httpResp, err := client.ApiClient().
-			UsersApi.RetrieveUser(context.Background(), getUserId).
+			UsersAPI.RetrieveUser(context.Background(), getUserId).
 			XRequestId(uuid.NewV4().String()).Execute()
 
 		util.HandleErrors(err, httpResp, "while retrieving user")

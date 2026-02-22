@@ -17,7 +17,7 @@ var resetPasswordUserCmd = &cobra.Command{
 	Long:    `Send email for password reset for a specific user`,
 	Example: `cntb resetPassword user 6cdf5968-f9fe-4192-97c2-f349e813c5e8`,
 	Run: func(cmd *cobra.Command, args []string) {
-		httpResp, err := client.ApiClient().UsersApi.
+		httpResp, err := client.ApiClient().UsersAPI.
 			ResetPassword(context.Background(), resetPasswordUserId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

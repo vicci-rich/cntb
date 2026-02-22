@@ -13,12 +13,19 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the PrivateIpConfig type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &PrivateIpConfig{}
 
 // PrivateIpConfig struct for PrivateIpConfig
 type PrivateIpConfig struct {
 	V4 []IpV41 `json:"v4"`
 }
+
+type _PrivateIpConfig PrivateIpConfig
 
 // NewPrivateIpConfig instantiates a new PrivateIpConfig object
 // This constructor will assign default values to properties that have it defined,
@@ -50,11 +57,11 @@ func (o *PrivateIpConfig) GetV4() []IpV41 {
 
 // GetV4Ok returns a tuple with the V4 field value
 // and a boolean to check if the value has been set.
-func (o *PrivateIpConfig) GetV4Ok() (*[]IpV41, bool) {
-	if o == nil  {
+func (o *PrivateIpConfig) GetV4Ok() ([]IpV41, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return &o.V4, true
+	return o.V4, true
 }
 
 // SetV4 sets field value
@@ -63,11 +70,54 @@ func (o *PrivateIpConfig) SetV4(v []IpV41) {
 }
 
 func (o PrivateIpConfig) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["v4"] = o.V4
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o PrivateIpConfig) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["v4"] = o.V4
+	return toSerialize, nil
+}
+
+func (o *PrivateIpConfig) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"v4",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varPrivateIpConfig := _PrivateIpConfig{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varPrivateIpConfig)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PrivateIpConfig(varPrivateIpConfig)
+
+	return err
 }
 
 type NullablePrivateIpConfig struct {

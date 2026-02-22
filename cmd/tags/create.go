@@ -42,7 +42,7 @@ var tagCreateCmd = &cobra.Command{
 			json.NewDecoder(strings.NewReader(string(content))).Decode(&createTagRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().TagsApi.CreateTag(context.Background()).XRequestId(uuid.NewV4().String()).CreateTagRequest(createTagRequest).Execute()
+		resp, httpResp, err := client.ApiClient().TagsAPI.CreateTag(context.Background()).XRequestId(uuid.NewV4().String()).CreateTagRequest(createTagRequest).Execute()
 
 		util.HandleErrors(err, httpResp, "while creating tag")
 

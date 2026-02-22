@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the CredentialData type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &CredentialData{}
 
 // CredentialData struct for CredentialData
 type CredentialData struct {
@@ -34,6 +39,8 @@ type CredentialData struct {
 	// Object Storage Credential ID
 	CredentialId float32 `json:"credentialId"`
 }
+
+type _CredentialData CredentialData
 
 // NewCredentialData instantiates a new CredentialData object
 // This constructor will assign default values to properties that have it defined,
@@ -73,7 +80,7 @@ func (o *CredentialData) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *CredentialData) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -97,7 +104,7 @@ func (o *CredentialData) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *CredentialData) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -121,7 +128,7 @@ func (o *CredentialData) GetAccessKey() string {
 // GetAccessKeyOk returns a tuple with the AccessKey field value
 // and a boolean to check if the value has been set.
 func (o *CredentialData) GetAccessKeyOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.AccessKey, true
@@ -145,7 +152,7 @@ func (o *CredentialData) GetSecretKey() string {
 // GetSecretKeyOk returns a tuple with the SecretKey field value
 // and a boolean to check if the value has been set.
 func (o *CredentialData) GetSecretKeyOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.SecretKey, true
@@ -169,7 +176,7 @@ func (o *CredentialData) GetObjectStorageId() string {
 // GetObjectStorageIdOk returns a tuple with the ObjectStorageId field value
 // and a boolean to check if the value has been set.
 func (o *CredentialData) GetObjectStorageIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.ObjectStorageId, true
@@ -193,7 +200,7 @@ func (o *CredentialData) GetDisplayName() string {
 // GetDisplayNameOk returns a tuple with the DisplayName field value
 // and a boolean to check if the value has been set.
 func (o *CredentialData) GetDisplayNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.DisplayName, true
@@ -217,7 +224,7 @@ func (o *CredentialData) GetRegion() string {
 // GetRegionOk returns a tuple with the Region field value
 // and a boolean to check if the value has been set.
 func (o *CredentialData) GetRegionOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Region, true
@@ -241,7 +248,7 @@ func (o *CredentialData) GetCredentialId() float32 {
 // GetCredentialIdOk returns a tuple with the CredentialId field value
 // and a boolean to check if the value has been set.
 func (o *CredentialData) GetCredentialIdOk() (*float32, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CredentialId, true
@@ -253,32 +260,68 @@ func (o *CredentialData) SetCredentialId(v float32) {
 }
 
 func (o CredentialData) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["accessKey"] = o.AccessKey
-	}
-	if true {
-		toSerialize["secretKey"] = o.SecretKey
-	}
-	if true {
-		toSerialize["objectStorageId"] = o.ObjectStorageId
-	}
-	if true {
-		toSerialize["displayName"] = o.DisplayName
-	}
-	if true {
-		toSerialize["region"] = o.Region
-	}
-	if true {
-		toSerialize["credentialId"] = o.CredentialId
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o CredentialData) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["accessKey"] = o.AccessKey
+	toSerialize["secretKey"] = o.SecretKey
+	toSerialize["objectStorageId"] = o.ObjectStorageId
+	toSerialize["displayName"] = o.DisplayName
+	toSerialize["region"] = o.Region
+	toSerialize["credentialId"] = o.CredentialId
+	return toSerialize, nil
+}
+
+func (o *CredentialData) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"accessKey",
+		"secretKey",
+		"objectStorageId",
+		"displayName",
+		"region",
+		"credentialId",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCredentialData := _CredentialData{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCredentialData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CredentialData(varCredentialData)
+
+	return err
 }
 
 type NullableCredentialData struct {

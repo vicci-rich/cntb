@@ -21,7 +21,7 @@ var instancesGetCmd = &cobra.Command{
 	Example: `cntb get instances`,
 	Run: func(cmd *cobra.Command, args []string) {
 		ApiRetrieveInstanceListRequest := client.ApiClient().
-			InstancesApi.RetrieveInstancesList(context.Background()).
+			InstancesAPI.RetrieveInstancesList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).
 			Size(contaboCmd.Size).

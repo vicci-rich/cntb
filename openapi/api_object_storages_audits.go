@@ -13,24 +13,20 @@ package openapi
 
 import (
 	"bytes"
-	_context "context"
-	_ioutil "io/ioutil"
-	_nethttp "net/http"
-	_neturl "net/url"
+	"context"
+	"io"
+	"net/http"
+	"net/url"
 	"reflect"
 )
 
-// Linger please
-var (
-	_ _context.Context
-)
 
-// ObjectStoragesAuditsApiService ObjectStoragesAuditsApi service
-type ObjectStoragesAuditsApiService service
+// ObjectStoragesAuditsAPIService ObjectStoragesAuditsAPI service
+type ObjectStoragesAuditsAPIService service
 
 type ApiRetrieveObjectStorageAuditsListRequest struct {
-	ctx _context.Context
-	ApiService *ObjectStoragesAuditsApiService
+	ctx context.Context
+	ApiService *ObjectStoragesAuditsAPIService
 	xRequestId *string
 	xTraceId *string
 	page *int64
@@ -48,53 +44,62 @@ func (r ApiRetrieveObjectStorageAuditsListRequest) XRequestId(xRequestId string)
 	r.xRequestId = &xRequestId
 	return r
 }
+
 // Identifier to trace group of requests.
 func (r ApiRetrieveObjectStorageAuditsListRequest) XTraceId(xTraceId string) ApiRetrieveObjectStorageAuditsListRequest {
 	r.xTraceId = &xTraceId
 	return r
 }
+
 // Number of page to be fetched.
 func (r ApiRetrieveObjectStorageAuditsListRequest) Page(page int64) ApiRetrieveObjectStorageAuditsListRequest {
 	r.page = &page
 	return r
 }
+
 // Number of elements per page.
 func (r ApiRetrieveObjectStorageAuditsListRequest) Size(size int64) ApiRetrieveObjectStorageAuditsListRequest {
 	r.size = &size
 	return r
 }
+
 // Specify fields and ordering (ASC for ascending, DESC for descending) in following format &#x60;field:ASC|DESC&#x60;.
 func (r ApiRetrieveObjectStorageAuditsListRequest) OrderBy(orderBy []string) ApiRetrieveObjectStorageAuditsListRequest {
 	r.orderBy = &orderBy
 	return r
 }
+
 // The identifier of the object storage.
 func (r ApiRetrieveObjectStorageAuditsListRequest) ObjectStorageId(objectStorageId string) ApiRetrieveObjectStorageAuditsListRequest {
 	r.objectStorageId = &objectStorageId
 	return r
 }
+
 // The requestId of the API call which led to the change.
 func (r ApiRetrieveObjectStorageAuditsListRequest) RequestId(requestId string) ApiRetrieveObjectStorageAuditsListRequest {
 	r.requestId = &requestId
 	return r
 }
+
 // changedBy of the user which led to the change.
 func (r ApiRetrieveObjectStorageAuditsListRequest) ChangedBy(changedBy string) ApiRetrieveObjectStorageAuditsListRequest {
 	r.changedBy = &changedBy
 	return r
 }
+
 // Start of search time range.
 func (r ApiRetrieveObjectStorageAuditsListRequest) StartDate(startDate string) ApiRetrieveObjectStorageAuditsListRequest {
 	r.startDate = &startDate
 	return r
 }
+
 // End of search time range.
 func (r ApiRetrieveObjectStorageAuditsListRequest) EndDate(endDate string) ApiRetrieveObjectStorageAuditsListRequest {
 	r.endDate = &endDate
 	return r
 }
 
-func (r ApiRetrieveObjectStorageAuditsListRequest) Execute() (ListObjectStorageAuditResponse, *_nethttp.Response, error) {
+func (r ApiRetrieveObjectStorageAuditsListRequest) Execute() (*ListObjectStorageAuditResponse, *http.Response, error) {
 	return r.ApiService.RetrieveObjectStorageAuditsListExecute(r)
 }
 
@@ -103,10 +108,10 @@ RetrieveObjectStorageAuditsList List history about your object storages (audit)
 
 List and filters the history about your object storages.
 
- @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiRetrieveObjectStorageAuditsListRequest
 */
-func (a *ObjectStoragesAuditsApiService) RetrieveObjectStorageAuditsList(ctx _context.Context) ApiRetrieveObjectStorageAuditsListRequest {
+func (a *ObjectStoragesAuditsAPIService) RetrieveObjectStorageAuditsList(ctx context.Context) ApiRetrieveObjectStorageAuditsListRequest {
 	return ApiRetrieveObjectStorageAuditsListRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -115,61 +120,59 @@ func (a *ObjectStoragesAuditsApiService) RetrieveObjectStorageAuditsList(ctx _co
 
 // Execute executes the request
 //  @return ListObjectStorageAuditResponse
-func (a *ObjectStoragesAuditsApiService) RetrieveObjectStorageAuditsListExecute(r ApiRetrieveObjectStorageAuditsListRequest) (ListObjectStorageAuditResponse, *_nethttp.Response, error) {
+func (a *ObjectStoragesAuditsAPIService) RetrieveObjectStorageAuditsListExecute(r ApiRetrieveObjectStorageAuditsListRequest) (*ListObjectStorageAuditResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = _nethttp.MethodGet
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
-		localVarFormFileName string
-		localVarFileName     string
-		localVarFileBytes    []byte
-		localVarReturnValue  ListObjectStorageAuditResponse
+		formFiles            []formFile
+		localVarReturnValue  *ListObjectStorageAuditResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesAuditsApiService.RetrieveObjectStorageAuditsList")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectStoragesAuditsAPIService.RetrieveObjectStorageAuditsList")
 	if err != nil {
-		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
 	localVarPath := localBasePath + "/v1/object-storages/audits"
 
 	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
 	if r.xRequestId == nil {
 		return localVarReturnValue, nil, reportError("xRequestId is required and must be specified")
 	}
 
 	if r.page != nil {
-		localVarQueryParams.Add("page", parameterToString(*r.page, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.size != nil {
-		localVarQueryParams.Add("size", parameterToString(*r.size, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "size", r.size, "form", "")
 	}
 	if r.orderBy != nil {
 		t := *r.orderBy
 		if reflect.TypeOf(t).Kind() == reflect.Slice {
 			s := reflect.ValueOf(t)
 			for i := 0; i < s.Len(); i++ {
-				localVarQueryParams.Add("orderBy", parameterToString(s.Index(i), "multi"))
+				parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", s.Index(i).Interface(), "form", "multi")
 			}
 		} else {
-			localVarQueryParams.Add("orderBy", parameterToString(t, "multi"))
+			parameterAddToHeaderOrQuery(localVarQueryParams, "orderBy", t, "form", "multi")
 		}
 	}
 	if r.objectStorageId != nil {
-		localVarQueryParams.Add("objectStorageId", parameterToString(*r.objectStorageId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "objectStorageId", r.objectStorageId, "form", "")
 	}
 	if r.requestId != nil {
-		localVarQueryParams.Add("requestId", parameterToString(*r.requestId, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "requestId", r.requestId, "form", "")
 	}
 	if r.changedBy != nil {
-		localVarQueryParams.Add("changedBy", parameterToString(*r.changedBy, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "changedBy", r.changedBy, "form", "")
 	}
 	if r.startDate != nil {
-		localVarQueryParams.Add("startDate", parameterToString(*r.startDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "startDate", r.startDate, "form", "")
 	}
 	if r.endDate != nil {
-		localVarQueryParams.Add("endDate", parameterToString(*r.endDate, ""))
+		parameterAddToHeaderOrQuery(localVarQueryParams, "endDate", r.endDate, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -188,11 +191,11 @@ func (a *ObjectStoragesAuditsApiService) RetrieveObjectStorageAuditsListExecute(
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	localVarHeaderParams["x-request-id"] = parameterToString(*r.xRequestId, "")
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-request-id", r.xRequestId, "simple", "")
 	if r.xTraceId != nil {
-		localVarHeaderParams["x-trace-id"] = parameterToString(*r.xTraceId, "")
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-trace-id", r.xTraceId, "simple", "")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
 	}
@@ -202,15 +205,15 @@ func (a *ObjectStoragesAuditsApiService) RetrieveObjectStorageAuditsListExecute(
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
-	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
 	if err != nil {
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
@@ -219,7 +222,7 @@ func (a *ObjectStoragesAuditsApiService) RetrieveObjectStorageAuditsListExecute(
 
 	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
-		newErr := GenericOpenAPIError{
+		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: err.Error(),
 		}

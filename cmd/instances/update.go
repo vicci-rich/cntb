@@ -40,7 +40,7 @@ var instanceUpdateCmd = &cobra.Command{
 			json.NewDecoder(strings.NewReader(string(content))).Decode(&updateInstanceRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().InstancesApi.
+		resp, httpResp, err := client.ApiClient().InstancesAPI.
 			PatchInstance(context.Background(), updateInstanceId).
 			PatchInstanceRequest(updateInstanceRequest).
 			XRequestId(uuid.NewV4().String()).Execute()

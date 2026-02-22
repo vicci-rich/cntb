@@ -51,7 +51,7 @@ var imageCreateCmd = &cobra.Command{
 				Decode(&createImageRequest)
 		}
 
-		resp, httpResp, err := client.ApiClient().ImagesApi.
+		resp, httpResp, err := client.ApiClient().ImagesAPI.
 			CreateCustomImage(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			CreateCustomImageRequest(createImageRequest).Execute()

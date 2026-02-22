@@ -13,7 +13,12 @@ package openapi
 
 import (
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
+
+// checks if the HandleResponse type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &HandleResponse{}
 
 // HandleResponse struct for HandleResponse
 type HandleResponse struct {
@@ -46,6 +51,8 @@ type HandleResponse struct {
 	// Handle fax
 	Fax *HandlePhone `json:"fax,omitempty"`
 }
+
+type _HandleResponse HandleResponse
 
 // NewHandleResponse instantiates a new HandleResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -88,7 +95,7 @@ func (o *HandleResponse) GetTenantId() string {
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
 func (o *HandleResponse) GetTenantIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.TenantId, true
@@ -112,7 +119,7 @@ func (o *HandleResponse) GetCustomerId() string {
 // GetCustomerIdOk returns a tuple with the CustomerId field value
 // and a boolean to check if the value has been set.
 func (o *HandleResponse) GetCustomerIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.CustomerId, true
@@ -136,7 +143,7 @@ func (o *HandleResponse) GetHandleId() string {
 // GetHandleIdOk returns a tuple with the HandleId field value
 // and a boolean to check if the value has been set.
 func (o *HandleResponse) GetHandleIdOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.HandleId, true
@@ -160,7 +167,7 @@ func (o *HandleResponse) GetHandleType() string {
 // GetHandleTypeOk returns a tuple with the HandleType field value
 // and a boolean to check if the value has been set.
 func (o *HandleResponse) GetHandleTypeOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.HandleType, true
@@ -184,7 +191,7 @@ func (o *HandleResponse) GetIsDefault() bool {
 // GetIsDefaultOk returns a tuple with the IsDefault field value
 // and a boolean to check if the value has been set.
 func (o *HandleResponse) GetIsDefaultOk() (*bool, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.IsDefault, true
@@ -208,7 +215,7 @@ func (o *HandleResponse) GetFirstName() string {
 // GetFirstNameOk returns a tuple with the FirstName field value
 // and a boolean to check if the value has been set.
 func (o *HandleResponse) GetFirstNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.FirstName, true
@@ -232,7 +239,7 @@ func (o *HandleResponse) GetLastName() string {
 // GetLastNameOk returns a tuple with the LastName field value
 // and a boolean to check if the value has been set.
 func (o *HandleResponse) GetLastNameOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.LastName, true
@@ -245,7 +252,7 @@ func (o *HandleResponse) SetLastName(v string) {
 
 // GetOrganization returns the Organization field value if set, zero value otherwise.
 func (o *HandleResponse) GetOrganization() string {
-	if o == nil || o.Organization == nil {
+	if o == nil || IsNil(o.Organization) {
 		var ret string
 		return ret
 	}
@@ -255,7 +262,7 @@ func (o *HandleResponse) GetOrganization() string {
 // GetOrganizationOk returns a tuple with the Organization field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *HandleResponse) GetOrganizationOk() (*string, bool) {
-	if o == nil || o.Organization == nil {
+	if o == nil || IsNil(o.Organization) {
 		return nil, false
 	}
 	return o.Organization, true
@@ -263,7 +270,7 @@ func (o *HandleResponse) GetOrganizationOk() (*string, bool) {
 
 // HasOrganization returns a boolean if a field has been set.
 func (o *HandleResponse) HasOrganization() bool {
-	if o != nil && o.Organization != nil {
+	if o != nil && !IsNil(o.Organization) {
 		return true
 	}
 
@@ -288,7 +295,7 @@ func (o *HandleResponse) GetEmail() string {
 // GetEmailOk returns a tuple with the Email field value
 // and a boolean to check if the value has been set.
 func (o *HandleResponse) GetEmailOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Email, true
@@ -312,7 +319,7 @@ func (o *HandleResponse) GetGender() string {
 // GetGenderOk returns a tuple with the Gender field value
 // and a boolean to check if the value has been set.
 func (o *HandleResponse) GetGenderOk() (*string, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Gender, true
@@ -325,7 +332,7 @@ func (o *HandleResponse) SetGender(v string) {
 
 // GetBirthInfo returns the BirthInfo field value if set, zero value otherwise.
 func (o *HandleResponse) GetBirthInfo() HandleBirthInfo {
-	if o == nil || o.BirthInfo == nil {
+	if o == nil || IsNil(o.BirthInfo) {
 		var ret HandleBirthInfo
 		return ret
 	}
@@ -335,7 +342,7 @@ func (o *HandleResponse) GetBirthInfo() HandleBirthInfo {
 // GetBirthInfoOk returns a tuple with the BirthInfo field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *HandleResponse) GetBirthInfoOk() (*HandleBirthInfo, bool) {
-	if o == nil || o.BirthInfo == nil {
+	if o == nil || IsNil(o.BirthInfo) {
 		return nil, false
 	}
 	return o.BirthInfo, true
@@ -343,7 +350,7 @@ func (o *HandleResponse) GetBirthInfoOk() (*HandleBirthInfo, bool) {
 
 // HasBirthInfo returns a boolean if a field has been set.
 func (o *HandleResponse) HasBirthInfo() bool {
-	if o != nil && o.BirthInfo != nil {
+	if o != nil && !IsNil(o.BirthInfo) {
 		return true
 	}
 
@@ -368,7 +375,7 @@ func (o *HandleResponse) GetAddress() HandleAddress {
 // GetAddressOk returns a tuple with the Address field value
 // and a boolean to check if the value has been set.
 func (o *HandleResponse) GetAddressOk() (*HandleAddress, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Address, true
@@ -392,7 +399,7 @@ func (o *HandleResponse) GetPhone() HandlePhone {
 // GetPhoneOk returns a tuple with the Phone field value
 // and a boolean to check if the value has been set.
 func (o *HandleResponse) GetPhoneOk() (*HandlePhone, bool) {
-	if o == nil  {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Phone, true
@@ -405,7 +412,7 @@ func (o *HandleResponse) SetPhone(v HandlePhone) {
 
 // GetFax returns the Fax field value if set, zero value otherwise.
 func (o *HandleResponse) GetFax() HandlePhone {
-	if o == nil || o.Fax == nil {
+	if o == nil || IsNil(o.Fax) {
 		var ret HandlePhone
 		return ret
 	}
@@ -415,7 +422,7 @@ func (o *HandleResponse) GetFax() HandlePhone {
 // GetFaxOk returns a tuple with the Fax field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *HandleResponse) GetFaxOk() (*HandlePhone, bool) {
-	if o == nil || o.Fax == nil {
+	if o == nil || IsNil(o.Fax) {
 		return nil, false
 	}
 	return o.Fax, true
@@ -423,7 +430,7 @@ func (o *HandleResponse) GetFaxOk() (*HandlePhone, bool) {
 
 // HasFax returns a boolean if a field has been set.
 func (o *HandleResponse) HasFax() bool {
-	if o != nil && o.Fax != nil {
+	if o != nil && !IsNil(o.Fax) {
 		return true
 	}
 
@@ -436,50 +443,83 @@ func (o *HandleResponse) SetFax(v HandlePhone) {
 }
 
 func (o HandleResponse) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if true {
-		toSerialize["tenantId"] = o.TenantId
-	}
-	if true {
-		toSerialize["customerId"] = o.CustomerId
-	}
-	if true {
-		toSerialize["handleId"] = o.HandleId
-	}
-	if true {
-		toSerialize["handleType"] = o.HandleType
-	}
-	if true {
-		toSerialize["isDefault"] = o.IsDefault
-	}
-	if true {
-		toSerialize["firstName"] = o.FirstName
-	}
-	if true {
-		toSerialize["lastName"] = o.LastName
-	}
-	if o.Organization != nil {
-		toSerialize["organization"] = o.Organization
-	}
-	if true {
-		toSerialize["email"] = o.Email
-	}
-	if true {
-		toSerialize["gender"] = o.Gender
-	}
-	if o.BirthInfo != nil {
-		toSerialize["birthInfo"] = o.BirthInfo
-	}
-	if true {
-		toSerialize["address"] = o.Address
-	}
-	if true {
-		toSerialize["phone"] = o.Phone
-	}
-	if o.Fax != nil {
-		toSerialize["fax"] = o.Fax
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o HandleResponse) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	toSerialize["tenantId"] = o.TenantId
+	toSerialize["customerId"] = o.CustomerId
+	toSerialize["handleId"] = o.HandleId
+	toSerialize["handleType"] = o.HandleType
+	toSerialize["isDefault"] = o.IsDefault
+	toSerialize["firstName"] = o.FirstName
+	toSerialize["lastName"] = o.LastName
+	if !IsNil(o.Organization) {
+		toSerialize["organization"] = o.Organization
+	}
+	toSerialize["email"] = o.Email
+	toSerialize["gender"] = o.Gender
+	if !IsNil(o.BirthInfo) {
+		toSerialize["birthInfo"] = o.BirthInfo
+	}
+	toSerialize["address"] = o.Address
+	toSerialize["phone"] = o.Phone
+	if !IsNil(o.Fax) {
+		toSerialize["fax"] = o.Fax
+	}
+	return toSerialize, nil
+}
+
+func (o *HandleResponse) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"tenantId",
+		"customerId",
+		"handleId",
+		"handleType",
+		"isDefault",
+		"firstName",
+		"lastName",
+		"email",
+		"gender",
+		"address",
+		"phone",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varHandleResponse := _HandleResponse{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varHandleResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = HandleResponse(varHandleResponse)
+
+	return err
 }
 
 type NullableHandleResponse struct {

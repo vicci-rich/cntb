@@ -15,6 +15,9 @@ import (
 	"encoding/json"
 )
 
+// checks if the UpdateUserRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &UpdateUserRequest{}
+
 // UpdateUserRequest struct for UpdateUserRequest
 type UpdateUserRequest struct {
 	// The name of the user. Names may contain letters, numbers, colons, dashes, and underscores. There is a limit of 255 characters per user.
@@ -30,7 +33,7 @@ type UpdateUserRequest struct {
 	// The locale of the user. This can be `de-DE`, `de`, `en-US`, `en`, `es-ES`, `es`, `pt-BR`, `pt`.
 	Locale *string `json:"locale,omitempty"`
 	// The roles as list of `roleId`s of the user.
-	Roles *[]int64 `json:"roles,omitempty"`
+	Roles []int64 `json:"roles,omitempty"`
 }
 
 // NewUpdateUserRequest instantiates a new UpdateUserRequest object
@@ -52,7 +55,7 @@ func NewUpdateUserRequestWithDefaults() *UpdateUserRequest {
 
 // GetFirstName returns the FirstName field value if set, zero value otherwise.
 func (o *UpdateUserRequest) GetFirstName() string {
-	if o == nil || o.FirstName == nil {
+	if o == nil || IsNil(o.FirstName) {
 		var ret string
 		return ret
 	}
@@ -62,7 +65,7 @@ func (o *UpdateUserRequest) GetFirstName() string {
 // GetFirstNameOk returns a tuple with the FirstName field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateUserRequest) GetFirstNameOk() (*string, bool) {
-	if o == nil || o.FirstName == nil {
+	if o == nil || IsNil(o.FirstName) {
 		return nil, false
 	}
 	return o.FirstName, true
@@ -70,7 +73,7 @@ func (o *UpdateUserRequest) GetFirstNameOk() (*string, bool) {
 
 // HasFirstName returns a boolean if a field has been set.
 func (o *UpdateUserRequest) HasFirstName() bool {
-	if o != nil && o.FirstName != nil {
+	if o != nil && !IsNil(o.FirstName) {
 		return true
 	}
 
@@ -84,7 +87,7 @@ func (o *UpdateUserRequest) SetFirstName(v string) {
 
 // GetLastName returns the LastName field value if set, zero value otherwise.
 func (o *UpdateUserRequest) GetLastName() string {
-	if o == nil || o.LastName == nil {
+	if o == nil || IsNil(o.LastName) {
 		var ret string
 		return ret
 	}
@@ -94,7 +97,7 @@ func (o *UpdateUserRequest) GetLastName() string {
 // GetLastNameOk returns a tuple with the LastName field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateUserRequest) GetLastNameOk() (*string, bool) {
-	if o == nil || o.LastName == nil {
+	if o == nil || IsNil(o.LastName) {
 		return nil, false
 	}
 	return o.LastName, true
@@ -102,7 +105,7 @@ func (o *UpdateUserRequest) GetLastNameOk() (*string, bool) {
 
 // HasLastName returns a boolean if a field has been set.
 func (o *UpdateUserRequest) HasLastName() bool {
-	if o != nil && o.LastName != nil {
+	if o != nil && !IsNil(o.LastName) {
 		return true
 	}
 
@@ -116,7 +119,7 @@ func (o *UpdateUserRequest) SetLastName(v string) {
 
 // GetEmail returns the Email field value if set, zero value otherwise.
 func (o *UpdateUserRequest) GetEmail() string {
-	if o == nil || o.Email == nil {
+	if o == nil || IsNil(o.Email) {
 		var ret string
 		return ret
 	}
@@ -126,7 +129,7 @@ func (o *UpdateUserRequest) GetEmail() string {
 // GetEmailOk returns a tuple with the Email field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateUserRequest) GetEmailOk() (*string, bool) {
-	if o == nil || o.Email == nil {
+	if o == nil || IsNil(o.Email) {
 		return nil, false
 	}
 	return o.Email, true
@@ -134,7 +137,7 @@ func (o *UpdateUserRequest) GetEmailOk() (*string, bool) {
 
 // HasEmail returns a boolean if a field has been set.
 func (o *UpdateUserRequest) HasEmail() bool {
-	if o != nil && o.Email != nil {
+	if o != nil && !IsNil(o.Email) {
 		return true
 	}
 
@@ -148,7 +151,7 @@ func (o *UpdateUserRequest) SetEmail(v string) {
 
 // GetEnabled returns the Enabled field value if set, zero value otherwise.
 func (o *UpdateUserRequest) GetEnabled() bool {
-	if o == nil || o.Enabled == nil {
+	if o == nil || IsNil(o.Enabled) {
 		var ret bool
 		return ret
 	}
@@ -158,7 +161,7 @@ func (o *UpdateUserRequest) GetEnabled() bool {
 // GetEnabledOk returns a tuple with the Enabled field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateUserRequest) GetEnabledOk() (*bool, bool) {
-	if o == nil || o.Enabled == nil {
+	if o == nil || IsNil(o.Enabled) {
 		return nil, false
 	}
 	return o.Enabled, true
@@ -166,7 +169,7 @@ func (o *UpdateUserRequest) GetEnabledOk() (*bool, bool) {
 
 // HasEnabled returns a boolean if a field has been set.
 func (o *UpdateUserRequest) HasEnabled() bool {
-	if o != nil && o.Enabled != nil {
+	if o != nil && !IsNil(o.Enabled) {
 		return true
 	}
 
@@ -180,7 +183,7 @@ func (o *UpdateUserRequest) SetEnabled(v bool) {
 
 // GetTotp returns the Totp field value if set, zero value otherwise.
 func (o *UpdateUserRequest) GetTotp() bool {
-	if o == nil || o.Totp == nil {
+	if o == nil || IsNil(o.Totp) {
 		var ret bool
 		return ret
 	}
@@ -190,7 +193,7 @@ func (o *UpdateUserRequest) GetTotp() bool {
 // GetTotpOk returns a tuple with the Totp field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateUserRequest) GetTotpOk() (*bool, bool) {
-	if o == nil || o.Totp == nil {
+	if o == nil || IsNil(o.Totp) {
 		return nil, false
 	}
 	return o.Totp, true
@@ -198,7 +201,7 @@ func (o *UpdateUserRequest) GetTotpOk() (*bool, bool) {
 
 // HasTotp returns a boolean if a field has been set.
 func (o *UpdateUserRequest) HasTotp() bool {
-	if o != nil && o.Totp != nil {
+	if o != nil && !IsNil(o.Totp) {
 		return true
 	}
 
@@ -212,7 +215,7 @@ func (o *UpdateUserRequest) SetTotp(v bool) {
 
 // GetLocale returns the Locale field value if set, zero value otherwise.
 func (o *UpdateUserRequest) GetLocale() string {
-	if o == nil || o.Locale == nil {
+	if o == nil || IsNil(o.Locale) {
 		var ret string
 		return ret
 	}
@@ -222,7 +225,7 @@ func (o *UpdateUserRequest) GetLocale() string {
 // GetLocaleOk returns a tuple with the Locale field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateUserRequest) GetLocaleOk() (*string, bool) {
-	if o == nil || o.Locale == nil {
+	if o == nil || IsNil(o.Locale) {
 		return nil, false
 	}
 	return o.Locale, true
@@ -230,7 +233,7 @@ func (o *UpdateUserRequest) GetLocaleOk() (*string, bool) {
 
 // HasLocale returns a boolean if a field has been set.
 func (o *UpdateUserRequest) HasLocale() bool {
-	if o != nil && o.Locale != nil {
+	if o != nil && !IsNil(o.Locale) {
 		return true
 	}
 
@@ -244,17 +247,17 @@ func (o *UpdateUserRequest) SetLocale(v string) {
 
 // GetRoles returns the Roles field value if set, zero value otherwise.
 func (o *UpdateUserRequest) GetRoles() []int64 {
-	if o == nil || o.Roles == nil {
+	if o == nil || IsNil(o.Roles) {
 		var ret []int64
 		return ret
 	}
-	return *o.Roles
+	return o.Roles
 }
 
 // GetRolesOk returns a tuple with the Roles field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *UpdateUserRequest) GetRolesOk() (*[]int64, bool) {
-	if o == nil || o.Roles == nil {
+func (o *UpdateUserRequest) GetRolesOk() ([]int64, bool) {
+	if o == nil || IsNil(o.Roles) {
 		return nil, false
 	}
 	return o.Roles, true
@@ -262,7 +265,7 @@ func (o *UpdateUserRequest) GetRolesOk() (*[]int64, bool) {
 
 // HasRoles returns a boolean if a field has been set.
 func (o *UpdateUserRequest) HasRoles() bool {
-	if o != nil && o.Roles != nil {
+	if o != nil && !IsNil(o.Roles) {
 		return true
 	}
 
@@ -271,33 +274,41 @@ func (o *UpdateUserRequest) HasRoles() bool {
 
 // SetRoles gets a reference to the given []int64 and assigns it to the Roles field.
 func (o *UpdateUserRequest) SetRoles(v []int64) {
-	o.Roles = &v
+	o.Roles = v
 }
 
 func (o UpdateUserRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.FirstName != nil {
-		toSerialize["firstName"] = o.FirstName
-	}
-	if o.LastName != nil {
-		toSerialize["lastName"] = o.LastName
-	}
-	if o.Email != nil {
-		toSerialize["email"] = o.Email
-	}
-	if o.Enabled != nil {
-		toSerialize["enabled"] = o.Enabled
-	}
-	if o.Totp != nil {
-		toSerialize["totp"] = o.Totp
-	}
-	if o.Locale != nil {
-		toSerialize["locale"] = o.Locale
-	}
-	if o.Roles != nil {
-		toSerialize["roles"] = o.Roles
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o UpdateUserRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.FirstName) {
+		toSerialize["firstName"] = o.FirstName
+	}
+	if !IsNil(o.LastName) {
+		toSerialize["lastName"] = o.LastName
+	}
+	if !IsNil(o.Email) {
+		toSerialize["email"] = o.Email
+	}
+	if !IsNil(o.Enabled) {
+		toSerialize["enabled"] = o.Enabled
+	}
+	if !IsNil(o.Totp) {
+		toSerialize["totp"] = o.Totp
+	}
+	if !IsNil(o.Locale) {
+		toSerialize["locale"] = o.Locale
+	}
+	if !IsNil(o.Roles) {
+		toSerialize["roles"] = o.Roles
+	}
+	return toSerialize, nil
 }
 
 type NullableUpdateUserRequest struct {

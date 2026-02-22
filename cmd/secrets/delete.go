@@ -19,7 +19,7 @@ var secretDeleteCmd = &cobra.Command{
 	Long:    `Delete a secret by its id.`,
 	Example: `cntb delete secret 21`,
 	Run: func(cmd *cobra.Command, args []string) {
-		httpResp, err := client.ApiClient().SecretsApi.
+		httpResp, err := client.ApiClient().SecretsAPI.
 			DeleteSecret(context.Background(), deleteSecretId).
 			XRequestId(uuid.NewV4().String()).Execute()
 

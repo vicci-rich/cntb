@@ -20,7 +20,7 @@ var historyCmd = &cobra.Command{
 	Short: "History of your instance actions",
 	Long:  `Show what actions you took on your instance`,
 	Run: func(cmd *cobra.Command, args []string) {
-		historyRequest := client.ApiClient().InstanceActionsAuditsApi.
+		historyRequest := client.ApiClient().InstanceActionsAuditsAPI.
 			RetrieveInstancesActionsAuditsList(context.Background()).
 			XRequestId(uuid.NewV4().String()).
 			Page(contaboCmd.Page).

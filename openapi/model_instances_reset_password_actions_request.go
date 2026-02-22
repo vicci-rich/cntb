@@ -15,10 +15,13 @@ import (
 	"encoding/json"
 )
 
+// checks if the InstancesResetPasswordActionsRequest type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &InstancesResetPasswordActionsRequest{}
+
 // InstancesResetPasswordActionsRequest struct for InstancesResetPasswordActionsRequest
 type InstancesResetPasswordActionsRequest struct {
 	// Array of `secretId`s of public SSH keys for logging into as `defaultUser` with administrator/root privileges. Applies to Linux/BSD systems. Please refer to Secrets Management API.
-	SshKeys *[]int64 `json:"sshKeys,omitempty"`
+	SshKeys []int64 `json:"sshKeys,omitempty"`
 	// `secretId` of the password for the `defaultUser` with administrator/root privileges. For Linux/BSD please use SSH, for Windows RDP. Please refer to Secrets Management API.
 	RootPassword *int64 `json:"rootPassword,omitempty"`
 	// [Cloud-Init](https://cloud-init.io/) Config in order to customize during start of compute instance.
@@ -44,17 +47,17 @@ func NewInstancesResetPasswordActionsRequestWithDefaults() *InstancesResetPasswo
 
 // GetSshKeys returns the SshKeys field value if set, zero value otherwise.
 func (o *InstancesResetPasswordActionsRequest) GetSshKeys() []int64 {
-	if o == nil || o.SshKeys == nil {
+	if o == nil || IsNil(o.SshKeys) {
 		var ret []int64
 		return ret
 	}
-	return *o.SshKeys
+	return o.SshKeys
 }
 
 // GetSshKeysOk returns a tuple with the SshKeys field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *InstancesResetPasswordActionsRequest) GetSshKeysOk() (*[]int64, bool) {
-	if o == nil || o.SshKeys == nil {
+func (o *InstancesResetPasswordActionsRequest) GetSshKeysOk() ([]int64, bool) {
+	if o == nil || IsNil(o.SshKeys) {
 		return nil, false
 	}
 	return o.SshKeys, true
@@ -62,7 +65,7 @@ func (o *InstancesResetPasswordActionsRequest) GetSshKeysOk() (*[]int64, bool) {
 
 // HasSshKeys returns a boolean if a field has been set.
 func (o *InstancesResetPasswordActionsRequest) HasSshKeys() bool {
-	if o != nil && o.SshKeys != nil {
+	if o != nil && !IsNil(o.SshKeys) {
 		return true
 	}
 
@@ -71,12 +74,12 @@ func (o *InstancesResetPasswordActionsRequest) HasSshKeys() bool {
 
 // SetSshKeys gets a reference to the given []int64 and assigns it to the SshKeys field.
 func (o *InstancesResetPasswordActionsRequest) SetSshKeys(v []int64) {
-	o.SshKeys = &v
+	o.SshKeys = v
 }
 
 // GetRootPassword returns the RootPassword field value if set, zero value otherwise.
 func (o *InstancesResetPasswordActionsRequest) GetRootPassword() int64 {
-	if o == nil || o.RootPassword == nil {
+	if o == nil || IsNil(o.RootPassword) {
 		var ret int64
 		return ret
 	}
@@ -86,7 +89,7 @@ func (o *InstancesResetPasswordActionsRequest) GetRootPassword() int64 {
 // GetRootPasswordOk returns a tuple with the RootPassword field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *InstancesResetPasswordActionsRequest) GetRootPasswordOk() (*int64, bool) {
-	if o == nil || o.RootPassword == nil {
+	if o == nil || IsNil(o.RootPassword) {
 		return nil, false
 	}
 	return o.RootPassword, true
@@ -94,7 +97,7 @@ func (o *InstancesResetPasswordActionsRequest) GetRootPasswordOk() (*int64, bool
 
 // HasRootPassword returns a boolean if a field has been set.
 func (o *InstancesResetPasswordActionsRequest) HasRootPassword() bool {
-	if o != nil && o.RootPassword != nil {
+	if o != nil && !IsNil(o.RootPassword) {
 		return true
 	}
 
@@ -108,7 +111,7 @@ func (o *InstancesResetPasswordActionsRequest) SetRootPassword(v int64) {
 
 // GetUserData returns the UserData field value if set, zero value otherwise.
 func (o *InstancesResetPasswordActionsRequest) GetUserData() string {
-	if o == nil || o.UserData == nil {
+	if o == nil || IsNil(o.UserData) {
 		var ret string
 		return ret
 	}
@@ -118,7 +121,7 @@ func (o *InstancesResetPasswordActionsRequest) GetUserData() string {
 // GetUserDataOk returns a tuple with the UserData field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *InstancesResetPasswordActionsRequest) GetUserDataOk() (*string, bool) {
-	if o == nil || o.UserData == nil {
+	if o == nil || IsNil(o.UserData) {
 		return nil, false
 	}
 	return o.UserData, true
@@ -126,7 +129,7 @@ func (o *InstancesResetPasswordActionsRequest) GetUserDataOk() (*string, bool) {
 
 // HasUserData returns a boolean if a field has been set.
 func (o *InstancesResetPasswordActionsRequest) HasUserData() bool {
-	if o != nil && o.UserData != nil {
+	if o != nil && !IsNil(o.UserData) {
 		return true
 	}
 
@@ -139,17 +142,25 @@ func (o *InstancesResetPasswordActionsRequest) SetUserData(v string) {
 }
 
 func (o InstancesResetPasswordActionsRequest) MarshalJSON() ([]byte, error) {
-	toSerialize := map[string]interface{}{}
-	if o.SshKeys != nil {
-		toSerialize["sshKeys"] = o.SshKeys
-	}
-	if o.RootPassword != nil {
-		toSerialize["rootPassword"] = o.RootPassword
-	}
-	if o.UserData != nil {
-		toSerialize["userData"] = o.UserData
+	toSerialize,err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
 	}
 	return json.Marshal(toSerialize)
+}
+
+func (o InstancesResetPasswordActionsRequest) ToMap() (map[string]interface{}, error) {
+	toSerialize := map[string]interface{}{}
+	if !IsNil(o.SshKeys) {
+		toSerialize["sshKeys"] = o.SshKeys
+	}
+	if !IsNil(o.RootPassword) {
+		toSerialize["rootPassword"] = o.RootPassword
+	}
+	if !IsNil(o.UserData) {
+		toSerialize["userData"] = o.UserData
+	}
+	return toSerialize, nil
 }
 
 type NullableInstancesResetPasswordActionsRequest struct {
